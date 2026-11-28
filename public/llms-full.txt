@@ -272,3 +272,18 @@ Does **not** return caller name or person identity for anonymous x402 wallets.
 - OpenAPI: https://milypay.xyz/openapi.json
 - API catalog: https://milypay.xyz/.well-known/api-catalog
 - MCP: stdio only via `npx -y milypay mcp` (setup notes: https://milypay.xyz/mcp)
+
+## LazorKit (auth and permissions)
+
+LazorKit is the authentication and permission layer; Milypay is the settlement layer. Tagline: Milypay settles what LazorKit authorizes.
+
+- Positioning page: https://milypay.xyz/lazorkit
+- Docs: https://docs.lazorkit.com/
+- Networks and versions (what is live where): https://docs.lazorkit.com/networks
+- Source (MIT): https://github.com/lazor-kit/lazor-kit
+- Official Solana templates (unpaid catalog listing): https://templates.solana.com/lazorkit-starter-next
+- Protocol dashboard (all-time mainnet v1 figures used on the page): https://lazorkit-protocol-dashboard.vercel.app
+
+Agents can approve a scoped session with `@lazorkit/wallet` (`createSession`, `signAndSendWithSession`) and then settle a Milypay HTTP 402 as usual. There is no combined LazorKit + x402 SDK.
+
+Status: protocol v1 is live on Solana mainnet and marked pre-audit in the repo. Protocol v2 has been audited by Accretion (17/17 issues resolved) and is live on devnet; the v2 mainnet program is not deployed. This is architecture and positioning, not a claim that milypay.xyz already ships a LazorKit wallet integration. Treat it as co-built infrastructure shipped to mainnet, not a finished or guaranteed product.

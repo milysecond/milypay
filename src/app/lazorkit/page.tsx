@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
+import CodeBlock from "@/components/CodeBlock";
 
 const TITLE = "LazorKit - the authorization layer Milypay sits on | Milypay";
 const DESCRIPTION =
@@ -25,6 +26,50 @@ export const metadata: Metadata = {
     site: "@1milysec",
   },
 };
+
+const SESSION_CODE = `import { useWallet } from "@lazorkit/wallet";
+
+// AUDD on Solana mainnet, 6 decimals
+const AUDD = "AUDDttiEpCydTm7joUMbYddm72jAWXZnCpPZtDoxqBSw";
+
+const {
+  isConnected,
+  connect,
+  createSession,
+  signAndSendWithSession,
+} = useWallet();
+
+// 1. A passkey (Face ID, Touch ID, or Windows Hello) approves
+//    a scoped session. Gas is sponsored by a Kora paymaster.
+async function authorizeAgent() {
+  if (!isConnected) await connect();
+  await createSession({
+    expiresInSlots: 216_000n, // ~24 hours
+    spendingLimits: {
+      tokens: [
+        { mint: AUDD, perTxMax: 50_000n, lifetimeCap: 1_000_000n }, // 0.05 / 1.00 AUDD
+      ],
+    },
+  });
+}
+
+// 2. Later the agent settles a Milypay 402 with no passkey prompt.
+//    There is no combined LazorKit + x402 SDK today. The flow is:
+//    GET https://api.milypay.xyz/au-business/abn/55695484756
+//    On HTTP 402, build the exact Solana transfer from the
+//    PAYMENT-REQUIRED challenge (scheme "exact", network
+//    solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp), then:
+//
+//    const signature = await signAndSendWithSession({
+//      instructions: [paymentIx],
+//    });
+//
+//    Retry the GET with PAYMENT-SIGNATURE (x402 v2) or X-PAYMENT (v1).
+//
+//    New wallets are created on protocol v2, which is not deployed
+//    on mainnet yet; existing v1 wallets keep working.
+//    See https://docs.lazorkit.com/networks
+`;
 
 const FEATURES: { kicker: string; title: string; body: string }[] = [
   {
@@ -295,6 +340,27 @@ export default function LazorkitPage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <p className="fig-label">For agents</p>
+        <h2 className="font-display mt-2 text-3xl tracking-tight md:text-4xl">
+          A passkey-approved session, then a 402.
+        </h2>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted">
+          The example below uses only documented LazorKit APIs from{" "}
+          <code className="font-mono text-sm text-fg">@lazorkit/wallet</code>
+          {" "}
+          — <code className="font-mono text-sm text-fg">useWallet</code>,{" "}
+          <code className="font-mono text-sm text-fg">createSession</code>, and{" "}
+          <code className="font-mono text-sm text-fg">signAndSendWithSession</code>.
+          There is no combined payment helper today; the agent still speaks
+          ordinary x402 to Milypay. milypay.xyz does not yet wire a LazorKit
+          wallet into production.
+        </p>
+        <div className="mt-8">
+          <CodeBlock code={SESSION_CODE} label="lazorkit-session.ts" />
         </div>
       </section>
 
