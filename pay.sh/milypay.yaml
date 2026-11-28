@@ -5,7 +5,7 @@
 name: milypay
 subdomain: milypay
 title: "Milypay — Australian data for agents"
-description: "Pay-per-call Australian government and commercial data over x402. ABN, ASIC, G-NAF addresses, super funds, weather, BSB, postage. Settles in AUDD/USDC on Solana. A Milysec company."
+description: "Pay-per-call Australian government and commercial data over x402. ABN, ASIC, G-NAF addresses, super funds, weather, BSB, postage. Settles in AUDD/USDC on Solana (USDC/AUDM on Base also accepted directly at api.milypay.xyz). A Milysec company."
 category: data
 version: v1
 homepage: https://milypay.xyz

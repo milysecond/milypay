@@ -62,6 +62,8 @@ export function walletHelp(): string {
     "  MILYPAY_PRIVATE_KEY   base58 or JSON secret key",
     "  SOLANA_PAYER_SECRET   same",
     "  SOLANA_PRIVATE_KEY    same",
+    "Or pay on Base (eip155:8453, USDC / AUDM):",
+    "  MILYPAY_EVM_PRIVATE_KEY  0x + 64 hex (set MILYPAY_NETWORK=base if you also have a Solana key)",
     "",
     "Without a wallet the CLI uses the free demo host (milypay.xyz, rate-limited).",
   ].join("\n");

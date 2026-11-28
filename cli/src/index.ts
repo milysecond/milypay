@@ -3,6 +3,7 @@ import { API_BASE, DEMO_BASE, DOCS, SERVICES } from "./services.js";
 import { getJson, postJson, type ClientOptions, type HostMode } from "./client.js";
 import { writeFileSync } from "node:fs";
 import { loadWallet, walletHelp } from "./wallet.js";
+import { choosePayNetwork, loadEvmWallet } from "./evm.js";
 import { startMcpServer } from "./mcp.js";
 import { VERSION } from "./version.js";
 import { ringBalance, ringShield, ringStatus, ringUnshield } from "./ring.js";
@@ -18,6 +19,8 @@ type Args = {
   rpc?: string;
   rail?: "x402" | "ring";
   ringAsset?: string;
+  network?: string;
+  asset?: string;
 };
 
 function parseArgs(argv: string[]): Args {
@@ -46,6 +49,11 @@ function parseArgs(argv: string[]): Args {
       if (r !== "ring" && r !== "x402") throw new Error("--rail must be ring or x402");
       out.rail = r as "ring" | "x402";
     } else if (a === "--ring-asset") out.ringAsset = String(argv[++i] || "").toUpperCase();
+    else if (a === "--network") {
+      const n = String(argv[++i] || "").toLowerCase();
+      if (n !== "base" && n !== "solana") throw new Error("--network must be base or solana");
+      out.network = n;
+    } else if (a === "--asset") out.asset = String(argv[++i] || "").toUpperCase();
     else if (a === "--") {
       out._.push(...argv.slice(i + 1));
       break;
@@ -130,6 +138,8 @@ Flags:
   --api           Force paid host (${API_BASE}) — needs wallet
   --base <url>    Custom API base
   --rpc <url>     Solana RPC for x402 payments
+  --network base  Pay on Base mainnet (eip155:8453) with MILYPAY_EVM_PRIVATE_KEY
+  --asset AUDM    Base asset: USDC (default, EIP-3009) or AUDM (Permit2, gasless permit)
   --rail ring     Pay privately with Helius Rings (beta; confidential, not anonymous;
                   Node >= 22.12 + optional @milypay/ring). --ring-asset USDC|AUDD
   --json, -j      Pretty JSON (default for data commands)
@@ -140,6 +150,7 @@ Flags:
 Wallet (paid API):
   export MILYPAY_PRIVATE_KEY=<base58 secret>
   # aliases: MILYPAY_SECRET, SOLANA_PAYER_SECRET, SOLANA_PRIVATE_KEY
+  export MILYPAY_EVM_PRIVATE_KEY=0x<64 hex>   # Base (USDC / AUDM); MILYPAY_NETWORK=base if both keys
 
 Defaults:
   • Wallet set  → ${API_BASE} (pay per call in AUDD/USDC/…)
@@ -161,6 +172,8 @@ function clientOpts(args: Args): ClientOptions {
     quiet: args.quiet,
     rail: args.rail ?? (process.env.MILYPAY_RAIL === "ring" ? "ring" : undefined),
     ringAsset: args.ringAsset,
+    network: args.network,
+    asset: args.asset,
   };
 }
 
@@ -478,12 +491,23 @@ async function main() {
       break;
     case "whoami": {
       const w = loadWallet();
-      if (!w) {
+      const e = loadEvmWallet();
+      if (!w && !e) {
         process.stderr.write(walletHelp() + "\n");
         process.exitCode = 1;
         break;
       }
-      print({ address: w.address, source: w.source, api: API_BASE, demo: DEMO_BASE }, true);
+      print(
+        {
+          address: w?.address ?? null,
+          source: w?.source ?? null,
+          base: e ? { address: e.address, source: e.source, network: "eip155:8453" } : null,
+          payNetwork: choosePayNetwork(Boolean(w), Boolean(e), args.network),
+          api: API_BASE,
+          demo: DEMO_BASE,
+        },
+        true,
+      );
       break;
     }
     case "abs": {

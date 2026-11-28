@@ -1,6 +1,15 @@
 import { Keypair, type VersionedTransaction } from "@solana/web3.js";
 import bs58 from "bs58";
 import { createX402Client } from "x402-solana/client";
+import {
+  choosePayNetwork,
+  createBasePayFetch,
+  evmWalletFromKey,
+  loadEvmWallet,
+  type EvmWallet,
+} from "./evm.js";
+
+export { BASE_ASSETS, BASE_NETWORK, choosePayNetwork, selectBaseRequirement } from "./evm.js";
 
 export const DEMO_BASE = "https://milypay.xyz";
 export const API_BASE = "https://api.milypay.xyz";
@@ -15,6 +24,16 @@ export type MilypayOptions = {
   rpcUrl?: string;
   maxAmount?: bigint;
   fetch?: typeof fetch;
+  /** Base (eip155:8453) key, 0x + 64 hex. Defaults to MILYPAY_EVM_PRIVATE_KEY. */
+  evmPrivateKey?: string;
+  /** Pay on "solana" (default with a Solana key) or "base". Defaults to MILYPAY_NETWORK. */
+  network?: "solana" | "base";
+  /** Base asset: "USDC" (default, EIP-3009) or "AUDM" (Permit2). Defaults to MILYPAY_ASSET. */
+  asset?: "USDC" | "AUDM";
+  /** Base RPC for AUDM permit reads (default https://mainnet.base.org). */
+  baseRpcUrl?: string;
+  /** Per-call cap in whole tokens on Base (default 50). */
+  maxUnits?: number;
 };
 
 export type PaymentReceipt = {
@@ -63,7 +82,9 @@ function parseReceipt(header: string | null): PaymentReceipt | undefined {
       undefined;
     const network = typeof raw.network === "string" ? raw.network : "solana";
     const explorerUrl = sig
-      ? `https://sol.new/receipt/${sig}`
+      ? network === "eip155:8453" || network === "base"
+        ? `https://basescan.org/tx/${sig}`
+        : `https://sol.new/receipt/${sig}`
       : undefined;
     return {
       raw,
@@ -82,7 +103,10 @@ export class Milypay {
   private base: string;
   private fetcher: typeof fetch;
   private x402?: ReturnType<typeof createX402Client>;
+  private basePay?: typeof fetch;
   readonly walletAddress?: string;
+  readonly evmAddress?: string;
+  readonly payNetwork: "solana" | "base" | null;
 
   constructor(opts: MilypayOptions = {}) {
     const key =
@@ -92,10 +116,30 @@ export class Milypay {
       process.env.SOLANA_PAYER_SECRET ||
       process.env.SOLANA_PRIVATE_KEY;
     const host = opts.host || "auto";
-    this.base = resolveBase(host, Boolean(key), opts.baseUrl);
+    const evm: EvmWallet | null = opts.evmPrivateKey
+      ? evmWalletFromKey(opts.evmPrivateKey)
+      : loadEvmWallet();
+    this.evmAddress = evm?.address;
+    this.payNetwork = choosePayNetwork(Boolean(key), Boolean(evm), opts.network);
+    if ((opts.network || process.env.MILYPAY_NETWORK) && !this.payNetwork && (key || evm)) {
+      throw new Error(
+        `No key for network ${opts.network || process.env.MILYPAY_NETWORK}: Base needs evmPrivateKey / MILYPAY_EVM_PRIVATE_KEY, Solana needs privateKey / MILYPAY_PRIVATE_KEY.`,
+      );
+    }
+    this.base = resolveBase(host, this.payNetwork !== null, opts.baseUrl);
     this.fetcher = opts.fetch || fetch;
+    const paidBase = this.base.includes("api.milypay.xyz") || host === "api" || Boolean(opts.baseUrl);
 
-    if (key) {
+    if (this.payNetwork === "base" && evm && paidBase) {
+      this.basePay = createBasePayFetch(evm, {
+        rpcUrl: opts.baseRpcUrl,
+        asset: opts.asset,
+        maxUnits: opts.maxUnits,
+        fetchImpl: this.fetcher,
+      });
+    }
+
+    if (key && this.payNetwork === "solana") {
       const kp = Keypair.fromSecretKey(decodeSecret(key));
       this.walletAddress = kp.publicKey.toBase58();
       const paidBase =
@@ -123,13 +167,14 @@ export class Milypay {
 
   async get<T = unknown>(path: string): Promise<WithReceipt<T>> {
     const url = path.startsWith("http") ? path : withHostPath(this.base, path);
-    const res = this.x402
-      ? await this.x402.fetch(url, {
-          headers: { accept: "application/json", "user-agent": "milypay-sdk/0.1.0" },
-        })
-      : await this.fetcher(url, {
-          headers: { accept: "application/json", "user-agent": "milypay-sdk/0.1.0" },
-        });
+    const getInit: RequestInit = {
+      headers: { accept: "application/json", "user-agent": "milypay-sdk/0.1.0" },
+    };
+    const res = this.basePay
+      ? await this.basePay(url, getInit)
+      : this.x402
+        ? await this.x402.fetch(url, getInit)
+        : await this.fetcher(url, getInit);
 
     const text = await res.text();
     let data: unknown = text;
@@ -181,9 +226,11 @@ export class Milypay {
       },
       body: JSON.stringify(body ?? {}),
     };
-    const res = this.x402
-      ? await this.x402.fetch(url, init)
-      : await this.fetcher(url, init);
+    const res = this.basePay
+      ? await this.basePay(url, init)
+      : this.x402
+        ? await this.x402.fetch(url, init)
+        : await this.fetcher(url, init);
 
     const text = await res.text();
     let data: unknown = text;

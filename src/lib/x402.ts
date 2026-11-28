@@ -1,5 +1,6 @@
 // x402 payment gate for Milypay.
 // Primary: Solana via PayAI facilitator (AUD stables + USDC/USDT).
+// Base mainnet (eip155:8453): USDC (EIP-3009) + AUDM (Permit2) when BASE_PAY_TO is set.
 // Multi-network accepts scaffold: optional Tempo (eip155:4217) when configured.
 //
 // Spec: client gets HTTP 402 with a base64 PAYMENT-REQUIRED challenge, pays, and retries
@@ -17,6 +18,11 @@
 //   X402_NETWORK      CAIP-2 default Solana mainnet (legacy single-network override)
 //   PAY_TO_WALLET     merchant Solana wallet that receives settlement
 //   AUDD_MINT / AUDM_MINT / DAUD_MINT / USDC_MINT / USDT_MINT
+//
+// Base (optional — advertised only when BASE_PAY_TO is a valid 0x address):
+//   BASE_PAY_TO=0x…          EVM receive address on Base
+//   BASE_NETWORK             default eip155:8453
+//   BASE_USDC / BASE_AUDM    optional token overrides ("" disables). See src/lib/base.ts.
 //
 // Tempo (optional — only advertised when BOTH are set):
 //   TEMPO_X402=true          include Tempo accepts in 402 challenges
@@ -36,23 +42,33 @@ import {
   TEMPO_MAINNET_CAIP2,
   TEMPO_PATHUSD,
   TEMPO_USDC_E,
-  tempoExplorerTx,
   tempoEnabled,
   tempoPayTo,
   tempoNetwork,
 } from "./tempo";
+import {
+  baseAssets,
+  baseEnabled,
+  baseNeedsPermit2Sponsoring,
+  baseNetwork,
+  basePayTo,
+  eip2612GasSponsoringExtension,
+} from "./base";
 import { hasMppCredential, mppCharge, mppEnabled, mppStatus } from "./mpp";
 import { bazaarResourceMeta, bazaarResourceUrl, buildBazaarExtension } from "./bazaar";
 import { x402FundingHint } from "./moneygram";
 import { isRingPayload, ringEnabled, ringMark, ringRequirements, ringSummary, ringVerify } from "./ring";
 import {
+  assetsMatch,
   facilitatorFailureReason,
   isSolanaNetwork,
   networksMatch,
   paymentVersion,
   prepareFacilitatorRequest,
   readPaymentHeader,
+  receiptExplorerUrl,
   resolveFeePayer,
+  toAtomic,
   fallbackFeePayer,
   sanitizeForLog,
   settlementSucceeded,
@@ -84,6 +100,8 @@ type AcceptedAsset = {
   decimals: number;
   payTo: string;
   feePayer?: string;
+  /** EVM: EIP-712 domain (name/version) and optional assetTransferMethod. */
+  extra?: Record<string, unknown>;
 };
 
 function enabled(): boolean {
@@ -106,13 +124,6 @@ function b64decodeJson<T>(s: string): T {
   return JSON.parse(new TextDecoder().decode(bytes)) as T;
 }
 
-/** Convert a human amount ("0.02") to atomic units for a given decimal scale. */
-function toAtomic(human: string, decimals: number): string {
-  const [whole, frac = ""] = human.split(".");
-  const fracPadded = (frac + "0".repeat(decimals)).slice(0, decimals);
-  const base = BigInt(10) ** BigInt(decimals);
-  return (BigInt(whole || "0") * base + BigInt(fracPadded || "0")).toString();
-}
 
 /**
  * All payment rails advertised in 402 accepts[].
@@ -140,6 +151,22 @@ function acceptedAssets(feePayer: string): AcceptedAsset[] {
         decimals: a.decimals,
         payTo: solPayTo,
         feePayer,
+      });
+    }
+  }
+
+  // Base mainnet accepts (USDC EIP-3009, AUDM Permit2). Same human price, per-token decimals.
+  const basePay = basePayTo();
+  if (basePay) {
+    const net = baseNetwork();
+    for (const a of baseAssets()) {
+      out.push({
+        network: net,
+        mint: a.address,
+        symbol: a.symbol,
+        decimals: a.decimals,
+        payTo: basePay,
+        extra: a.extra,
       });
     }
   }
@@ -178,9 +205,9 @@ function requirementsForAsset(price: string, asset: AcceptedAsset): PaymentRequi
     payTo: asset.payTo,
     maxTimeoutSeconds: 60,
   };
-  if (asset.feePayer) {
-    req.extra = { feePayer: asset.feePayer };
-  }
+  const extra: Record<string, unknown> = { ...(asset.extra ?? {}) };
+  if (asset.feePayer) extra.feePayer = asset.feePayer;
+  if (Object.keys(extra).length) req.extra = extra;
   return req;
 }
 
@@ -208,6 +235,8 @@ function challenge(req: Request, price: string, description: string, feePayer: s
     accepts: [...allRequirements(price, feePayer), ...ringRequirements(price)],
     extensions: {
       ...bazaar,
+      // Base AUDM pays via Permit2; this lets @x402/evm clients sign a gasless EIP-2612 permit.
+      ...(baseNeedsPermit2Sponsoring() ? eip2612GasSponsoringExtension() : {}),
       milypayFunding: funding,
     },
   };
@@ -234,8 +263,10 @@ function paymentRequired(
       description,
       accepts: assets.map((a) => a.symbol),
       networks,
-      payTo: process.env.PAY_TO_WALLET || undefined,
+      payTo: process.env.PAY_TO_WALLET || basePayTo() || undefined,
+      payToByNetwork: Object.fromEntries(assets.map((a) => [a.network, a.payTo])),
       feePayer,
+      basePayTo: basePayTo() || undefined,
       tempoPayTo: tempoEnabled() ? tempoPayTo() : undefined,
       network: networks[0] || SOLANA_NETWORK,
       facilitator: FACILITATOR,
@@ -244,7 +275,9 @@ function paymentRequired(
       ...(reason ? { paymentError: reason } : {}),
       howToPay: {
         step1: "If wallet USDC is low, POST /ramp/moneygram/session (or open /fund) to on-ramp via MoneyGram sandbox",
-        step2: "Wait for USDC in your Solana wallet",
+        step2: baseEnabled()
+          ? "Wait for USDC in your Solana wallet, or pay from a Base (eip155:8453) wallet holding USDC or AUDM"
+          : "Wait for USDC in your Solana wallet",
         step3: "Sign x402 payment for the PAYMENT-REQUIRED challenge and retry with PAYMENT-SIGNATURE (v2) or X-PAYMENT (v1)",
       },
       tempo: tempoEnabled()
@@ -295,10 +328,10 @@ function pickRequirements(price: string, payload: unknown, feePayer: string): Pa
   const paidNet = extractPaidNetwork(payload);
   if (paidAsset) {
     const match = accepts.find(
-      (a) => a.asset === paidAsset && (!paidNet || networksMatch(a.network, paidNet)),
+      (a) => assetsMatch(a.asset, paidAsset) && (!paidNet || networksMatch(a.network, paidNet)),
     );
     if (match) return match;
-    const byAsset = accepts.find((a) => a.asset === paidAsset);
+    const byAsset = accepts.find((a) => assetsMatch(a.asset, paidAsset));
     if (byAsset) return byAsset;
   }
   const first = accepts[0];
@@ -432,7 +465,7 @@ export async function withX402(
 
   const feePayer = await currentSolanaFeePayer();
 
-  if (!process.env.PAY_TO_WALLET && !tempoEnabled()) {
+  if (!process.env.PAY_TO_WALLET && !baseEnabled() && !tempoEnabled()) {
     return apiError(503, "payment_not_configured", "Payment not configured");
   }
   if (allRequirements(opts.price, feePayer).length === 0) {
@@ -497,7 +530,7 @@ export async function withX402(
     let result = await attempt(reqs);
     if (!result.ok) {
       for (const alt of allRequirements(opts.price, feePayer)) {
-        if (alt.asset === reqs.asset && networksMatch(alt.network, reqs.network)) continue;
+        if (assetsMatch(alt.asset, reqs.asset) && networksMatch(alt.network, reqs.network)) continue;
         const altResult = await attempt(alt);
         if (altResult.ok) {
           reqs = alt;
@@ -683,14 +716,7 @@ function buildReceipt(
     sig = (settlement.transaction as { signature: string }).signature;
   }
   const network = reqs.network || SOLANA_NETWORK;
-  let explorerUrl: string | undefined;
-  if (sig) {
-    if (network.startsWith("eip155:") || network.includes("tempo")) {
-      explorerUrl = tempoExplorerTx(sig);
-    } else {
-      explorerUrl = `https://sol.new/receipt/${sig}`;
-    }
-  }
+  const explorerUrl = sig ? receiptExplorerUrl(network, sig) : undefined;
   return {
     signature: typeof sig === "string" ? sig : undefined,
     explorerUrl,
@@ -713,6 +739,12 @@ export function paymentRailsStatus() {
       assets: acceptedAssets(fallbackFeePayer(SOLANA_NETWORK, process.env.PAYAI_FEE_PAYER))
         .filter((a) => a.network === SOLANA_NETWORK)
         .map((a) => a.symbol),
+    },
+    base: {
+      configured: baseEnabled(),
+      network: baseNetwork(),
+      payTo: basePayTo(),
+      assets: baseEnabled() ? baseAssets().map((a) => a.symbol) : [],
     },
     tempo: {
       configured: tempoEnabled(),

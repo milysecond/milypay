@@ -3,6 +3,7 @@ import { API_BASE, DEMO_BASE } from "./services.js";
 import { loadWallet, type Wallet } from "./wallet.js";
 import { USER_AGENT } from "./version.js";
 import { ringPaidFetch } from "./ring.js";
+import { choosePayNetwork, createBasePayFetch, loadEvmWallet } from "./evm.js";
 
 export type HostMode = "auto" | "api" | "demo";
 
@@ -17,6 +18,10 @@ export type ClientOptions = {
   rail?: "x402" | "ring";
   /** Preferred ring asset (USDC | AUDD). */
   ringAsset?: string;
+  /** x402 network to pay on: "solana" (default with a Solana key) or "base". */
+  network?: string;
+  /** Preferred Base asset (USDC | AUDM). */
+  asset?: string;
 };
 
 export type FetchInit = {
@@ -25,11 +30,11 @@ export type FetchInit = {
   headers?: Record<string, string>;
 };
 
-function resolveBase(host: HostMode, wallet: Wallet | null, override?: string): string {
+function resolveBase(host: HostMode, hasPayer: boolean, override?: string): string {
   if (override) return override.replace(/\/$/, "");
   if (host === "api") return API_BASE;
   if (host === "demo") return DEMO_BASE;
-  return wallet ? API_BASE : DEMO_BASE;
+  return hasPayer ? API_BASE : DEMO_BASE;
 }
 
 /** Demo marketing host serves the same handlers under /api/*. Paid API host is root paths. */
@@ -68,8 +73,17 @@ export async function milypayFetch(
   opts: ClientOptions = { host: "auto" },
   init: FetchInit = {},
 ): Promise<{ res: Response; base: string; paid: boolean }> {
-  const wallet = loadWallet();
-  let base = resolveBase(opts.host, wallet, opts.baseUrl);
+  const solWallet: Wallet | null = loadWallet();
+  const evmWallet = loadEvmWallet();
+  const payNet = choosePayNetwork(Boolean(solWallet), Boolean(evmWallet), opts.network);
+  if ((opts.network || process.env.MILYPAY_NETWORK) && !payNet && (solWallet || evmWallet)) {
+    throw new Error(
+      `No key for network ${opts.network || process.env.MILYPAY_NETWORK}. Base needs MILYPAY_EVM_PRIVATE_KEY; Solana needs MILYPAY_PRIVATE_KEY.`,
+    );
+  }
+  const wallet = payNet === "solana" ? solWallet : null;
+  const hasPayer = payNet !== null;
+  let base = resolveBase(opts.host, hasPayer, opts.baseUrl);
   let url = path.startsWith("http") ? path : withHostPath(base, path);
   const method = (init.method || "GET").toUpperCase();
   const headers: Record<string, string> = {
@@ -100,6 +114,19 @@ export async function milypayFetch(
     return { res, base, paid: true };
   }
 
+  const paidHost = base.includes("api.milypay.xyz") || opts.host === "api" || Boolean(opts.baseUrl);
+
+  // Paid path on Base (eip155:8453) with @x402/evm.
+  if (payNet === "base" && evmWallet && paidHost) {
+    log(
+      opts.quiet,
+      `→ ${method} ${url}  (paying on Base as ${evmWallet.address.slice(0, 6)}…${evmWallet.address.slice(-4)}, ${(opts.asset || process.env.MILYPAY_ASSET || "USDC").toUpperCase()})`,
+    );
+    const payFetch = createBasePayFetch(evmWallet, { asset: opts.asset });
+    const res = await payFetch(url, { method, headers, body });
+    return { res, base, paid: true };
+  }
+
   // Paid path with x402 client (GET primarily; POST paid routes still work if client supports)
   if (wallet && (base.includes("api.milypay.xyz") || opts.host === "api" || Boolean(opts.baseUrl))) {
     log(
@@ -123,17 +150,17 @@ export async function milypayFetch(
     return { res, base, paid: true };
   }
 
-  log(opts.quiet, `→ ${method} ${url}${wallet ? "" : "  (demo / free host)"}`);
+  log(opts.quiet, `→ ${method} ${url}${hasPayer ? "" : "  (demo / free host)"}`);
   let res = await fetch(url, { method, headers, body });
 
-  if (res.status === 402 && !wallet && opts.host === "auto" && base === API_BASE) {
+  if (res.status === 402 && !hasPayer && opts.host === "auto" && base === API_BASE) {
     base = DEMO_BASE;
     url = withHostPath(base, path);
     log(opts.quiet, `402 Payment Required — retrying free demo host`);
     res = await fetch(url, { method, headers, body });
   }
 
-  if (res.status === 402 && !wallet) {
+  if (res.status === 402 && !hasPayer) {
     const text = await res.text();
     let parsed: unknown = text;
     try {
@@ -144,7 +171,7 @@ export async function milypayFetch(
     const err = new Error(
       [
         "Payment required and no wallet configured.",
-        "Set MILYPAY_PRIVATE_KEY (base58 secret) to pay on api.milypay.xyz,",
+        "Set MILYPAY_PRIVATE_KEY (Solana base58 secret) or MILYPAY_EVM_PRIVATE_KEY (Base, 0x hex) to pay on api.milypay.xyz,",
         "or pass --demo to use the free rate-limited host.",
         fundingHintFromBody(parsed),
         text ? `Server: ${text.slice(0, 300)}` : "",

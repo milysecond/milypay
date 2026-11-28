@@ -125,3 +125,15 @@ Claude Desktop / Cursor (`mcp.json`):
 | `MILYPAY_PRIVATE_KEY` | Solana secret for x402 payments |
 
 **Tools:** `list_services`, `lookup_abn`, `lookup_acn`, `search_business`, `lookup_company`, `search_company`, `company_report`, `address_validate`, `address_search`, `address_geocode`, `lookup_super`, `weather`, `lookup_bsb`, `search_bsb`, `postage`, `call`, `whoami`
+
+## Paying on Base (eip155:8453)
+
+```bash
+export MILYPAY_EVM_PRIVATE_KEY=0x...   # Base wallet holding USDC or AUDM
+npx milypay --api --network base abn 55695484756              # USDC (EIP-3009, gasless)
+npx milypay --api --network base --asset AUDM abn 55695484756 # AUDM (Permit2 + gasless EIP-2612 permit)
+```
+
+Env equivalents: `MILYPAY_NETWORK=base`, `MILYPAY_ASSET=USDC|AUDM`, `MILYPAY_BASE_RPC_URL` (default
+`https://mainnet.base.org`, used to read the AUDM permit nonce). With only an EVM key the CLI and MCP
+server pay on Base automatically; with both keys Solana stays the default. Per-call cap: 50 whole tokens.
