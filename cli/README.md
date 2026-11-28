@@ -37,7 +37,7 @@ npx milypay <command>
 | `milypay postage --from 3000 --to 2000 --weight 1` | AusPost rates |
 | `milypay abs dataflows\|dataflow\|data …` | ABS (`abs data CPI --key 1.10001.10.50.Q --start 2024`) |
 | `milypay cpi [start]` | Headline CPI |
-| `milypay transit <region> vehicles\|trips\|alerts\|summary [--limit n]` | GTFS-RT |
+| `milypay transit regions` · `milypay transit <seq\|sa\|vic\|nsw> [vehicles\|trips\|alerts\|summary]` | GTFS-RT feeds |
 | `milypay nem [region]` · `milypay energy notices\|catalogue` | AEMO NEM |
 | `milypay phone <number>` | Phone line intel |
 | `milypay check <postcode\|reverse\|suburb\|activity\|company-name\|business-name\|sanctions\|director-id\|tfn\|email> <value>` | Checkify extras |
@@ -51,6 +51,26 @@ npx milypay <command>
 | `milypay rides quote -33.87 151.21 -33.90 151.20` | Uber estimates (no booking) |
 | `milypay call /path` | Raw path |
 | `milypay whoami` | Configured wallet |
+
+## Transit
+
+```bash
+npx milypay transit regions
+npx milypay transit seq vehicles --limit 10
+npx milypay transit sa trips --route 100 --limit 5
+npx milypay transit vic summary --mode tram
+npx milypay transit nsw vehicles --mode sydneytrains --limit 10
+```
+
+| Flag | Meaning |
+|------|---------|
+| `--mode <m>` | `vic`: metro, tram, bus, vline · `nsw`: buses, sydneytrains, metro, nswtrains, ferries, lightrail (`summary` also takes `all`) |
+| `--route <id>` | Filter by route id |
+| `--stop <id>` | Filter trip updates by stop id |
+| `--limit <n>` | Max items |
+
+Prices on the paid API: regions $0.001 · summary/alerts $0.002 · vehicles/trips $0.003.
+
 
 ## MCP
 
@@ -124,7 +144,7 @@ Claude Desktop / Cursor (`mcp.json`):
 | `MILYPAY_HOST=api` | Paid `api.milypay.xyz` |
 | `MILYPAY_PRIVATE_KEY` | Solana secret for x402 payments |
 
-**Tools:** `list_services`, `lookup_abn`, `lookup_acn`, `search_business`, `lookup_company`, `search_company`, `company_report`, `address_validate`, `address_search`, `address_geocode`, `lookup_super`, `weather`, `lookup_bsb`, `search_bsb`, `postage`, `call`, `whoami`
+**Tools:** `list_services`, `lookup_abn`, `lookup_acn`, `search_business`, `lookup_company`, `search_company`, `company_report`, `address_validate`, `address_search`, `address_geocode`, `lookup_super`, `weather`, `lookup_bsb`, `search_bsb`, `postage`, `transit_regions`, `transit_vehicles`, `transit_trip_updates`, `transit_alerts`, `transit_summary`, `call`, `whoami`
 
 ## Paying on Base (eip155:8453)
 

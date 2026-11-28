@@ -7,12 +7,71 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-static";
 
+type Param = Record<string, unknown>;
+
 type Ep = {
   method: string;
   path: string;
   price: string;
   description: string;
+  /** Explicit OpenAPI parameters; override generated ones with the same name. */
+  params?: Param[];
 };
+
+// Transit inputs (see src/lib/transit.ts + src/app/api/au-transit/[region]/[feed]/route.ts)
+const TRANSIT_REGION: Param = {
+  name: "region",
+  in: "path",
+  required: true,
+  schema: { type: "string", enum: ["seq", "sa", "vic", "nsw"] },
+  description: "seq (QLD Translink), sa (Adelaide Metro), vic (Transport Victoria), nsw (Transport for NSW). Unknown regions return 404 before any payment challenge.",
+};
+const TRANSIT_MODE: Param = {
+  name: "mode",
+  in: "query",
+  required: false,
+  schema: {
+    type: "string",
+    enum: ["metro", "tram", "bus", "vline", "buses", "sydneytrains", "nswtrains", "ferries", "lightrail"],
+  },
+  description: "vic: metro|tram|bus|vline (default metro). nsw: buses|sydneytrains|metro|nswtrains|ferries|lightrail (default buses). Ignored for seq and sa.",
+};
+const TRANSIT_ROUTE: Param = {
+  name: "routeId",
+  in: "query",
+  required: false,
+  schema: { type: "string" },
+  description: "Filter by route id (case-insensitive substring). Alias: route.",
+};
+const TRANSIT_STOP: Param = {
+  name: "stopId",
+  in: "query",
+  required: false,
+  schema: { type: "string" },
+  description: "Filter stop time updates by stop id (case-insensitive substring). Alias: stop.",
+};
+const TRANSIT_SUMMARY_MODE: Param = {
+  ...TRANSIT_MODE,
+  schema: {
+    type: "string",
+    enum: ["all", "metro", "tram", "bus", "vline", "buses", "sydneytrains", "nswtrains", "ferries", "lightrail"],
+  },
+  description: `${TRANSIT_MODE.description as string} mode=all fans out across every vic/nsw mode.`,
+};
+const transitLimit = (def: number, max: number): Param => ({
+  name: "limit",
+  in: "query",
+  required: false,
+  schema: { type: "integer", minimum: 1, maximum: max, default: def },
+  description: `Max items (1-${max}, default ${def}).`,
+});
+const coord = (name: string, required = true): Param => ({
+  name,
+  in: "query",
+  required,
+  schema: { type: "number", minimum: -180, maximum: 180 },
+  description: `${name.includes("lat") ? "Latitude" : "Longitude"} (decimal degrees).`,
+});
 
 // Keep in sync with src/app/api/x402-manifest/route.ts endpoints
 const ENDPOINTS: Ep[] = [
@@ -46,10 +105,10 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-energy/nem/{region}", price: "0.002", description: "NEM live one region." },
   { method: "GET", path: "/au-energy/notices", price: "0.002", description: "AEMO market notices." },
   { method: "GET", path: "/au-transit/regions", price: "0.001", description: "Transit regions." },
-  { method: "GET", path: "/au-transit/{region}/vehicles", price: "0.003", description: "Live vehicles GTFS-RT." },
-  { method: "GET", path: "/au-transit/{region}/trip-updates", price: "0.003", description: "Trip updates GTFS-RT." },
-  { method: "GET", path: "/au-transit/{region}/alerts", price: "0.002", description: "Service alerts." },
-  { method: "GET", path: "/au-transit/{region}/summary", price: "0.002", description: "Region feed summary." },
+  { method: "GET", path: "/au-transit/{region}/vehicles", price: "0.003", description: "Live vehicles GTFS-RT.", params: [TRANSIT_REGION, TRANSIT_MODE, TRANSIT_ROUTE, transitLimit(50, 200)] },
+  { method: "GET", path: "/au-transit/{region}/trip-updates", price: "0.003", description: "Trip updates GTFS-RT.", params: [TRANSIT_REGION, TRANSIT_MODE, TRANSIT_ROUTE, TRANSIT_STOP, transitLimit(40, 150)] },
+  { method: "GET", path: "/au-transit/{region}/alerts", price: "0.002", description: "Service alerts.", params: [TRANSIT_REGION, TRANSIT_MODE, TRANSIT_ROUTE, transitLimit(30, 100)] },
+  { method: "GET", path: "/au-transit/{region}/summary", price: "0.002", description: "Region feed summary.", params: [TRANSIT_REGION, TRANSIT_SUMMARY_MODE] },
   { method: "GET", path: "/au-check", price: "0.001", description: "Checkify extras catalogue." },
   { method: "GET", path: "/au-check/postcode", price: "0.01", description: "Suburbs in a postcode." },
   { method: "GET", path: "/au-check/reverse", price: "0.01", description: "Reverse geocode." },
@@ -64,9 +123,9 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-phone", price: "0.05", description: "Phone line intel." },
   { method: "GET", path: "/au-phone/{e164}", price: "0.05", description: "Phone line intel by path." },
   { method: "GET", path: "/au-rides", price: "0.001", description: "Rides catalogue (quote-only)." },
-  { method: "GET", path: "/au-rides/quote", price: "0.01", description: "Uber price estimates." },
-  { method: "GET", path: "/au-rides/eta", price: "0.01", description: "Uber pickup ETAs." },
-  { method: "GET", path: "/au-rides/products", price: "0.005", description: "Uber products at point." },
+  { method: "GET", path: "/au-rides/quote", price: "0.01", description: "Uber price estimates.", params: [coord("start_lat"), coord("start_lng"), coord("end_lat"), coord("end_lng"), { name: "seat_count", in: "query", required: false, schema: { type: "integer", minimum: 1 }, description: "Number of seats (passed to Uber)." }] },
+  { method: "GET", path: "/au-rides/eta", price: "0.01", description: "Uber pickup ETAs.", params: [coord("start_lat"), coord("start_lng"), { name: "product_id", in: "query", required: false, schema: { type: "string" }, description: "Limit to one Uber product id (from /au-rides/products)." }] },
+  { method: "GET", path: "/au-rides/products", price: "0.005", description: "Uber products at point.", params: [coord("lat"), coord("lng")] },
   { method: "GET", path: "/domains", price: "0.001", description: "Domain catalogue." },
   { method: "GET", path: "/domains/check", price: "0.01", description: "Domain availability." },
   { method: "GET", path: "/domains/quote", price: "0.01", description: "Domain register quote." },
@@ -116,7 +175,9 @@ export function buildOpenApi() {
   const paths: Record<string, Record<string, unknown>> = {};
 
   for (const ep of ENDPOINTS) {
-    const { pathKey, parameters } = pathToOpenApi(ep.path);
+    const { pathKey, parameters: generated } = pathToOpenApi(ep.path);
+    const explicit = new Set((ep.params || []).map((p) => p.name));
+    const parameters = [...generated.filter((p) => !explicit.has(p.name)), ...(ep.params || [])];
     const method = ep.method.toLowerCase();
     if (!paths[pathKey]) paths[pathKey] = {};
     paths[pathKey][method] = {

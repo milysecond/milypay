@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAlerts, getSummary, getTripUpdates, getVehicles } from "@/lib/transit";
+import { validateTransitRequest } from "@/lib/transit-utils";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -8,11 +9,15 @@ type Ctx = { params: Promise<{ region: string; feed: string }> };
 
 /**
  * GET /au-transit/{region}/{feed}
- * region: seq | sa
+ * region: seq | sa | vic | nsw
  * feed: vehicles | trip-updates | alerts | summary
  */
 export async function GET(req: Request, { params }: Ctx) {
   const { region, feed } = await params;
+  // Validate before the x402 gate: an unknown region/feed must not get a 402 challenge.
+  const check = validateTransitRequest(region, feed);
+  if (!check.ok) return NextResponse.json(check.body, { status: check.status });
+
   const url = new URL(req.url);
   const limit = url.searchParams.get("limit")
     ? Number(url.searchParams.get("limit"))

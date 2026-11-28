@@ -377,7 +377,7 @@ const SECTIONS: Section[] = [
     id: "transit",
     title: "Public transport",
     namespace: "milysec/au-transit",
-    source: "GTFS-Realtime (Translink SEQ, Adelaide Metro)",
+    source: "GTFS-Realtime (Translink SEQ, Adelaide Metro, Transport Victoria, Transport for NSW)",
     blurb:
       "Live vehicles, trip delays/ETAs, and service alerts (GTFS-RT). Regions: `seq` (QLD Translink), `sa` (Adelaide Metro), `vic` (metro/tram/bus/vline), `nsw` (buses/sydneytrains/metro/nswtrains/ferries/lightrail).",
     endpoints: [
@@ -388,8 +388,8 @@ const SECTIONS: Section[] = [
         response: `{ "live": [{ "id": "seq", "name": "South East Queensland", "operator": "Translink" }] }`,
       },
       {
-        path: "GET /au-transit/{region}/vehicles?limit=&routeId=",
-        desc: "Live vehicle positions. region=seq|sa.",
+        path: "GET /au-transit/{region}/vehicles?mode=&limit=&routeId=",
+        desc: "Live vehicle positions. region=seq|sa|vic|nsw.",
         example: 'curl "https://api.milypay.xyz/au-transit/seq/vehicles?limit=10"',
         response: `{ "count": 10, "vehicles": [{ "routeId": "589-4838", "lat": -27.72, "lon": 153.08 }] }`,
       },
