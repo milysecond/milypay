@@ -14,7 +14,8 @@ This is the long-form reference for language models and agents. For the short ve
 - API base URL: https://api.milypay.xyz
 - Catalog: https://pay.sh (namespace milysec/*)
 - x402 specification: https://x402.org
-- Settlement asset: AUDD (Australian Digital Dollar), mint AUDDttiEpCydTm7joUMbYddm72jAWXZnCpPZtDoxqBSw, 6 decimals, Solana mainnet
+- Default settlement asset: AUDD (Australian Digital Dollar), mint AUDDttiEpCydTm7joUMbYddm72jAWXZnCpPZtDoxqBSw, 6 decimals, Solana mainnet
+- Also accepted: AUDM (CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi), dAUD (F7FiKutfrMMXd8Zw5ysZsfx5v4aBHffWc4EhRZE8NHiF, 9 decimals), USDC (EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v), USDT (Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB)
 - Pay-to wallet: mi1ytDfgNFYgm54y4f3xzRQbfbyCz6TBmQcAL3brozA
 - Facilitator: https://facilitator.payai.network
 
@@ -146,7 +147,7 @@ Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD, AUDM, and dAUD fo
 ## Ways to integrate
 
 - CLI: npx milypay abn 55695484756
-- SDK: a drop-in x402 client for TypeScript and Python that wraps fetch and handles the 402 retry and AUD settlement.
+- SDK: `milypay-sdk`, a TypeScript x402 client that wraps fetch and handles the 402 retry and settlement (https://www.npmjs.com/package/milypay-sdk).
 - MCP: add the Milypay MCP server (`npx milypay mcp`) to Claude, ChatGPT, Cursor, or any Model Context Protocol client; agents discover, price, and call services as tools.
 - Raw HTTP 402: any x402-aware client speaks directly to the endpoint.
 
@@ -194,6 +195,8 @@ Live GTFS-RT feeds for four regions:
 | Adelaide | `sa` | Adelaide Metro | — |
 | Victoria | `vic` | Transport Victoria | metro (default), tram, bus, vline |
 | New South Wales | `nsw` | Transport for NSW | buses (default), sydneytrains, metro, nswtrains, ferries, lightrail |
+
+Any other region id returns 404.
 
 ```
 GET /au-transit/regions
@@ -266,6 +269,50 @@ MCP: `lookup_phone`
 Price: **$0.05** / call
 
 Does **not** return caller name or person identity for anonymous x402 wallets.
+
+## Rideshare quotes (Uber estimates, quote only)
+
+No booking. Coordinates are decimal degrees (WGS84).
+
+```
+GET /au-rides                                                  catalogue        $0.001
+GET /au-rides/quote?start_lat=&start_lng=&end_lat=&end_lng=    price estimates  $0.01
+GET /au-rides/eta?start_lat=&start_lng=                        pickup ETAs      $0.01
+GET /au-rides/products?lat=&lng=                               products         $0.005
+```
+
+CLI/MCP: `rides_quote`, `rides_eta`, `rides_products`
+
+## Domains (agent checkout)
+
+```
+GET  /domains                         catalogue                 $0.001
+GET  /domains/check?name=             availability + cost       $0.01
+GET  /domains/quote?name=&years=      checkout price            $0.01
+POST /domains/register                pay the quoted amount via x402
+```
+
+MCP: `domains_check`, `domains_quote`
+
+## Checks (via Checkify)
+
+```
+GET /au-check                       catalogue                  $0.001
+GET /au-check/postcode?postcode=    suburbs in a postcode      $0.01
+GET /au-check/reverse?lat=&lng=     reverse geocode            $0.01
+GET /au-check/suburb?q=             suburb autocomplete        $0.005
+GET /au-check/activity?q=           ANZSIC activity search     $0.005
+GET /au-check/company-name?name=    ASIC company name avail.   $0.01
+GET /au-check/business-name?name=   business name avail.       $0.01
+GET /au-check/sanctions?name=       sanctions (11 lists)       $0.03
+GET /au-check/director-id?id=       Director ID checksum       $0.01
+GET /au-check/tfn?tfn=              TFN checksum               $0.01
+GET /au-check/email?email=          email validation           $0.01
+```
+
+MCP: `check_postcode`, `check_company_name`, `check_sanctions`, `check_email`
+
+Prices are per call; the live source of truth is https://milypay.xyz/.well-known/x402 .
 
 ## Discovery
 

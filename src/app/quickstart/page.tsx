@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 import CodeBlock from "@/components/CodeBlock";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Quickstart — Claude & Cursor | Milypay",
   description:
     "Paste-ready MCP config for Claude Desktop and Cursor. Australian data tools for agents via npx milypay mcp.",
   alternates: { canonical: "/quickstart" },
-};
+});
 
 const MCP_JSON = `{
   "mcpServers": {

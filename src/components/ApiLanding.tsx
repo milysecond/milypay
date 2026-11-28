@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, TWITTER_IMAGE, X_HANDLE } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 import CodeBlock from "@/components/CodeBlock";
@@ -22,7 +23,23 @@ export function apiMetadata(p: Pick<ApiLandingProps, "title" | "description" | "
     title: p.title,
     description: p.description,
     alternates: { canonical: p.canonical },
-    openGraph: { title: p.title, description: p.description, url: `https://milypay.xyz${p.canonical}` },
+    openGraph: {
+      title: p.title,
+      description: p.description,
+      url: `https://milypay.xyz${p.canonical}`,
+      siteName: "Milypay",
+      locale: "en_AU",
+      type: "website",
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: p.title,
+      description: p.description,
+      site: X_HANDLE,
+      creator: X_HANDLE,
+      images: [TWITTER_IMAGE],
+    },
   };
 }
 

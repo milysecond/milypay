@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 import { MD_ABOUT } from "@/lib/agent-markdown";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "About Milypay",
   description:
     "Milypay by Milysec — Australian data APIs for AI agents over x402 on Solana. No API keys, pay per call.",
   alternates: { canonical: "/about" },
-};
+});
 
 function blocks(md: string) {
   return md.split("\n\n").map((b) => b.trim()).filter(Boolean);

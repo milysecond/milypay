@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 import DemoTabs from "./DemoTabs";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Live demo - ABN Lookup | Milypay",
   description:
     "Try the live Milypay au-business endpoint. Look up any Australian ABN, ACN, or company name and get real ATO data back. Agents pay per call in AUDD; here it is open to try.",
   alternates: { canonical: "/demo" },
-};
+});
 
 export default function DemoPage() {
   return (

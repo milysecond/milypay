@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 import { MD_PRIVACY } from "@/lib/agent-markdown";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Privacy — Milypay",
   description:
     "Privacy policy for Milypay: how we handle API requests, payments, analytics, and contact data.",
   alternates: { canonical: "/privacy" },
-};
+});
 
 function blocks(md: string) {
   return md.split("\n\n").map((b) => b.trim()).filter(Boolean);

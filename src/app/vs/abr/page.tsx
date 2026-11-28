@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Milypay vs ABR | ABN lookup for agents",
   description:
     "ABR (abr.business.gov.au) is the source. Milypay is the x402 API on top: pay-per-call ABN lookup for agents, no ABR account.",
   alternates: { canonical: "/vs/abr" },
-};
+});
 
 export default function Page() {
   return (

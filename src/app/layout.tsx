@@ -21,6 +21,11 @@ const SERVICE_OFFERS: { name: string; price: string; description: string }[] = [
   { name: "Super fund lookup", price: "0.002", description: "Verify any Australian super fund by ABN: name, status, type, USIs, from the ATO register." },
   { name: "Australian weather forecast", price: "0.001", description: "Current conditions and forecast for any Australian address or coordinate (BOM ACCESS-G via Open-Meteo)." },
   { name: "Australia Post postage rates", price: "0.002", description: "Australia Post parcel rates and service options between postcodes, domestic or international." },
+  { name: "BSB lookup", price: "0.002", description: "BSB lookup: bank, branch, address and payment methods for 17,000+ BSBs (AusPayNet)." },
+  { name: "ABS statistics", price: "0.002", description: "Australian Bureau of Statistics dataflows, series and headline CPI (ABS Data API)." },
+  { name: "AEMO NEM electricity", price: "0.002", description: "Live wholesale electricity price and demand for NSW1, QLD1, SA1, TAS1 and VIC1 (AEMO)." },
+  { name: "Australian public transport (GTFS-Realtime)", price: "0.003", description: "Live vehicle positions, trip updates, alerts and feed summaries for SEQ, Adelaide, Victoria and NSW." },
+  { name: "Rideshare quotes", price: "0.01", description: "Uber price and pickup-time estimates between Australian coordinates (quote only, no booking)." },
 ];
 
 const ORG_JSONLD = {
@@ -35,7 +40,13 @@ const ORG_JSONLD = {
       description:
         "Milypay is the x402 service provider for the Australian market, giving AI agents pay-per-call access to Australian data settled in AUD stablecoins. A Milysec company.",
       parentOrganization: { "@type": "Organization", name: "Milysec", url: "https://milysec.com" },
-      sameAs: ["https://milysec.com", "https://pay.sh", "https://x402.org"],
+      sameAs: [
+        "https://milysec.com",
+        "https://x.com/1milysec",
+        "https://www.linkedin.com/company/milysec/",
+        "https://github.com/milysecond/milypay",
+        "https://www.npmjs.com/package/milypay",
+      ],
     },
     {
       "@type": "WebSite",
@@ -43,7 +54,7 @@ const ORG_JSONLD = {
       url: "https://milypay.xyz",
       name: "Milypay",
       description:
-        "Agentic payments and Australian data on the x402 protocol, settled in AUDD on Solana. No API keys, no signup.",
+        "Agentic payments and Australian data on the x402 protocol, settled on Solana in AUD stablecoins (AUDD, AUDM, dAUD) or USDC/USDT. No API keys, no signup.",
       publisher: { "@id": "https://milypay.xyz/#organization" },
       inLanguage: "en-AU",
     },
@@ -181,6 +192,16 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSONLD) }}
         />
         {children}
+        {/* Simple Analytics: privacy-first, cookieless page views (milypay.xyz). */}
+        <Script src="https://scripts.simpleanalyticscdn.com/latest.js" strategy="afterInteractive" />
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://queue.simpleanalyticscdn.com/noscript.gif"
+            alt=""
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </noscript>
       </body>
     </html>
   );

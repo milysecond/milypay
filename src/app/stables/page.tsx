@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "AUD Stablecoins - settlement options | Milypay",
   description:
     "Milypay settles agent payments in regulated AUD stablecoins. A reference to the options - AUDD, AUDM, dAUD and more - and how Milypay routes settlement.",
   alternates: { canonical: "/stables" },
-};
+});
 
 type Status = "live" | "planned" | "emerging" | "legacy";
 

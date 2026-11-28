@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Pricing | Milypay",
   description:
     "Milypay pricing: free throttled demo on milypay.xyz/api, pay-per-call x402 on api.milypay.xyz. No API keys, no monthly seat.",
   alternates: { canonical: "/pricing" },
-};
+});
 
 const ROWS: { name: string; demo: string; paid: string; href: string }[] = [
   { name: "ABN / ACN lookup", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/abn-lookup-api" },

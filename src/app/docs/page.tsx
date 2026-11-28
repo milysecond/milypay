@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 import CodeBlock from "@/components/CodeBlock";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Docs | Milypay",
   description:
     "Milypay API documentation: Australian business, company, address, super fund, weather, BSB, ABS statistics, and x402 (AUDD) payment details.",
   alternates: { canonical: "/docs" },
-};
+});
 
 const NAV = [
   { id: "overview", label: "Overview" },

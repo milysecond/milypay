@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Changelog | Milypay",
   description: "What shipped on Milypay: APIs, x402, MCP, CLI, and settlement rails.",
   alternates: { canonical: "/changelog" },
-};
+});
 
 const ENTRIES: { date: string; title: string; body: string }[] = [
   {
