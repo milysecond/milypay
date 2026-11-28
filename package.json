@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "test:plates": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/plates.test.ts cli/test/plates.test.ts",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",

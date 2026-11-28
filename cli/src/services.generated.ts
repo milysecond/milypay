@@ -229,6 +229,27 @@ export const GENERATED_SERVICES: Service[] = [
     "description": "Register domain after x402 payment for quote amount."
   },
   {
+    "id": "au-plates",
+    "method": "GET",
+    "path": "/au-plates",
+    "price": "0.001",
+    "description": "Number plate checker catalogue: supported states, combination rules, prices."
+  },
+  {
+    "id": "au-plates/check",
+    "method": "GET",
+    "path": "/au-plates/check?combination={combination}&state={state}&vehicleType={vehicleType}",
+    "price": "0.01",
+    "description": "Personalised/custom number plate availability in one state from its official checker. state=VIC|WA live (NSW/QLD/SA/TAS/ACT/NT return 501 before payment). vehicleType=car|motorcycle|trailer. Invalid input 400s before payment; upstream failure 502 is not charged."
+  },
+  {
+    "id": "au-plates/check",
+    "method": "GET",
+    "path": "/au-plates/check?combination={combination}&state=ALL",
+    "price": "0.05",
+    "description": "Number plate availability across every state in one call (live states checked, the rest reported as unsupported)."
+  },
+  {
     "id": "au-rides",
     "method": "GET",
     "path": "/au-rides",

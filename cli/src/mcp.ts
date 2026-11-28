@@ -572,6 +572,24 @@ export async function startMcpServer(): Promise<void> {
 
 
   server.registerTool(
+    "plates_check",
+    {
+      description:
+        "Check if an Australian personalised/custom number plate combination is available from the state's official checker. state=VIC (VPlates) or WA (Department of Transport) are live; ALL checks every state ($0.05, others reported unsupported). Invalid input or unsupported states are rejected before payment; upstream failures are not charged. Indicative only, subject to state approval.",
+      inputSchema: {
+        combination: z.string().min(1).max(9).describe("Plate characters, e.g. ONESOL (spaces/dots ignored)"),
+        state: z.string().optional().describe("VIC (default), WA, or ALL. NSW/QLD/SA/TAS/ACT/NT are not automated yet."),
+        vehicleType: z.enum(["car", "motorcycle", "trailer"]).optional(),
+      },
+    },
+    async ({ combination, state, vehicleType }) => {
+      const qs = new URLSearchParams({ combination, state: (state || "VIC").toUpperCase() });
+      if (vehicleType) qs.set("vehicleType", vehicleType);
+      return runJson(`/au-plates/check?${qs}`);
+    },
+  );
+
+  server.registerTool(
     "energy_nem",
     {
       description: "Live Australian NEM wholesale electricity price and demand for all regions (AEMO). Returns $/MWh spot, demand MW, generation, interconnectors.",

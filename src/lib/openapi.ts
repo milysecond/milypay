@@ -132,9 +132,66 @@ const ENDPOINTS: Ep[] = [
   { method: "POST", path: "/domains/register", price: "variable", description: "Register domain after x402." },
   { method: "GET", path: "/ramp/moneygram", price: "0", description: "MoneyGram funding status." },
   { method: "POST", path: "/ramp/moneygram/session", price: "0", description: "MoneyGram sandbox session." },
+  { method: "GET", path: "/au-plates", price: "0.001", description: "Number plate checker catalogue." },
+  { method: "GET", path: "/au-plates/check", price: "0.01", description: "Number plate availability (one state 0.01, state=ALL 0.05)." },
   { method: "GET", path: "/stats", price: "0", description: "Usage stats (GA4 + npm)." },
   { method: "GET", path: "/status", price: "0", description: "Service health." },
 ];
+
+// Number plates: explicit params + response schema (src/lib/plates.ts).
+const PLATE_CHECK_PARAMS: Array<Record<string, unknown>> = [
+  {
+    name: "combination",
+    in: "query",
+    required: true,
+    schema: { type: "string", minLength: 1, maxLength: 9, example: "ONESOL" },
+    description: "Plate characters. Spaces, dots, middle dots and hyphens are ignored (1·SOL = 1SOL). VIC: 2-6 (motorcycle 2-5). WA: 1-7 with a letter. Invalid input returns 400 before any payment challenge.",
+  },
+  {
+    name: "state",
+    in: "query",
+    required: false,
+    schema: { type: "string", enum: ["VIC", "WA", "NSW", "QLD", "SA", "TAS", "ACT", "NT", "ALL"], default: "VIC" },
+    description: "Live: VIC (VPlates), WA (Department of Transport). NSW/QLD/SA/TAS/ACT/NT return 501 state_not_supported before payment. ALL checks every state for 0.05.",
+  },
+  {
+    name: "vehicleType",
+    in: "query",
+    required: false,
+    schema: { type: "string", enum: ["car", "motorcycle", "trailer"], default: "car" },
+  },
+];
+const PLATE_RESULT_SCHEMA = {
+  type: "object",
+  required: ["combination", "state", "available", "source", "checkedAt", "cached"],
+  properties: {
+    combination: { type: "string" },
+    state: { type: "string" },
+    vehicleType: { type: "string" },
+    available: { type: ["boolean", "null"] },
+    status: { type: "string", enum: ["available", "unavailable", "invalid_format", "unsupported", "error"] },
+    source: { type: "string", format: "uri" },
+    checkedAt: { type: "string", format: "date-time" },
+    cached: { type: "boolean" },
+    note: { type: "string" },
+  },
+};
+
+function applyPlateDocs(paths: Record<string, Record<string, unknown>>) {
+  const op = paths["/au-plates/check"]?.get as Record<string, unknown> | undefined;
+  if (!op) return;
+  op.parameters = PLATE_CHECK_PARAMS;
+  op["x-x402-price-all-states"] = "0.05";
+  const responses = op.responses as Record<string, unknown>;
+  responses["200"] = {
+    description: "Availability. Single state: a plate result. state=ALL: { available[], unavailable[], unsupported[], errors[], results[] }.",
+    content: { "application/json": { schema: { oneOf: [PLATE_RESULT_SCHEMA, { type: "object", properties: { state: { const: "ALL" }, results: { type: "array", items: PLATE_RESULT_SCHEMA } } }] } } },
+  };
+  responses["400"] = { description: "Invalid combination, state or vehicleType (no payment challenge)." };
+  responses["501"] = { description: "State has no automatable official checker (code state_not_supported; no payment challenge)." };
+  responses["502"] = { description: "Upstream checker blocked or failed; payment is not settled." };
+  responses["503"] = { description: "Upstream rate-limited or cooling off; retry after retry-after seconds. Not settled." };
+}
 
 function pathToOpenApi(path: string): {
   pathKey: string;
@@ -214,6 +271,7 @@ export function buildOpenApi() {
       "x-x402-price": ep.price,
     };
   }
+  applyPlateDocs(paths);
 
   return {
     openapi: "3.1.0",

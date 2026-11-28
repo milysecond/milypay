@@ -370,6 +370,16 @@ export class Milypay {
     },
   };
 
+  plates = {
+    catalogue: () => this.get(`/au-plates`),
+    /** state: VIC | WA | ALL (ALL is priced higher). */
+    check: (combination: string, opts?: { state?: string; vehicleType?: "car" | "motorcycle" | "trailer" }) => {
+      const qs = new URLSearchParams({ combination, state: (opts?.state || "VIC").toUpperCase() });
+      if (opts?.vehicleType) qs.set("vehicleType", opts.vehicleType);
+      return this.get(`/au-plates/check?${qs}`);
+    },
+  };
+
   transit = {
     regions: () => this.get(`/au-transit/regions`),
     vehicles: (region: string, opts?: { routeId?: string; limit?: number }) => {

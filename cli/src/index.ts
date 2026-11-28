@@ -7,6 +7,7 @@ import { choosePayNetwork, loadEvmWallet } from "./evm.js";
 import { startMcpServer } from "./mcp.js";
 import { VERSION } from "./version.js";
 import { ringBalance, ringShield, ringStatus, ringUnshield } from "./ring.js";
+import { platesPath, splitPlateArgs } from "./plates.js";
 
 type Args = {
   _: string[];
@@ -95,6 +96,8 @@ Commands:
   weather --lat <n> --lng <n>
   bsb <bsb>                        BSB lookup (012-002 or 012002)
   bsb search <query>               Search BSBs
+  plates <combo> [--state VIC|WA|ALL] [--vehicle car|motorcycle|trailer]
+                                   Number plate availability ($0.01, ALL $0.05)
   postage --from <pc> --to <pc> --weight <kg> [--length --width --height]
   postage --country <cc> --weight <kg>
   abs dataflows [q] | abs dataflow <id> | abs data <flow> --key <k> [--start p] [--max-series n]
@@ -796,6 +799,19 @@ async function main() {
       if (arg == null) throw new Error(`Usage: milypay check ${sub} <value>`);
       const [path, param] = spec;
       print(await getJson(`${path}?${param}=${encodeURIComponent(String(arg))}`, clientOpts(args)), args.json);
+      break;
+    }
+
+    case "plates":
+    case "plate": {
+      const { combination, state, vehicleType } = splitPlateArgs(args._.slice(1));
+      if (!combination) {
+        process.stdout.write(
+          "Usage: milypay plates <combination> [--state VIC|WA|ALL] [--vehicle car|motorcycle|trailer]\n",
+        );
+        break;
+      }
+      print(await getJson(platesPath(combination, state, vehicleType), clientOpts(args)), args.json);
       break;
     }
 
