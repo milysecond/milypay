@@ -250,6 +250,10 @@ const FAQ: { q: string; a: string }[] = [
     q: "Which AI tools and agents work with Milypay?",
     a: "Any agent or assistant that can make an HTTP request: Claude, ChatGPT, Cursor, and any Model Context Protocol client via the Milypay MCP server. If your agent can call a URL, it can use Milypay.",
   },
+  {
+    q: "How does LazorKit relate to Milypay?",
+    a: "LazorKit is the authentication and permission layer; Milypay is the settlement layer. Milypay settles what LazorKit authorizes. A passkey wallet approves a scoped agent session; that session pays for Australian data over x402. See /lazorkit. LazorKit protocol v1 is live on mainnet and pre-audit; v2 is audited and on devnet only — not a finished or guaranteed product. milypay.xyz does not yet ship a LazorKit wallet integration.",
+  },
 ];
 
 const FAQ_JSONLD = {
