@@ -49,7 +49,7 @@ Claude / Cursor config:
 
 - Free demo host by default (`MILYPAY_HOST=demo`)
 - Paid API: set `MILYPAY_PRIVATE_KEY` and `MILYPAY_HOST=api`
-- Tools: lookup_abn, lookup_company, address_*, weather, bsb, postage, abs_*, transit_*, energy_nem*, company_report, …
+- Tools: lookup_abn, lookup_company, address_*, weather, bsb, postage, abs_*, transit_*, energy_nem*, plates_check, company_report, …
 
 ### SDK
 
@@ -119,6 +119,8 @@ All services live under the `milysec/*` namespace on Pay.sh.
 | `GET /au-energy/nem/{region}` | One NEM region (NSW1/VIC1 or NSW/VIC) | $0.002 / call |
 | `GET /au-energy/notices` | AEMO market notices | $0.002 / call |
 | `GET /au-phone?number=` | Phone line intel (valid/type/carrier, not identity) | $0.05 / call |
+| `GET /au-plates/check?combination=&state=` | Personalised number plate availability (VIC, WA live) | $0.01 / call |
+| `GET /au-plates/check?combination=&state=ALL` | Same, every state in one call | $0.05 / call |
 
 BSB numbers can be supplied with or without the hyphen: `012-002` or `012002` both work.
 
@@ -298,6 +300,35 @@ MCP: `lookup_phone`
 Price: **$0.05** / call
 
 Does **not** return caller name or person identity for anonymous x402 wallets.
+
+## Number plates (`/au-plates`)
+
+Personalised / custom plate availability from each state's official checker.
+
+```
+GET /au-plates/check?combination=ONESOL&state=VIC            # $0.01
+GET /au-plates/check?combination=ONESOL&state=WA             # $0.01
+GET /au-plates/check?combination=ONESOL&state=ALL            # $0.05, every state
+GET /au-plates                                               # $0.001, states + rules
+```
+
+Optional `vehicleType=car|motorcycle|trailer` (default `car`).
+
+| State | Checker | Milypay |
+|-------|---------|---------|
+| VIC | VPlates | Live |
+| WA | Department of Transport WA quick check | Live |
+| NSW | myPlates | Not automated (bot wall) |
+| QLD | PPQ | Not automated |
+| SA | EzyPlates | Not automated (bot challenge) |
+| TAS | TasPlates | Not automated (reCAPTCHA) |
+| ACT | Access Canberra | No online checker |
+| NT | MVR Plates Online | Not automated (reCAPTCHA) |
+
+Response: `{combination, state, vehicleType, available, status, source, checkedAt, cached}`.
+No charge for: invalid combinations (400), unsupported states (501), or upstream failures (502/503).
+CLI: `npx milypay plates ONESOL --state VIC` · MCP: `plates_check`.
+Results are indicative; the state still has to approve the plate.
 
 ## Networks
 

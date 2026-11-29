@@ -29,6 +29,7 @@ npx milypay <command>
 | `milypay business search <name>` | ABN name search |
 | `milypay company <acn\|name>` | ASIC open-data company |
 | `milypay company-report <acn>` | Official ASIC extract |
+| `milypay plates <combo> [--state VIC\|WA\|ALL] [--vehicle car\|motorcycle\|trailer]` | Number plate availability |
 | `milypay address validate\|search\|geocode <q>` | G-NAF |
 | `milypay super <abn>` | Super fund (ATO) |
 | `milypay weather <address>` | BOM forecast |
@@ -87,6 +88,20 @@ Subcommand flags (`--from`, `--limit`, `--token` …) and negative numbers (`-33
 - `--rpc <url>` — Solana RPC for payments
 - `--quiet` — hide progress on stderr
 - `--json` — pretty JSON (default for data cmds)
+
+## Number plates
+
+```bash
+npx milypay plates ONESOL --state VIC        # $0.01 on the paid API
+npx milypay plates ONESOL --state WA
+npx milypay plates ONESOL --state ALL        # every state, $0.05
+npx milypay plates 1SOL --state VIC --vehicle motorcycle
+```
+
+Live states: VIC (VPlates) and WA (Department of Transport). NSW, QLD, SA, TAS, ACT and NT return
+`501 state_not_supported` before any payment. Invalid combinations return `400` before payment.
+If the state's checker is down or blocks the lookup you get `502`/`503` and are not charged.
+MCP tool: `plates_check`.
 
 ## Wallet env
 

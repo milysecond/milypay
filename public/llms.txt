@@ -15,6 +15,7 @@ Use Milypay when an agent needs **Australian** structured data and can pay per c
 - Super fund, weather, postage, BSB
 - ABS statistics, live transit (GTFS-RT), NEM electricity prices
 - Domain check/quote or Uber **quote-only** estimates
+- Personalised number plate availability (VIC, WA)
 
 **How to call:** HTTP to `https://api.milypay.xyz` (x402 402 → pay → retry), or `npx milypay`, or `npx milypay mcp`, or `milypay-sdk`.
 
@@ -206,6 +207,37 @@ MCP: `lookup_phone`
 Price: **$0.05** / call
 
 Does **not** return caller name or person identity for anonymous x402 wallets.
+
+## Number plates (personalised / custom)
+
+Is a plate combination available from the state's official seller?
+
+```
+GET /au-plates/check?combination=ONESOL&state=VIC
+GET /au-plates/check?combination=ONESOL&state=WA&vehicleType=car
+GET /au-plates/check?combination=ONESOL&state=ALL
+GET /au-plates
+```
+
+| State | Source | Status |
+|-------|--------|--------|
+| VIC | VPlates (vplates.com.au) | Live |
+| WA | Department of Transport WA quick check (PlatesWA custom series) | Live |
+| NSW, QLD, SA, TAS, ACT, NT | myPlates, PPQ, EzyPlates, TasPlates, Access Canberra, MVR | Not automated: `501 state_not_supported` before payment |
+
+Returns `{combination, state, vehicleType, available, status, source, checkedAt, cached}`. `status` is
+available | unavailable | invalid_format | unsupported | error. `state=ALL` returns per-state `results[]`
+plus `available[]`, `unavailable[]`, `unsupported[]`, `errors[]`.
+
+Rules: VIC 2-6 letters/digits (motorcycle 2-5); WA 1-7 with at least one letter. Spaces and dots are ignored
+(`1·SOL` = `1SOL`). Invalid input returns 400 before payment. Upstream blocked or down returns 502/503 and the
+payment is not settled. Results are cached (available 30 min, taken 12 h).
+
+CLI: `npx milypay plates ONESOL --state VIC`
+MCP: `plates_check`
+Prices: one state **$0.01** · `state=ALL` **$0.05** · catalogue $0.001
+
+Indicative only. Not affiliated with any registry; every plate is subject to the state's approval.
 
 ## Discovery
 
