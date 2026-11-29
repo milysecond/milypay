@@ -23,6 +23,16 @@ const paid = new Milypay({
 const company = await paid.company.acn("695484756");
 // company.$receipt? — settlement metadata when paid
 
+// Paid API on Base mainnet (eip155:8453) with an EVM key: USDC (default) or AUDM
+const onBase = new Milypay({
+  host: "api",
+  evmPrivateKey: process.env.MILYPAY_EVM_PRIVATE_KEY!, // 0x + 64 hex
+  network: "base",
+  asset: "AUDM", // or "USDC"; AUDM is 18 decimals, paid via Permit2 + gasless EIP-2612 permit
+});
+const bsb = await onBase.bsb.lookup("062000");
+// bsb.$receipt.explorerUrl → https://basescan.org/tx/…
+
 // MoneyGram pre-fund (does NOT settle x402)
 const status = await paid.ramp.moneygram();
 const session = await paid.ramp.session("on-ramp");

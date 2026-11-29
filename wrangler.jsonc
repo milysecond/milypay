@@ -38,6 +38,8 @@
     "RING_PAY_TO": "9gfoX7ojkdXZ5gp7iDGPtHQHvot82eGvQisPBArpG5ni",
     "RING_SHIELDED_ADDRESS": "01810705455d240f765a29ec4112efa137ebcc68e120a2264d543529366dd0e8130029f327e0e40d4f52adef1726affe6cf4f6ffe35ee82a5e762708cb07b89b8b12042cf0c0a4c51fdb04ca95f8c0b3ae742cd064fa666ba85d6b459d700b0fe89c68",
     "X402_NETWORK": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    // Base mainnet rail (eip155:8453): USDC (EIP-3009) + AUDM (Permit2). Unset to disable.
+    "BASE_PAY_TO": "0xCf7a926337018317F782916e82CAC1139d0dc3B5",
     "TURSO_DATABASE_URL": "libsql://milypay-gnaf-metasal1.aws-ap-northeast-1.turso.io",
     "TURSO_ASIC_URL": "libsql://milypay-asic-metasal1.aws-ap-northeast-1.turso.io",
     "TURSO_BSB_URL": "libsql://milypay-bsb-metasal1.aws-ap-northeast-1.turso.io",

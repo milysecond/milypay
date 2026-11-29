@@ -37,6 +37,7 @@ const STATUS_STYLE: Record<Status, string> = {
 const SUMMARY: { id: string; name: string; role: string; status: Status; label: string }[] = [
   { id: "x402", name: "x402 v2", role: "Pay per call over HTTP 402 on Solana", status: "live", label: "Live · default" },
   { id: "settlement", name: "Solana stablecoins", role: "USDC, USDT, AUDD, AUDM, dAUD on one challenge", status: "live", label: "Live" },
+  { id: "base", name: "x402 on Base", role: "USDC and AUDM on Base mainnet (eip155:8453), same challenge", status: "live", label: "Live · second network" },
   { id: "mpp", name: "MPP (Tempo)", role: "Second payment rail, opt-in", status: "live", label: "Live · opt-in" },
   { id: "ring", name: "Helius Rings", role: "Private payments: confidential, not anonymous (USDC, AUDD)", status: "scaffold", label: "Beta" },
   { id: "mcp", name: "MCP", role: "Tools for Claude, Cursor and any MCP client", status: "live", label: "Live · stdio" },
@@ -151,8 +152,30 @@ AUDD  AUDDttiEpCydTm7joUMbYddm72jAWXZnCpPZtDoxqBSw  amount 2000      (6 dp)
 AUDM  CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi  amount 2000      (6 dp)
 dAUD  F7FiKutfrMMXd8Zw5ysZsfx5v4aBHffWc4EhRZE8NHiF  amount 2000000   (9 dp)
 
+# Plus two on Base mainnet (eip155:8453), payTo 0xCf7a926337018317F782916e82CAC1139d0dc3B5
+USDC  0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913    amount 2000              (6 dp, EIP-3009)
+AUDM  0xeDEd6ae915B129B67A4ad49901518F2736427063    amount 2000000000000000  (18 dp, Permit2)
+
 # Your wallet picks whichever it holds. Live list:
-curl https://milypay.xyz/api/status   # payments.solana.assets`;
+curl https://milypay.xyz/api/status   # payments.solana.assets, payments.base.assets`;
+
+const BASE_CODE = `# Base entries in accepts[] (x402 v2, scheme exact, PayAI facilitator)
+{
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",   // USDC
+  "amount": "2000",
+  "payTo": "0xCf7a926337018317F782916e82CAC1139d0dc3B5",
+  "extra": { "name": "USD Coin", "version": "2" }          // EIP-3009
+}
+{
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "asset": "0xeDEd6ae915B129B67A4ad49901518F2736427063",   // AUDM (18 dp)
+  "amount": "2000000000000000",
+  "payTo": "0xCf7a926337018317F782916e82CAC1139d0dc3B5",
+  "extra": { "name": "Macropod", "version": "1", "assetTransferMethod": "permit2" }
+}`;
 
 const MPP_CODE = `# Ask for the MPP rail explicitly
 curl -i 'https://api.milypay.xyz/au-energy/nem?rail=mpp'
@@ -374,7 +397,35 @@ export default function ProtocolsPage() {
             </p>
             <p>
               Prices are set per call (for example 0.002 for an ABN lookup). Settlement lands on
-              Solana in whichever stablecoin was used.
+              Solana or Base in whichever stablecoin was used.
+            </p>
+          </Protocol>
+
+          <Protocol
+            id="base"
+            kicker="Second network"
+            title="x402 on Base: USDC and AUDM"
+            status={{ s: "live", label: "Live · second network" }}
+            why="EVM agents already hold USDC on Base, and Macropod's AUDM lives there too. Listing Base next to Solana lets those agents pay Milypay without bridging, in USD or in AUD."
+            code={BASE_CODE}
+            codeLabel="Base accepts[] for a 0.002 call"
+            links={[
+              { href: "https://docs.payai.network/x402/supported-networks", label: "PayAI supported networks" },
+              { href: "https://www.macropod.com/resources/audm-hops-onto-base/", label: "AUDM on Base" },
+              { href: "https://developers.circle.com/stablecoins/usdc-contract-addresses", label: "USDC contract addresses" },
+            ]}
+          >
+            <p>
+              Every 402 also lists two entries on Base mainnet (<code>eip155:8453</code>), verified and
+              settled by the same PayAI facilitator. <strong className="text-fg">USDC</strong> uses
+              EIP-3009 <code>transferWithAuthorization</code>: the agent signs, PayAI pays the gas.
+            </p>
+            <p>
+              <strong className="text-fg">AUDM</strong> has no EIP-3009, so its entry sets{" "}
+              <code>extra.assetTransferMethod: &quot;permit2&quot;</code>. AUDM supports EIP-2612{" "}
+              <code>permit</code>, so a client that sends the <code>eip2612GasSponsoring</code>{" "}
+              extension needs no ETH. Note AUDM has 18 decimals on Base (6 on Solana). Receipts link
+              to Basescan. Pay from any x402 EVM client, for example <code>@x402/evm</code>.
             </p>
           </Protocol>
 

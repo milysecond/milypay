@@ -2,7 +2,7 @@
 
 > Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle in AUD stablecoins (AUDD and others) via the PayAI facilitator. A Milysec company.
 
-Milypay turns any Australian API into something an AI agent can discover, pay for, and call autonomously over the x402 protocol, with no API keys and no signup. Settlement is in regulated, AUD-denominated stablecoins on Solana. Agents and crawlers are welcome here.
+Milypay turns any Australian API into something an AI agent can discover, pay for, and call autonomously over the x402 protocol, with no API keys and no signup. Settlement is in regulated, AUD-denominated stablecoins on Solana, with USDC and AUDM also accepted on Base. Agents and crawlers are welcome here.
 
 
 
@@ -48,7 +48,7 @@ Base URL: https://api.milypay.xyz . More Australian services are on the roadmap.
 2. Receive `HTTP 402 Payment Required` with the price, asset (AUDD), network (solana), and pay-to address.
 3. Approve the micropayment from an x402-aware wallet or client. The data returns in the same round-trip.
 
-x402 v2 details: `PAYMENT-REQUIRED` challenge (scheme `exact`, network `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`), retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` also accepted), PayAI facilitator with sponsored network fees. Each 402 offers AUDD, AUDM, dAUD, USDC and USDT; MPP on Tempo is available opt-in with `?rail=mpp`. Private payments (beta): every 402 also lists `private-exact` entries (rail `helius-rings`, USDC or AUDD) for a Helius Privacy Rings transfer that is confidential, not anonymous (amount and asset hidden; sender and recipient public). Guide: https://milypay.xyz/docs/ring Every protocol explained: https://milypay.xyz/protocols
+x402 v2 details: `PAYMENT-REQUIRED` challenge (scheme `exact`, network `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`), retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` also accepted), PayAI facilitator with sponsored network fees. Each 402 offers AUDD, AUDM, dAUD, USDC and USDT on Solana, plus USDC (EIP-3009) and AUDM (Permit2, 18 decimals) on Base mainnet `eip155:8453` (payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`); MPP on Tempo is available opt-in with `?rail=mpp`. Private payments (beta): every 402 also lists `private-exact` entries (rail `helius-rings`, USDC or AUDD) for a Helius Privacy Rings transfer that is confidential, not anonymous (amount and asset hidden; sender and recipient public). Guide: https://milypay.xyz/docs/ring Every protocol explained: https://milypay.xyz/protocols
 
 No accounts, no keys. Any x402-aware client, the Milypay CLI, SDK, or Milypay MCP server (`npx milypay mcp`) can transact.
 

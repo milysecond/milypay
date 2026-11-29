@@ -48,8 +48,8 @@ const STABLES: {
     chains: "Ethereum, Solana, Base, Redbelly",
     solana: "Live",
     status: "live",
-    statusLabel: "Institutional · Live on Solana",
-    desc: "Built for settlement infrastructure, tokenised assets, and wholesale markets. Accepted for Milypay x402 settlement on Solana (mint CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi).",
+    statusLabel: "Institutional · Live on Solana and Base",
+    desc: "Built for settlement infrastructure, tokenised assets, and wholesale markets. Accepted for Milypay x402 settlement on Solana (mint CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi, 6 decimals) and on Base mainnet (0xeDEd6ae915B129B67A4ad49901518F2736427063, 18 decimals, via Permit2).",
   },
   {
     ticker: "dAUD",
@@ -103,7 +103,8 @@ export default function StablesPage() {
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
             Milypay is stablecoin-agnostic. Agents pay for Australian data and settle in a
             regulated, AUD-denominated stablecoin - no bridging through USD, no FX. AUDD is
-            live today; as new AUD stables reach Solana, Milypay routes to them automatically.
+            live today on Solana, AUDM is also accepted on Base, and as new AUD stables reach these
+            networks Milypay routes to them automatically.
           </p>
         </div>
       </section>

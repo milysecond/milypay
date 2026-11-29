@@ -4,6 +4,9 @@
 // source of truth; a hardcoded address goes stale and verify rejects the tx
 // because the sponsor in the challenge does not match the facilitator signer.
 
+import { BASE_MAINNET_CAIP2, BASE_SEPOLIA_CAIP2, baseExplorerTx } from "./base.ts";
+import { tempoExplorerTx } from "./tempo.ts";
+
 export const FEE_PAYER_TTL_MS = 60_000;
 
 /** Public PayAI exact fee payers, used only when /supported cannot be read. */
@@ -55,18 +58,42 @@ export function isSolanaNetwork(network: string): boolean {
 }
 
 /** True when both ids are the same chain, including v1 names and CAIP-2. */
+type CanonicalBase = "mainnet" | "sepolia";
+
+/** Base v1 names ("base", "base-sepolia") and CAIP-2 ids map to one chain. */
+export function canonicalBase(network: string): CanonicalBase | null {
+  if (network === "base" || network === BASE_MAINNET_CAIP2) return "mainnet";
+  if (network === "base-sepolia" || network === BASE_SEPOLIA_CAIP2) return "sepolia";
+  return null;
+}
+
+export function isEvmNetwork(network: string): boolean {
+  return network.startsWith("eip155:") || canonicalBase(network) !== null;
+}
+
+/** True when both ids are the same chain, including v1 names and CAIP-2. */
 export function networksMatch(a: string, b: string): boolean {
   if (a === b) return true;
   const ca = canonicalSolana(a);
   const cb = canonicalSolana(b);
-  return ca !== null && ca === cb;
+  if (ca !== null && ca === cb) return true;
+  const ba = canonicalBase(a);
+  const bb = canonicalBase(b);
+  return ba !== null && ba === bb;
 }
 
 export function networkForVersion(network: string, version: 1 | 2): string {
   const chain = canonicalSolana(network);
-  if (!chain) return network;
-  if (version === 1) return chain === "mainnet" ? "solana" : "solana-devnet";
-  return chain === "mainnet" ? SOLANA_MAINNET_CAIP : SOLANA_DEVNET_CAIP;
+  if (chain) {
+    if (version === 1) return chain === "mainnet" ? "solana" : "solana-devnet";
+    return chain === "mainnet" ? SOLANA_MAINNET_CAIP : SOLANA_DEVNET_CAIP;
+  }
+  const base = canonicalBase(network);
+  if (base) {
+    if (version === 1) return base === "mainnet" ? "base" : "base-sepolia";
+    return base === "mainnet" ? BASE_MAINNET_CAIP2 : BASE_SEPOLIA_CAIP2;
+  }
+  return network;
 }
 
 function aliasNetworks(network: string): string[] {
@@ -74,6 +101,31 @@ function aliasNetworks(network: string): string[] {
   if (chain === "mainnet") return [SOLANA_MAINNET_CAIP, "solana"];
   if (chain === "devnet") return [SOLANA_DEVNET_CAIP, "solana-devnet"];
   return [network];
+}
+
+/** Asset ids match exactly (Solana mints) or case-insensitively for 0x EVM addresses. */
+export function assetsMatch(a: string, b: string): boolean {
+  if (a === b) return true;
+  return a.startsWith("0x") && b.startsWith("0x") && a.toLowerCase() === b.toLowerCase();
+}
+
+/** Convert a human amount ("0.02") to atomic units for a given decimal scale. */
+export function toAtomic(human: string, decimals: number): string {
+  const [whole, frac = ""] = human.split(".");
+  const fracPadded = (frac + "0".repeat(decimals)).slice(0, decimals);
+  const base = BigInt(10) ** BigInt(decimals);
+  return (BigInt(whole || "0") * base + BigInt(fracPadded || "0")).toString();
+}
+
+/**
+ * Explorer link for a settled x402 payment.
+ * Base -> basescan.org, other eip155 chains (Tempo) -> Tempo explorer, Solana -> sol.new.
+ */
+export function receiptExplorerUrl(network: string, txId: string): string {
+  const base = baseExplorerTx(network, txId);
+  if (base) return base;
+  if (network.startsWith("eip155:") || network.includes("tempo")) return tempoExplorerTx(txId);
+  return `https://sol.new/receipt/${txId}`;
 }
 
 /**

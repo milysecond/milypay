@@ -5,6 +5,8 @@
  * Run: npx milypay mcp
  * Env: MILYPAY_HOST=demo|api|auto (default auto)
  *      MILYPAY_PRIVATE_KEY / SOLANA_PAYER_SECRET for paid API
+ *      MILYPAY_EVM_PRIVATE_KEY for paid API on Base (eip155:8453); MILYPAY_NETWORK=base|solana,
+ *      MILYPAY_ASSET=USDC|AUDM
  *      MILYPAY_RAIL=ring  pay every call privately via Helius Rings (beta)
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -13,6 +15,7 @@ import { z } from "zod";
 import { getJson, postJson, type ClientOptions, type HostMode } from "./client.js";
 import { DOCS, SERVICES } from "./services.js";
 import { loadWallet } from "./wallet.js";
+import { choosePayNetwork, loadEvmWallet } from "./evm.js";
 
 import { VERSION } from "./version.js";
 import { ringBalance, ringShield, ringStatus, ringUnshield } from "./ring.js";
@@ -99,15 +102,18 @@ export async function startMcpServer(): Promise<void> {
     "whoami",
     {
       title: "Wallet / host status",
-      description: "Show configured Solana wallet (if any) and active host mode.",
+      description: "Show configured Solana and Base wallets (if any), payment network and host mode.",
       inputSchema: {},
     },
     async () => {
       const w = loadWallet();
+      const e = loadEvmWallet();
       return ok({
         host: hostFromEnv(),
         wallet: w ? { address: w.address, source: w.source } : null,
-        hint: w
+        baseWallet: e ? { address: e.address, source: e.source, network: "eip155:8453" } : null,
+        payNetwork: choosePayNetwork(Boolean(w), Boolean(e)),
+        hint: w || e
           ? "Wallet set — auto mode uses paid api.milypay.xyz"
           : "No wallet — auto mode uses free demo host milypay.xyz",
       });

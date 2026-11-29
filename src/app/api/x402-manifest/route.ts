@@ -13,7 +13,7 @@ const MANIFEST = {
   x402Version: 2,
   name: "Milypay",
   description:
-    "Milypay: pay-per-call Australian government and commercial data for AI agents over x402 on Solana. Settles in AUD (AUDD, AUDM, dAUD) plus USDC/USDT. No API keys, no signup. A Milysec company.",
+    "Milypay: pay-per-call Australian government and commercial data for AI agents over x402 on Solana and Base. Settles in AUD (AUDD, AUDM, dAUD) plus USDC/USDT on Solana, and USDC/AUDM on Base. No API keys, no signup. A Milysec company.",
   provider: { name: "Milysec", url: "https://milysec.com" },
   brand: "Milypay",
   homepage: "https://milypay.xyz",
@@ -68,6 +68,35 @@ const MANIFEST = {
       decimals: 6,
     },
     currency: "AUD",
+    // Additional x402 networks advertised in every 402 accepts[] alongside Solana.
+    networks: [
+      {
+        scheme: "exact",
+        network: "eip155:8453",
+        name: "Base mainnet",
+        facilitator: "https://facilitator.payai.network",
+        payTo: "0xCf7a926337018317F782916e82CAC1139d0dc3B5",
+        explorer: "https://basescan.org",
+        assets: [
+          {
+            symbol: "USDC",
+            name: "USD Coin",
+            address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            decimals: 6,
+            transferMethod: "eip3009",
+            extra: { name: "USD Coin", version: "2" },
+          },
+          {
+            symbol: "AUDM",
+            name: "Macropod AUDM",
+            address: "0xeDEd6ae915B129B67A4ad49901518F2736427063",
+            decimals: 18,
+            transferMethod: "permit2",
+            extra: { name: "Macropod", version: "1", assetTransferMethod: "permit2" },
+          },
+        ],
+      },
+    ],
     // Second Solana rail (beta): confidential Helius Privacy Rings transfers on every paid endpoint.
     privateRail: {
       scheme: "private-exact",

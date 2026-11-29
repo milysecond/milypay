@@ -1,21 +1,37 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import {
+  BASE_AUDM,
+  BASE_MAINNET_CAIP2,
+  BASE_USDC,
+  baseAssets,
+  baseEnabled,
+  baseExplorerTx,
+  baseNeedsPermit2Sponsoring,
+  basePayTo,
+  eip2612GasSponsoringExtension,
+} from "./base.ts";
+import {
   PAYAI_DEVNET_FEE_PAYER_FALLBACK,
   PAYAI_MAINNET_FEE_PAYER_FALLBACK,
   SOLANA_DEVNET_CAIP,
   SOLANA_MAINNET_CAIP,
+  assetsMatch,
+  canonicalBase,
   facilitatorFailureReason,
   fallbackFeePayer,
+  networkForVersion,
   networksMatch,
   paymentVersion,
   prepareFacilitatorRequest,
   readPaymentHeader,
+  receiptExplorerUrl,
   resetFeePayerCacheForTests,
   resolveFeePayer,
   sanitizeForLog,
   selectFeePayer,
   settlementSucceeded,
+  toAtomic,
   verifySucceeded,
   type PaymentRequirements,
   type SupportedKind,
@@ -313,5 +329,131 @@ describe("facilitator results", () => {
     assert.equal(clean.authorization, "[redacted]");
     assert.equal(clean.nested.apiKey, "[redacted]");
     assert.equal(clean.nested.payer, "addr");
+  });
+});
+
+const BASE_PAY = "0xCf7a926337018317F782916e82CAC1139d0dc3B5";
+
+describe("Base (eip155:8453) rail", () => {
+  it("converts prices to atomic units at 6, 9 and 18 decimals", () => {
+    assert.equal(toAtomic("0.002", 6), "2000");
+    assert.equal(toAtomic("0.002", 9), "2000000");
+    assert.equal(toAtomic("0.002", 18), "2000000000000000");
+    assert.equal(toAtomic("12.00", 18), "12000000000000000000");
+    assert.equal(toAtomic("1", 18), "1000000000000000000");
+    assert.equal(toAtomic("0.000000000000000001", 18), "1");
+    // extra precision beyond the token's decimals is truncated, never rounded up
+    assert.equal(toAtomic("0.0000001", 6), "0");
+  });
+
+  it("is off unless BASE_PAY_TO is a valid 0x address", () => {
+    assert.equal(baseEnabled({}), false);
+    assert.equal(baseEnabled({ BASE_PAY_TO: "mi1ytDfgNFYgm54y4f3xzRQbfbyCz6TBmQcAL3brozA" }), false);
+    assert.equal(baseEnabled({ BASE_PAY_TO: "0x1234" }), false);
+    assert.equal(basePayTo({ BASE_PAY_TO: ` ${BASE_PAY} ` }), BASE_PAY);
+  });
+
+  it("advertises USDC (EIP-3009) and AUDM (Permit2, 18 decimals) with EIP-712 extras", () => {
+    const assets = baseAssets({ BASE_PAY_TO: BASE_PAY });
+    assert.deepEqual(
+      assets.map((a) => a.symbol),
+      ["USDC", "AUDM"],
+    );
+    const [usdc, audm] = assets;
+    assert.equal(usdc!.address, BASE_USDC);
+    assert.equal(usdc!.decimals, 6);
+    assert.deepEqual(usdc!.extra, { name: "USD Coin", version: "2" });
+    assert.equal(audm!.address, BASE_AUDM);
+    assert.equal(audm!.decimals, 18);
+    assert.deepEqual(audm!.extra, { name: "Macropod", version: "1", assetTransferMethod: "permit2" });
+  });
+
+  it("lets env disable or override a Base token", () => {
+    assert.deepEqual(
+      baseAssets({ BASE_AUDM: "" }).map((a) => a.symbol),
+      ["USDC"],
+    );
+    assert.deepEqual(baseAssets({ BASE_USDC: "not-an-address" }).map((a) => a.symbol), ["AUDM"]);
+  });
+
+  it("aliases v1 'base' to eip155:8453 and back", () => {
+    assert.equal(canonicalBase("base"), "mainnet");
+    assert.equal(canonicalBase(BASE_MAINNET_CAIP2), "mainnet");
+    assert.equal(canonicalBase("eip155:84532"), "sepolia");
+    assert.equal(canonicalBase("eip155:4217"), null);
+    assert.equal(networksMatch("base", BASE_MAINNET_CAIP2), true);
+    assert.equal(networksMatch("base-sepolia", BASE_MAINNET_CAIP2), false);
+    assert.equal(networksMatch("base", SOLANA_MAINNET_CAIP), false);
+    assert.equal(networkForVersion(BASE_MAINNET_CAIP2, 1), "base");
+    assert.equal(networkForVersion("base", 2), BASE_MAINNET_CAIP2);
+    assert.equal(networkForVersion("eip155:4217", 1), "eip155:4217");
+  });
+
+  it("matches EVM assets case-insensitively but Solana mints exactly", () => {
+    assert.equal(assetsMatch(BASE_USDC, BASE_USDC.toLowerCase()), true);
+    assert.equal(assetsMatch(BASE_USDC, BASE_AUDM), false);
+    assert.equal(
+      assetsMatch("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "epjfwdd5aufqssqem2qn1xzybapc8g4wegGkZwyTDt1v"),
+      false,
+    );
+  });
+
+  it("does not attach a Solana fee payer to Base requirements and keeps EVM extras", () => {
+    const requirements: PaymentRequirements = {
+      scheme: "exact",
+      network: BASE_MAINNET_CAIP2,
+      amount: toAtomic("0.002", 18),
+      asset: BASE_AUDM,
+      payTo: BASE_PAY,
+      maxTimeoutSeconds: 60,
+      extra: { name: "Macropod", version: "1", assetTransferMethod: "permit2" },
+    };
+    const v2 = prepareFacilitatorRequest({
+      version: 2,
+      payload: { x402Version: 2 },
+      requirements,
+      resource: { url: "https://api.milypay.xyz/au-bsb/062000", description: "BSB" },
+      feePayer: MAINNET,
+    });
+    assert.equal(v2.paymentRequirements.network, BASE_MAINNET_CAIP2);
+    assert.equal(v2.paymentRequirements.amount, "2000000000000000");
+    assert.deepEqual(v2.paymentRequirements.extra, {
+      name: "Macropod",
+      version: "1",
+      assetTransferMethod: "permit2",
+    });
+    const v1 = prepareFacilitatorRequest({
+      version: 1,
+      payload: { x402Version: 1, scheme: "exact", network: "base" },
+      requirements,
+      resource: { url: "https://api.milypay.xyz/au-bsb/062000", description: "BSB" },
+    });
+    assert.equal(v1.paymentRequirements.network, "base");
+    assert.equal(v1.paymentRequirements.maxAmountRequired, "2000000000000000");
+  });
+
+  it("links Base receipts to Basescan, Tempo to Tempo, Solana to sol.new", () => {
+    const hash = "0x" + "ab".repeat(32);
+    assert.equal(receiptExplorerUrl(BASE_MAINNET_CAIP2, hash), `https://basescan.org/tx/${hash}`);
+    assert.equal(receiptExplorerUrl("base", hash), `https://basescan.org/tx/${hash}`);
+    assert.equal(receiptExplorerUrl("eip155:84532", hash), `https://sepolia.basescan.org/tx/${hash}`);
+    assert.equal(receiptExplorerUrl("eip155:4217", hash), `https://explore.tempo.xyz/tx/${hash}`);
+    assert.equal(receiptExplorerUrl(SOLANA_MAINNET_CAIP, "sig"), "https://sol.new/receipt/sig");
+    assert.equal(baseExplorerTx(SOLANA_MAINNET_CAIP, "sig"), null);
+  });
+
+  it("declares eip2612GasSponsoring only when a Permit2 Base asset is live", () => {
+    assert.equal(baseNeedsPermit2Sponsoring({}), false);
+    assert.equal(baseNeedsPermit2Sponsoring({ BASE_PAY_TO: BASE_PAY }), true);
+    assert.equal(baseNeedsPermit2Sponsoring({ BASE_PAY_TO: BASE_PAY, BASE_AUDM: "" }), false);
+    const ext = eip2612GasSponsoringExtension() as {
+      eip2612GasSponsoring: { info: { version: string }; schema: { required: string[] } };
+    };
+    assert.equal(ext.eip2612GasSponsoring.info.version, "1");
+    assert.ok(ext.eip2612GasSponsoring.schema.required.includes("signature"));
+  });
+
+  it("finds no Solana-style fee payer for Base in /supported", () => {
+    assert.equal(selectFeePayer(SUPPORTED, BASE_MAINNET_CAIP2), null);
   });
 });

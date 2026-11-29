@@ -1,7 +1,7 @@
 {
   "name": "milypay",
   "version": "0.2.6",
-  "description": "CLI + MCP for Milypay \u2014 Australian data over x402",
+  "description": "CLI + MCP for Milypay — Australian data over x402",
   "license": "MIT",
   "author": "Milysec",
   "homepage": "https://milypay.xyz",
@@ -49,7 +49,11 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@solana/web3.js": "^1.98.4",
+    "@x402/core": "^2.32.0",
+    "@x402/evm": "^2.32.0",
+    "@x402/fetch": "^2.32.0",
     "bs58": "^6.0.0",
+    "viem": "^2.58.8",
     "x402-solana": "^2.0.4",
     "zod": "^3.25.76"
   },
