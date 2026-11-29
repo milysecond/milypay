@@ -8,6 +8,8 @@
  *   nsw — Transport for NSW — Authorization: apikey (TFNSW_API_KEY)
  */
 
+import { decodeBase64GtfsBody } from "./transit-utils";
+
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const GtfsRealtimeBindings = require("gtfs-realtime-bindings") as {
   transit_realtime: {
@@ -346,8 +348,10 @@ async function fetchFeed(url: string, extraHeaders: Record<string, string> = {})
     const head = new TextDecoder().decode(buf.slice(0, 120));
     throw new Error(`Upstream returned non-protobuf body from ${url}: ${head}`);
   }
+  // Adelaide Metro service_alerts serves base64 text (Content-Type: application/json).
+  const bytes = decodeBase64GtfsBody(buf) ?? buf;
   try {
-    return GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(buf);
+    return GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(bytes);
   } catch (e) {
     const msg = e instanceof Error ? e.message : "decode failed";
     throw new Error(`GTFS-RT decode failed for ${url} (${buf.length} bytes): ${msg}`);

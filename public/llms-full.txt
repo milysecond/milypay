@@ -186,26 +186,48 @@ Attribution: ABS CC BY 4.0
 
 ## Public transport (GTFS-Realtime)
 
-Live open feeds (no upstream key):
+Live GTFS-RT feeds for four regions:
 
-| Region | Id | Operator |
-|--------|----|----------|
-| South East Queensland | `seq` | Translink |
-| Adelaide | `sa` | Adelaide Metro |
+| Region | Id | Operator | Modes (`?mode=`) |
+|--------|----|----------|------------------|
+| South East Queensland | `seq` | Translink | — |
+| Adelaide | `sa` | Adelaide Metro | — |
+| Victoria | `vic` | Transport Victoria | metro (default), tram, bus, vline |
+| New South Wales | `nsw` | Transport for NSW | buses (default), sydneytrains, metro, nswtrains, ferries, lightrail |
 
 ```
 GET /au-transit/regions
 GET /au-transit/seq/vehicles?limit=20
-GET /au-transit/seq/trip-updates?routeId=
+GET /au-transit/sa/trip-updates?routeId=&stopId=
+GET /au-transit/vic/summary?mode=tram
+GET /au-transit/nsw/vehicles?mode=sydneytrains&limit=10
 GET /au-transit/sa/alerts
-GET /au-transit/seq/summary
 ```
 
-CLI: `npx milypay transit seq vehicles --limit 10`
-MCP: `transit_vehicles`, `transit_trip_updates`, `transit_alerts`, `transit_summary`, `transit_regions`
-Prices: regions $0.001 · summary/alerts $0.002 · vehicles/trips $0.003
+Feeds: `vehicles`, `trip-updates`, `alerts`, `summary`. Query params: `mode` (vic/nsw; summary also takes `mode=all`), `routeId`, `stopId` (trip-updates), `limit` (vehicles 1-200, trip-updates 1-150, alerts 1-100). Unknown regions return 404 (no payment challenge).
 
-Regions: seq, sa, vic (metro|tram|bus|vline), nsw (buses|sydneytrains|metro|nswtrains|ferries|lightrail).
+CLI: `npx milypay transit regions` · `npx milypay transit seq vehicles --limit 10` · `npx milypay transit nsw summary --mode buses`
+MCP: `transit_vehicles`, `transit_trip_updates`, `transit_alerts`, `transit_summary`, `transit_regions`
+Prices: regions $0.001 · summary/alerts $0.002 · vehicles/trip-updates $0.003
+
+## Rides (quote only)
+
+Uber price, ETA and product estimates. **No booking.**
+
+| Path | Price | Params |
+|------|-------|--------|
+| `GET /au-rides` | $0.001 | Catalogue |
+| `GET /au-rides/quote` | $0.01 | `start_lat`, `start_lng`, `end_lat`, `end_lng`, optional `seat_count` |
+| `GET /au-rides/eta` | $0.01 | `start_lat`, `start_lng`, optional `product_id` |
+| `GET /au-rides/products` | $0.005 | `lat`, `lng` |
+
+```
+GET /au-rides/quote?start_lat=-33.8688&start_lng=151.2093&end_lat=-33.9399&end_lng=151.1753
+GET /au-rides/eta?start_lat=-33.8688&start_lng=151.2093
+GET /au-rides/products?lat=-33.8688&lng=151.2093
+```
+
+CLI: `npx milypay rides quote <start_lat> <start_lng> <end_lat> <end_lng>` · `npx milypay rides eta <lat> <lng>` · `npx milypay rides products <lat> <lng>`
 
 ## Energy (AEMO NEM)
 
