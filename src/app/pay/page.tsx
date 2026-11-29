@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import { SiteHeader, SiteFooter } from "@/components/site";
 import PayClient from "./PayClient";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Pay with wallet | Milypay",
   description:
     "Connect a Solana wallet and pay the live x402 fee in AUDD to call a Milypay endpoint, end to end.",
   alternates: { canonical: "/pay" },
   robots: { index: false },
-};
+});
 
 export default function PayPage() {
   return (

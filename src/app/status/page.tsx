@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Status | Milypay",
   description: "Live health of Milypay Australian data APIs and x402 settlement.",
   alternates: { canonical: "/status" },
-};
+});
 
 export const dynamic = "force-dynamic";
 

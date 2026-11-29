@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "x402 vs API key | Milypay",
   description:
     "Why Milypay uses HTTP 402 (x402) instead of API keys for Australian data. Pay per call, no signup, AUD settlement on Solana.",
   alternates: { canonical: "/x402-vs-api-key" },
-};
+});
 
 export default function Page() {
   return (
