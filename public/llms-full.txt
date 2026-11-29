@@ -22,7 +22,7 @@ This is the long-form reference for language models and agents. For the short ve
 ## How payment works (x402)
 
 1. Request an endpoint, for example GET https://api.milypay.xyz/au-business/abn/55695484756
-2. The first response is HTTP 402 Payment Required. The PAYMENT-REQUIRED header carries a base64 x402 challenge with the price, asset (AUDD), network (solana), and pay-to address.
+2. The first response is HTTP 402 Payment Required. The PAYMENT-REQUIRED header carries a base64 x402 challenge with the price, asset (AUDD), network (solana, or eip155:8453 for Base), and pay-to address.
 3. Approve the micropayment from an x402-aware wallet or client. The request is retried with a PAYMENT-SIGNATURE header, the facilitator verifies and settles in AUDD, and the data returns in the same round-trip.
 
 No accounts, no keys. Any x402-aware client, the Milypay CLI, an SDK, or the Milypay MCP server (`npx milypay mcp`) can transact. Prices below are per call, in AUDD.
@@ -142,7 +142,7 @@ Every paid endpoint also accepts a confidential Helius Privacy Rings transfer. T
 
 ## Settlement currency
 
-Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD, AUDM, and dAUD for AUD-native settlement, plus USDC and USDT for pay.sh compatibility. Settling in AUD removes the USD foreign-exchange round-trip that USDC-only x402 services require. AUD stablecoin reference: https://milypay.xyz/stables .
+Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD, AUDM, and dAUD for AUD-native settlement, plus USDC and USDT for pay.sh compatibility. On Base mainnet (`eip155:8453`) it accepts USDC (EIP-3009) and AUDM (Permit2, 18 decimals), settled through the same PayAI facilitator. Settling in AUD removes the USD foreign-exchange round-trip that USDC-only x402 services require. AUD stablecoin reference: https://milypay.xyz/stables .
 
 ## Ways to integrate
 
