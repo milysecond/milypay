@@ -1,3 +1,4 @@
+import { MD_TERMS } from "./terms";
 /**
  * Markdown bodies for Accept: text/markdown negotiation (acceptmarkdown.com / is-agentic).
  */
@@ -188,6 +189,8 @@ export function markdownForPath(pathname: string): string | null {
       return MD_ABOUT;
     case "/privacy":
       return MD_PRIVACY;
+    case "/terms":
+      return MD_TERMS;
     case "/contact":
       return MD_CONTACT;
     case "/protocols":

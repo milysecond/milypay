@@ -55,7 +55,17 @@ endpoints:
             - price_usd: 0.004
   - method: GET
     path: "au-company/acn/{acn}"
-    description: "ASIC company by ACN (open data)"
+    description: "Australian company by ACN: status, deregistration date, former names, business names, history"
+    metering:
+      dimensions:
+        - direction: usage
+          unit: requests
+          scale: 1
+          tiers:
+            - price_usd: 0.002
+  - method: GET
+    path: "au-company/abn/{abn}"
+    description: "Australian company by ABN"
     metering:
       dimensions:
         - direction: usage
@@ -65,7 +75,7 @@ endpoints:
             - price_usd: 0.002
   - method: GET
     path: "au-company/search"
-    description: "ASIC company name search"
+    description: "Australian company name search (current and former names)"
     metering:
       dimensions:
         - direction: usage
@@ -73,6 +83,36 @@ endpoints:
           scale: 1
           tiers:
             - price_usd: 0.004
+  - method: GET
+    path: "au-company/deregistered"
+    description: "Deregistered Australian companies by name"
+    metering:
+      dimensions:
+        - direction: usage
+          unit: requests
+          scale: 1
+          tiers:
+            - price_usd: 0.004
+  - method: GET
+    path: "au-company/business-names/search"
+    description: "Australian business-name search with status and dates"
+    metering:
+      dimensions:
+        - direction: usage
+          unit: requests
+          scale: 1
+          tiers:
+            - price_usd: 0.004
+  - method: GET
+    path: "au-business-names/{abn}"
+    description: "Business names held by an ABN"
+    metering:
+      dimensions:
+        - direction: usage
+          unit: requests
+          scale: 1
+          tiers:
+            - price_usd: 0.002
   - method: GET
     path: "au-company-report"
     description: "Official ASIC company extract (paid DSP)"

@@ -29,6 +29,10 @@
   },
   // Helius Rings verifier + sponsored proxy (private Worker, no public routes).
   "services": [{ "binding": "RING", "service": "milypay-ring" }],
+  // Australian company and business-name data (weekly bulk snapshots; scripts/company-data/ingest.py).
+  "d1_databases": [
+    { "binding": "COMPANY_DB", "database_name": "milypay-company", "database_id": "76eb5977-e3d9-45f7-870e-948b49e42692" }
+  ],
   "vars": {
     "CONTACT_TO": "1milysec@gmail.com",
     "CONTACT_FROM": "Milysec <noreply@milysec.com>",

@@ -26,18 +26,60 @@ export const GENERATED_SERVICES: Service[] = [
     "description": "ABN name search by business or entity name. Source: ABR."
   },
   {
+    "id": "au-company",
+    "method": "GET",
+    "path": "/au-company",
+    "price": "0",
+    "description": "Free catalogue for Australian company and business-name data: routes, prices, data dates, licence."
+  },
+  {
+    "id": "au-company/sample",
+    "method": "GET",
+    "path": "/au-company/sample",
+    "price": "0",
+    "description": "Free sample responses for the company and business-name routes."
+  },
+  {
     "id": "au-company/acn",
     "method": "GET",
     "path": "/au-company/acn/{acn}",
     "price": "0.002",
-    "description": "ASIC company by ACN: status, type, class, registration dates, former names. Free open data."
+    "description": "Australian company by ACN: status, deregistration date, type, class, former names, business names held, change history. Invalid ACN 400s before payment."
+  },
+  {
+    "id": "au-company/abn",
+    "method": "GET",
+    "path": "/au-company/abn/{abn}",
+    "price": "0.002",
+    "description": "Australian company by ABN (same record as the ACN lookup). Invalid ABN 400s before payment."
   },
   {
     "id": "au-company/search",
     "method": "GET",
-    "path": "/au-company/search?name={name}",
+    "path": "/au-company/search?name={name}&status={status}",
     "price": "0.004",
-    "description": "ASIC company name search (current and former names). Free open data."
+    "description": "Company name search across current and former names. status=all|registered|deregistered."
+  },
+  {
+    "id": "au-company/deregistered",
+    "method": "GET",
+    "path": "/au-company/deregistered?q={name}",
+    "price": "0.004",
+    "description": "Deregistered companies by name, with deregistration dates."
+  },
+  {
+    "id": "au-company/business-names/search",
+    "method": "GET",
+    "path": "/au-company/business-names/search?q={name}&status={status}",
+    "price": "0.004",
+    "description": "Australian business-name search: status, registration and cancellation dates, previous state, holder ABN. status=all|registered|cancelled."
+  },
+  {
+    "id": "au-business-names",
+    "method": "GET",
+    "path": "/au-business-names/{abn}",
+    "price": "0.002",
+    "description": "Every business name held by an ABN, with status and dates."
   },
   {
     "id": "au-asic-extract/search",

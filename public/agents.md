@@ -93,8 +93,13 @@ All services live under the `milysec/*` namespace on Pay.sh.
 | `GET /au-business/abn/{abn}` | Entity name, status, type, ACN, GST, business names, location | $0.002 / call |
 | `GET /au-business/acn/{acn}` | Same, resolved from an ACN | $0.002 / call |
 | `GET /au-business/search?name=` | Matching ABNs by business or entity name | $0.004 / call |
-| `GET /au-company/acn/{acn}` | ASIC company: status, type, class, registration dates, former names (open data) | $0.002 / call |
-| `GET /au-company/search?name=` | Companies matching a name (current + former names, open data) | $0.004 / call |
+| `GET /au-company/acn/{acn}` | Company by ACN: status, deregistration date, type, class, former names, business names held, change history | $0.002 / call |
+| `GET /au-company/abn/{abn}` | Company by ABN (same record) | $0.002 / call |
+| `GET /au-company/search?name=&status=` | Companies matching a name (current + former names); status=all, registered or deregistered | $0.004 / call |
+| `GET /au-company/deregistered?q=` | Deregistered companies by name, with deregistration dates | $0.004 / call |
+| `GET /au-company/business-names/search?q=&status=` | Business names: status, registration and cancellation dates, previous state, holder ABN | $0.004 / call |
+| `GET /au-business-names/{abn}` | Every business name held by an ABN | $0.002 / call |
+| `GET /au-company` · `GET /au-company/sample` | Catalogue and sample responses | Free |
 | `GET /au-company-report?acn=` | Official ASIC extract (directors, office, share capital). Paid DSP only | $12 / extract |
 | `POST /au-asic-extract/purchase` | **Test mode (Acceleon UAT)**: buy ASIC extract, returns extractId + buyer token. Search/details $0.005 | $0.10 current / $0.20 historical |
 | `GET /au-address/validate?q=` | Canonical address, GNAF PID, geocode | $0.004 / call |
@@ -300,6 +305,26 @@ MCP: `lookup_phone`
 Price: **$0.05** / call
 
 Does **not** return caller name or person identity for anonymous x402 wallets.
+
+## Australian company and business-name data (`/au-company`)
+
+Weekly register snapshots: companies (including those deregistered in roughly the last 12 months, with former names) and business names (with registration and cancellation dates).
+
+```
+GET /au-company                                         # free catalogue: routes, prices, data dates
+GET /au-company/sample                                  # free sample responses
+GET /au-company/acn/004028077                           # $0.002
+GET /au-company/abn/49004028077                         # $0.002
+GET /au-company/search?name=bhp%20group&status=all      # $0.004
+GET /au-company/deregistered?q=copperco                 # $0.004
+GET /au-company/business-names/search?q=smith%20plumbing&status=registered   # $0.004
+GET /au-business-names/49004028077                      # $0.002
+```
+
+Not charged: invalid ACN or ABN checksum, empty query or bad status (400, before any 402), not found (404), store errors (503).
+History: register dates (registration, renames, deregistration) plus week-on-week snapshot diffs from 30 Nov 2026.
+Every response carries `attribution`, `licence` and `asAt`. Reuse is allowed, including commercially, if you keep the credit: see https://milypay.xyz/terms#data-licences.
+CLI: `npx milypay company 004028077`, `milypay deregistered <name>`, `milypay business-names <abn|name>` · MCP: `lookup_company`, `lookup_company_abn`, `search_company`, `search_deregistered_companies`, `search_business_names`, `business_names_by_abn`.
 
 ## Number plates (`/au-plates`)
 

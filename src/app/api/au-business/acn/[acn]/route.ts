@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { lookupAcn } from "@/lib/abr";
+import { validateAcn } from "@/lib/company-data";
+import { invalid } from "@/lib/company-data-http";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +10,9 @@ export async function GET(
   req: Request,
   { params }: { params: Promise<{ acn: string }> },
 ) {
-  const { acn } = await params;
+  const v = validateAcn((await params).acn);
+  if (!v.ok) return invalid(v);
+  const acn = v.value;
   return withX402(
     req,
     { price: "0.002", description: `ACN lookup for ${acn}` },

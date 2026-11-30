@@ -24,6 +24,8 @@ const PATH_PARAM_HINTS: Array<{ match: RegExp; names: string[] }> = [
   { match: /^\/au-phone\/([^/]+)$/i, names: ["phone"] },
   { match: /^\/au-business\/abn\/([^/]+)$/i, names: ["abn"] },
   { match: /^\/au-company\/acn\/([^/]+)$/i, names: ["acn"] },
+  { match: /^\/au-company\/abn\/([^/]+)$/i, names: ["abn"] },
+  { match: /^\/au-business-names\/([^/]+)$/i, names: ["abn"] },
   { match: /^\/au-bsb\/([^/]+)$/i, names: ["bsb"] },
   { match: /^\/au-transit\/([^/]+)\/(vehicles|trip-updates|alerts|summary)$/i, names: ["region", "feed"] },
   { match: /^\/au-abs\/dataflow\/([^/]+)$/i, names: ["id"] },

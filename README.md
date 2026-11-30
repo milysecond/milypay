@@ -47,7 +47,7 @@ Package lives in [`cli/`](./cli).
 | Endpoint | Source | Status |
 | --- | --- | --- |
 | `au-business` | ABR ABN Lookup (ATO) | Live |
-| `au-company` | ASIC Company Register (data.gov.au) | Live |
+| `au-company` | Australian company and business-name data (weekly snapshots; see scripts/company-data) | Live |
 | `au-address` | G-NAF (Geoscape, 16.9M addresses) | Live |
 | `au-super` | Super Fund Lookup (ATO) | Live |
 | `au-weather` | Open-Meteo (BOM ACCESS-G), by address or coordinate | Live |

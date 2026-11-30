@@ -15,6 +15,7 @@ const URLS: Array<{ path: string; changefreq: string; priority: string }> = [
   { path: "/lazorkit", changefreq: "monthly", priority: "0.7" },
   { path: "/about", changefreq: "monthly", priority: "0.6" },
   { path: "/privacy", changefreq: "monthly", priority: "0.5" },
+  { path: "/terms", changefreq: "monthly", priority: "0.5" },
   { path: "/contact", changefreq: "monthly", priority: "0.5" },
   { path: "/agents.md", changefreq: "weekly", priority: "0.9" },
   { path: "/llms.txt", changefreq: "weekly", priority: "0.8" },

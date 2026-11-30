@@ -78,8 +78,14 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-business/abn/{abn}", price: "0.002", description: "Australian business by ABN (ABR)." },
   { method: "GET", path: "/au-business/acn/{acn}", price: "0.002", description: "Australian business by ACN (ABR)." },
   { method: "GET", path: "/au-business/search", price: "0.004", description: "ABN name search." },
-  { method: "GET", path: "/au-company/acn/{acn}", price: "0.002", description: "ASIC company by ACN." },
-  { method: "GET", path: "/au-company/search", price: "0.004", description: "ASIC company name search." },
+  { method: "GET", path: "/au-company/acn/{acn}", price: "0.002", description: "Australian company by ACN: status, deregistration date, former names, business names, change history.", params: [{ name: "acn", in: "path", required: true, schema: { type: "string", pattern: "^[0-9 ]{9,11}$" }, description: "9-digit ACN; spaces allowed. Bad check digit returns 400 before payment." }] },
+  { method: "GET", path: "/au-company/abn/{abn}", price: "0.002", description: "Australian company by ABN.", params: [{ name: "abn", in: "path", required: true, schema: { type: "string", pattern: "^[0-9 ]{11,14}$" }, description: "11-digit ABN; spaces allowed. Bad checksum returns 400 before payment." }] },
+  { method: "GET", path: "/au-company/search?name={name}&status={status}&limit={limit}", price: "0.004", description: "Company name search (current and former names).", params: [{ name: "name", in: "query", required: true, schema: { type: "string", minLength: 2 } }, { name: "status", in: "query", required: false, schema: { type: "string", enum: ["all", "registered", "deregistered"], default: "all" } }] },
+  { method: "GET", path: "/au-company/deregistered?q={q}&limit={limit}", price: "0.004", description: "Deregistered companies by name.", params: [{ name: "q", in: "query", required: true, schema: { type: "string", minLength: 2 } }] },
+  { method: "GET", path: "/au-company/business-names/search?q={q}&status={status}&limit={limit}", price: "0.004", description: "Australian business-name search.", params: [{ name: "q", in: "query", required: true, schema: { type: "string", minLength: 2 } }, { name: "status", in: "query", required: false, schema: { type: "string", enum: ["all", "registered", "cancelled"], default: "all" } }] },
+  { method: "GET", path: "/au-business-names/{abn}", price: "0.002", description: "Business names held by an ABN." },
+  { method: "GET", path: "/au-company", price: "0", description: "Free company-data catalogue." },
+  { method: "GET", path: "/au-company/sample", price: "0", description: "Free company-data sample responses." },
   { method: "GET", path: "/au-company-report", price: "12.00", description: "Official ASIC company extract." },
   { method: "GET", path: "/au-asic-extract", price: "0", description: "ASIC extract (Acceleon, UAT test mode) catalogue." },
   { method: "GET", path: "/au-asic-extract/search", price: "0.005", description: "ASIC organisation name search via Acceleon (UAT test mode)." },
@@ -193,6 +199,37 @@ function applyPlateDocs(paths: Record<string, Record<string, unknown>>) {
   responses["503"] = { description: "Upstream rate-limited or cooling off; retry after retry-after seconds. Not settled." };
 }
 
+const COMPANY_DATA_PATHS = [
+  "/au-company/acn/{acn}",
+  "/au-company/abn/{abn}",
+  "/au-company/search",
+  "/au-company/deregistered",
+  "/au-company/business-names/search",
+  "/au-business-names/{abn}",
+  "/au-company/sample",
+  "/au-company",
+];
+
+function applyCompanyDataDocs(paths: Record<string, Record<string, unknown>>) {
+  for (const p of COMPANY_DATA_PATHS) {
+    const op = paths[p]?.get as Record<string, unknown> | undefined;
+    if (!op) continue;
+    const responses = op.responses as Record<string, unknown>;
+    responses["200"] = {
+      description: "Success. Every body carries attribution (string), licence ({ name, url, terms, datasets[] }) and asAt (data date). Reuse terms: https://milypay.xyz/terms#data-licences",
+      content: { "application/json": { schema: { type: "object", required: ["attribution", "licence"], additionalProperties: true } } },
+    };
+    if (p === "/au-company" || p === "/au-company/sample") {
+      delete responses["402"];
+      op.description = `${op.summary as string} Free; no payment.`;
+      continue;
+    }
+    responses["400"] = { description: "Invalid ACN/ABN (format or checksum), empty query or bad status filter. Returned before any payment challenge." };
+    responses["404"] = { description: "Not in the current snapshot. Not settled." };
+    responses["503"] = { description: "Data store unavailable. Not settled." };
+  }
+}
+
 function pathToOpenApi(path: string): {
   pathKey: string;
   parameters: Array<Record<string, unknown>>;
@@ -272,6 +309,7 @@ export function buildOpenApi() {
     };
   }
   applyPlateDocs(paths);
+  applyCompanyDataDocs(paths);
 
   return {
     openapi: "3.1.0",

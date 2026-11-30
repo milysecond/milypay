@@ -8,6 +8,7 @@ import { startMcpServer } from "./mcp.js";
 import { VERSION } from "./version.js";
 import { ringBalance, ringShield, ringStatus, ringUnshield } from "./ring.js";
 import { platesPath, splitPlateArgs } from "./plates.js";
+import { businessNamesPath, companyPath, deregisteredPath } from "./company-data.js";
 
 type Args = {
   _: string[];
@@ -88,7 +89,10 @@ Commands:
   abn <abn>                        Business by ABN
   acn <acn>                        Business by ACN
   business search <name>           ABN name search
-  company <acn|name>               ASIC company lookup (digits → ACN, else search)
+  company <acn|abn|name>           Company lookup (9 digits → ACN, 11 → ABN, else name search)
+  deregistered <name>              Deregistered companies by name
+  business-names [registered|cancelled] <abn|name>
+                                   Business names held by an ABN, or name search
   company-report <acn>             Official ASIC extract ($12 on paid API)
   address validate|search|geocode <q>
   super <abn>                      Super fund by ABN
@@ -214,13 +218,7 @@ async function cmdBusinessSearch(name: string, args: Args) {
 }
 
 async function cmdCompany(input: string, args: Args) {
-  const d = digitsOnly(input);
-  if (d.length === 9 && /^\d+$/.test(d)) {
-    print(await getJson(`/au-company/acn/${d}`, clientOpts(args)), true);
-  } else {
-    const q = new URLSearchParams({ name: input });
-    print(await getJson(`/au-company/search?${q}`, clientOpts(args)), true);
-  }
+  print(await getJson(companyPath(input), clientOpts(args)), true);
 }
 
 async function cmdCompanyReport(acn: string, args: Args) {
@@ -466,6 +464,15 @@ async function main() {
     case "company":
       if (!rest[0]) throw new Error("company <acn|name>");
       await cmdCompany(rest.join(" "), args);
+      break;
+    case "deregistered":
+      if (!rest[0]) throw new Error("deregistered <name>");
+      print(await getJson(deregisteredPath(rest.join(" ")), clientOpts(args)), true);
+      break;
+    case "business-names":
+    case "bn":
+      if (!rest[0]) throw new Error("business-names [registered|cancelled] <abn|name>");
+      print(await getJson(businessNamesPath(rest), clientOpts(args)), true);
       break;
     case "company-report":
     case "extract":
