@@ -7,7 +7,7 @@ const props = {
     "Australian company and business-name API: lookup by ACN or ABN, name search, deregistered companies, business names and change history. x402, no API key.",
   canonical: "/asic-company-api",
   h1: "ASIC company API",
-  lede: "Australian company and business-name data by ACN, ABN or name: status, deregistration dates, former names, business names held and change history. Pay per call on x402. Free sample at /au-company/sample. Official extracts are a separate always-paid route.",
+  lede: "Australian company and business-name data by ACN, ABN or name: status, deregistration dates, former names, business names held and change history. Pay per call on x402. Free sample at /au-company/sample. Official extracts are a separate paid route (A$18 current, A$30 historical).",
   demoPath: "/au-company/acn/004028077",
   paidPath: "/au-company/acn/004028077",
   price: "0.002 lookup · 0.004 search · extract extra",
@@ -24,7 +24,7 @@ const props = {
 }`,
   related: [
     { href: "/abn-lookup-api", label: "ABN lookup API" },
-    { href: "/docs#company-report", label: "ASIC extract docs" },
+    { href: "/docs#company-report", label: "Company extract docs" },
     { href: "/terms#data-licences", label: "Data licence and reuse terms" },
   ],
 };

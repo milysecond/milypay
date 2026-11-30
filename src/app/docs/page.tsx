@@ -16,8 +16,8 @@ const NAV = [
   { id: "payments", label: "Payments (x402)" },
   { id: "business", label: "Business identity" },
   { id: "company", label: "Company register" },
-  { id: "company-report", label: "ASIC extract" },
-  { id: "asic-extract", label: "ASIC extract (Acceleon, test)" },
+  { id: "company-report", label: "Company extract" },
+  { id: "asic-extract", label: "Company extract (test mode)" },
   { id: "address", label: "Address" },
   { id: "super", label: "Super funds" },
   { id: "weather", label: "Weather" },
@@ -114,15 +114,15 @@ const SECTIONS: Section[] = [
   },
   {
     id: "company-report",
-    title: "ASIC company extract",
+    title: "Australian company extract",
     namespace: "milysec/au-company-report",
-    source: "ASIC via Business API (DSP)",
+    source: "Official Australian company extract (paid)",
     blurb:
-      "Official company extract PDF (directors, officeholders, share capital, registered office). Free gov open data does not include officeholders — this is the paid DSP product. Demo host = Business API sandbox (free, watermarked). api.milypay.xyz = live extract, always $12 via x402.",
+      "Official company extract PDF (directors, officeholders, share capital, registered office). Free government open data does not include officeholders — this is the paid product. Demo host = sandbox (free, watermarked). api.milypay.xyz = live extract, A$18 current or A$30 historical via x402.",
     endpoints: [
       {
         path: "GET /au-company-report?acn={acn}&type=current|historical",
-        desc: "Order an ASIC company extract by ACN. Returns JSON metadata + pdfBase64. Live host always charged $12; website demos use sandbox.",
+        desc: "Order an official Australian company extract by ACN. Returns JSON metadata + pdfBase64. Live host charged A$18 (current) or A$30 (historical); website demos use sandbox.",
         example: 'curl "https://api.milypay.xyz/au-company-report?acn=695484756&type=current"',
         response: `{
   "acn": "695484756",
@@ -147,11 +147,11 @@ const SECTIONS: Section[] = [
   },
   {
     id: "asic-extract",
-    title: "ASIC extracts via Acceleon (test mode)",
+    title: "Australian company extracts (test mode)",
     namespace: "au-asic-extract",
-    source: "ASIC via Acceleon ASIC Web API (UAT test environment)",
+    source: "Official Australian company extracts (test environment)",
     blurb:
-      "TEST MODE on Acceleon UAT. Search and details reflect the ASIC register, but extract contents are dummy test data (e.g. SAMPLE ORGANISATION NAME). Flow: search by name, read details, buy an extract via x402 (returns an extract ID and a buyer token), poll status, then download JSON or PDF with the token. Test prices: $0.005 lookups, $0.10 current / $0.20 current+historical extracts. Production pricing will exceed Acceleon's A$12 / A$23 cost.",
+      "TEST MODE. Search and details reflect the company register, but extract contents are dummy test data (e.g. SAMPLE ORGANISATION NAME). Flow: search by name, read details, buy an extract via x402 (returns an extract ID and a buyer token), poll status, then download JSON or PDF with the token. Test prices: $0.005 lookups, $0.10 current / $0.20 current+historical extracts. Intended live prices: A$18 current, A$30 historical, A$38 person.",
     endpoints: [
       {
         path: "GET /au-asic-extract/search?name={name}",
@@ -653,7 +653,7 @@ curl https://milypay.xyz/api/au-business/abn/55695484756`}
                 >
                   Business API
                 </a>{" "}
-                DSP at <code className="text-fg">/au-company-report</code> ($12 live).
+                paid product at <code className="text-fg">/au-company-report</code> (A$18 current / A$30 historical live).
               </li>
               <li>Address: Incorporates G-NAF &copy; Geoscape Australia, open G-NAF licence. Per-call lookups only.</li>
               <li>Weather: Open-Meteo.com (CC BY 4.0), Australian model BOM ACCESS-G.</li>

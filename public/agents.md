@@ -100,8 +100,8 @@ All services live under the `milysec/*` namespace on Pay.sh.
 | `GET /au-company/business-names/search?q=&status=` | Business names: status, registration and cancellation dates, previous state, holder ABN | $0.004 / call |
 | `GET /au-business-names/{abn}` | Every business name held by an ABN | $0.002 / call |
 | `GET /au-company` · `GET /au-company/sample` | Catalogue and sample responses | Free |
-| `GET /au-company-report?acn=` | Official ASIC extract (directors, office, share capital). Paid DSP only | $12 / extract |
-| `POST /au-asic-extract/purchase` | **Test mode (Acceleon UAT)**: buy ASIC extract, returns extractId + buyer token. Search/details $0.005 | $0.10 current / $0.20 historical |
+| `GET /au-company-report?acn=` | Official Australian company extract (directors, office, share capital). Paid product | A$18 current / A$30 historical |
+| `POST /au-asic-extract/purchase` | **Test mode**: buy an Australian company extract, returns extractId + buyer token. Search/details $0.005 | $0.10 current / $0.20 historical (intended live: A$18 / A$30 / A$38) |
 | `GET /au-address/validate?q=` | Canonical address, GNAF PID, geocode | $0.004 / call |
 | `GET /au-address/search?q=` | Ranked address matches (autocomplete) | $0.004 / call |
 | `GET /au-address/geocode?q=` | Latitude / longitude for an address | $0.004 / call |
@@ -180,14 +180,14 @@ Solana by default, or Base mainnet (`eip155:8453`) with USDC or AUDM. Both go th
 - Parent company: https://milysec.com
 
 
-### ASIC company extract (`/au-company-report`)
+### Australian company extract (`/au-company-report`)
 
-Official ASIC extract PDF via Business API DSP (directors, officeholders, share capital).
+Official Australian company extract PDF (directors, officeholders, share capital).
 
 | Host | Behaviour | Price |
 |------|-----------|-------|
 | `milypay.xyz` | Business API **sandbox** (demo PDF) | free / throttled |
-| `api.milypay.xyz` | **Live** extract | **$12** x402 (always paid) |
+| `api.milypay.xyz` | **Live** extract | **A$18 current / A$30 historical** x402 (always paid) |
 
 ```bash
 # sandbox demo
@@ -200,7 +200,7 @@ npx milypay --api company-report 695484756
 Response includes `pdfBase64`, `pdfBytes`, `requestId`, `status`.
 MCP tool: `company_report`.
 
-### ASIC extracts via Acceleon (`/au-asic-extract`) — TEST MODE
+### Australian company extracts (`/au-asic-extract`) — TEST MODE
 
 Backed by **Acceleon UAT**. Search and details reflect the ASIC register; extract contents are dummy test data
 (`SAMPLE ORGANISATION NAME`). Every response includes `"environment": "UAT"` and `"testMode": true`.
@@ -226,7 +226,7 @@ CLI: `npx milypay asic search milysec` · `npx milypay asic company 695484756` �
 MCP: `asic_extract_catalogue`, `asic_extract_search`, `asic_extract_company`, `asic_extract_business`, `asic_extract_purchase`, `asic_extract_status`, `asic_extract_download`
 
 The buyer token is the only way to read status/download. Payment is settled only if the upstream purchase succeeds.
-Production pricing will exceed Acceleon's A$12 (current) / A$23 (current + historical) cost.
+Intended live prices: A$18 current, A$30 historical, A$38 person.
 
 ## ABS statistics
 

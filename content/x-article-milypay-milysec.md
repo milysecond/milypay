@@ -25,7 +25,7 @@ Milypay sits on the x402 rail and settles on Solana. Demo host is free and throt
 - **Transit** — live GTFS-Realtime for QLD, SA, VIC, NSW
 - **Energy** — AEMO NEM wholesale prices and demand
 
-Prices start from a fraction of a cent per call. ASIC extracts are the premium path.
+Prices start from a fraction of a cent per call. Official Australian company extracts are the premium path.
 
 ## How agents integrate
 

@@ -10,7 +10,7 @@ Milypay turns any Australian API into something an AI agent can discover, pay fo
 
 Use Milypay when an agent needs **Australian** structured data and can pay per call:
 
-- ABN / ACN / company / ASIC extracts
+- ABN / ACN / company / official Australian company extracts
 - Address validate / search / geocode (G-NAF)
 - Super fund, weather, postage, BSB
 - ABS statistics, live transit (GTFS-RT), NEM electricity prices
@@ -33,8 +33,8 @@ Services live under the `milysec/*` namespace on Pay.sh:
 
 - Business identity (`milysec/au-business`): ABN/ACN lookup and name search, from the ABR. Live.
 - Company and business-name data (`milysec/au-company`): Australian company lookup by ACN or ABN, name search, deregistered companies, business-name search and business names by ABN - status, registration, deregistration and cancellation dates, former names, change history. Free catalogue at /au-company and sample at /au-company/sample. Reuse terms: https://milypay.xyz/terms#data-licences. Live.
-- Company extract (`milysec/au-company-report`): Official ASIC company extract (directors, office, share capital). Paid DSP only; not in free gov APIs. Live.
-- ASIC extracts via Acceleon (`/au-asic-extract`): search, details, buy and download ASIC company/business extracts (JSON + PDF). TEST MODE on Acceleon UAT: extract content is dummy data. Test prices $0.005 lookups, $0.10/$0.20 extracts.
+- Company extract (`milysec/au-company-report`): Official Australian company extract (directors, office, share capital). Paid product; not in free government APIs. Live at A$18 current / A$30 historical.
+- Company extracts (`/au-asic-extract`): search, details, buy and download official Australian company/business extracts (JSON + PDF). TEST MODE: extract content is dummy data. Test prices $0.005 lookups, $0.10/$0.20 extracts. Intended live prices: A$18 current, A$30 historical, A$38 person.
 - Address (`milysec/au-address`): validate, search, and geocode any Australian address from G-NAF (16.9M). Live.
 - Super funds (`milysec/au-super`): verify any super fund by ABN - name, status, type, USIs. Live.
 - Weather (`milysec/au-weather`): current conditions and forecast for any Australian address or coordinate (BOM ACCESS-G via Open-Meteo). Live.

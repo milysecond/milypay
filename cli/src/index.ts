@@ -93,7 +93,7 @@ Commands:
   deregistered <name>              Deregistered companies by name
   business-names [registered|cancelled] <abn|name>
                                    Business names held by an ABN, or name search
-  company-report <acn>             Official ASIC extract ($12 on paid API)
+  company-report <acn>             Official Australian company extract (A$18 current, A$30 historical on the paid API)
   address validate|search|geocode <q>
   super <abn>                      Super fund by ABN
   weather <address>                Forecast for an Australian address
@@ -110,7 +110,7 @@ Commands:
   nem [region] | energy notices [n] | energy catalogue
   phone <number>                   Phone line intel
   check <postcode|reverse|suburb|activity|company-name|business-name|sanctions|director-id|tfn|email> <value>
-  asic                             ASIC extract catalogue (Acceleon, UAT test mode)
+  asic                             Australian company extract catalogue (test mode)
   asic search <name>               Organisation search (returns NNIs)
   asic company|business <nni>      Details + purchasable flags
   asic purchase <nni> [--kind company|business] [--type current|historical]   (paid, POST)

@@ -86,35 +86,35 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-asic-extract/search?name={name}",
     "price": "0.005",
-    "description": "TEST MODE (Acceleon UAT): ASIC organisation name search. Returns NNIs."
+    "description": "TEST MODE: organisation name search for company extracts. Returns NNIs."
   },
   {
     "id": "au-asic-extract/company",
     "method": "GET",
     "path": "/au-asic-extract/company/{nni}",
     "price": "0.005",
-    "description": "TEST MODE (Acceleon UAT): ASIC company details + canPurchase flags."
+    "description": "TEST MODE: company details + canPurchase flags."
   },
   {
     "id": "au-asic-extract/business",
     "method": "GET",
     "path": "/au-asic-extract/business/{nni}",
     "price": "0.005",
-    "description": "TEST MODE (Acceleon UAT): ASIC business name details."
+    "description": "TEST MODE: business name details."
   },
   {
     "id": "POST au-asic-extract/purchase",
     "method": "POST",
     "path": "/au-asic-extract/purchase",
     "price": "0.10",
-    "description": "TEST MODE (Acceleon UAT): buy an ASIC extract ({nni,kind,type}); 0.10 current / 0.20 historical. Returns extractId + buyer token. Extract content is dummy UAT data."
+    "description": "TEST MODE: buy an Australian company extract ({nni,kind,type}); 0.10 current / 0.20 historical. Returns extractId + buyer token. Extract content is dummy test data. Intended live prices: A$18 current, A$30 historical, A$38 person."
   },
   {
     "id": "au-company-report",
     "method": "GET",
     "path": "/au-company-report?acn={acn}",
-    "price": "12.00",
-    "description": "Official ASIC company extract (directors, office, share capital). Paid DSP only; not in free gov open data."
+    "price": "18.00",
+    "description": "Official Australian company extract (directors, office, share capital). Current A$18, historical A$30. Paid product; not in free government open data."
   },
   {
     "id": "au-address/validate",
@@ -450,7 +450,7 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-asic-extract",
     "price": "0",
-    "description": "ASIC extract catalogue (Acceleon UAT test mode)."
+    "description": "Australian company extract catalogue (test mode)."
   },
   {
     "id": "au-asic-extract/status",
