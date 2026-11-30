@@ -45,17 +45,33 @@ GET /au-business/search?name={name}&maxResults={n} - price 0.004
   ABN name search by business or entity name. Returns matching ABNs with status, state, postcode, score.
   Example: GET https://api.milypay.xyz/au-business/search?name=milysec
 
-### au-company - ASIC company register
+### au-company - Australian company and business-name data
+
+Weekly register snapshots. Every response carries attribution, licence and asAt. Reuse (including commercial) is allowed if you keep the credit: https://milypay.xyz/terms#data-licences
+Bad input (invalid ACN/ABN checksum, empty query) returns 400 before any payment challenge. Not found (404) is not charged.
+
+GET /au-company - free. Catalogue: routes, prices, data dates, licence.
+GET /au-company/sample - free. Real sample responses for fixed records.
 
 GET /au-company/acn/{acn} - price 0.002
-  ASIC company by ACN. Returns name, ABN, status, statusCode, type, class, registration and deregistration dates, former names.
-  Example: GET https://api.milypay.xyz/au-company/acn/695484756
-  Example response:
-  {"acn":"695484756","abn":"55695484756","name":"Milysec Pty Ltd","status":"Registered","statusCode":"REGD","type":"Australian proprietary company","class":"Limited by shares","registrationDate":"2026-02-19","deregistrationDate":null,"previousState":null,"formerNames":[]}
+  Company by ACN: name, ABN, status, deregistered flag, type, class, subclass, registration and deregistration dates, former names, date the current name took effect, business names held, change history.
+  Example: GET https://api.milypay.xyz/au-company/acn/004028077
 
-GET /au-company/search?name={name}&limit={n} - price 0.004
-  ASIC company name search across current and former names (open data).
-  Example: GET https://api.milypay.xyz/au-company/search?name=milysec
+GET /au-company/abn/{abn} - price 0.002
+  Same record, looked up by ABN.
+
+GET /au-company/search?name={name}&status=all|registered|deregistered&limit={n} - price 0.004
+  Name search across current and former names.
+  Example: GET https://api.milypay.xyz/au-company/search?name=bhp%20group
+
+GET /au-company/deregistered?q={name}&limit={n} - price 0.004
+  Deregistered companies (roughly the last 12 months) with deregistration dates.
+
+GET /au-company/business-names/search?q={name}&status=all|registered|cancelled&limit={n} - price 0.004
+  Business names with status, registration and cancellation dates, previous state register, holder ABN.
+
+GET /au-business-names/{abn} - price 0.002
+  Every business name held by an ABN, plus the holder company if there is one.
 
 ### au-company-report - Official ASIC company extract
 

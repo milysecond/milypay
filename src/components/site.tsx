@@ -162,6 +162,10 @@ export function SiteHeader() {
   );
 }
 
+/** CC BY 3.0 AU credit for the company and business-name data (see /terms#data-licences). */
+const DATA_CREDIT =
+  "contains data from the ASIC Company Dataset and ASIC Business Names Dataset, © Australian Securities and Investments Commission, via data.gov.au, licensed under CC BY 3.0 AU. Reformatted by Milypay; not endorsed by ASIC.";
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-border-brand bg-bg">
@@ -229,6 +233,11 @@ export function SiteFooter() {
               <li>
                 <Link href="/contact" className="transition-colors hover:text-brand-green">
                   Contact
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="transition-colors hover:text-brand-green">
+                  Terms
                 </Link>
               </li>
               <li>
@@ -314,6 +323,14 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
+      </div>
+      <div className="border-t border-border-brand">
+        <p className="mx-auto max-w-6xl px-4 py-4 text-xs leading-relaxed text-muted sm:px-6">
+          Australian company and business-name data: {DATA_CREDIT}{" "}
+          <Link href="/terms#data-licences" className="underline underline-offset-4 hover:text-brand-green">
+            Reuse terms
+          </Link>
+        </p>
       </div>
       <div className="border-t border-border-brand">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">

@@ -173,9 +173,9 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "lookup_company",
     {
-      title: "Lookup ASIC company by ACN",
+      title: "Lookup Australian company by ACN",
       description:
-        "ASIC company register (open data): status, type, class, registration dates, former names.",
+        "Australian company record by ACN: status, deregistration date, type, class, former names, business names held, change history.",
       inputSchema: {
         acn: z.string().describe("9-digit ACN"),
       },
@@ -190,17 +190,85 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "search_company",
     {
-      title: "Search ASIC companies",
-      description: "ASIC company name search across current and former names (open data).",
+      title: "Search Australian companies",
+      description: "Company name search across current and former names. status filters registered or deregistered.",
       inputSchema: {
         name: z.string().describe("Company name"),
-        limit: z.number().int().min(1).max(50).optional(),
+        status: z.enum(["all", "registered", "deregistered"]).optional(),
+        limit: z.number().int().min(1).max(25).optional(),
       },
     },
-    async ({ name, limit }) => {
+    async ({ name, status, limit }) => {
       const q = new URLSearchParams({ name });
+      if (status) q.set("status", status);
       if (limit) q.set("limit", String(limit));
       return runJson(`/au-company/search?${q}`);
+    },
+  );
+
+  server.registerTool(
+    "lookup_company_abn",
+    {
+      title: "Lookup Australian company by ABN",
+      description:
+        "Australian company record by ABN: status, deregistration date, former names, business names held, change history.",
+      inputSchema: { abn: z.string().describe("11-digit ABN") },
+    },
+    async ({ abn }) => {
+      const a = digits(abn);
+      if (a.length !== 11) return fail("ABN must be 11 digits");
+      return runJson(`/au-company/abn/${a}`);
+    },
+  );
+
+  server.registerTool(
+    "search_deregistered_companies",
+    {
+      title: "Search deregistered Australian companies",
+      description: "Deregistered companies by name, with deregistration dates (roughly the last 12 months).",
+      inputSchema: {
+        q: z.string().min(2).describe("Company name"),
+        limit: z.number().int().min(1).max(25).optional(),
+      },
+    },
+    async ({ q, limit }) => {
+      const qs = new URLSearchParams({ q });
+      if (limit) qs.set("limit", String(limit));
+      return runJson(`/au-company/deregistered?${qs}`);
+    },
+  );
+
+  server.registerTool(
+    "search_business_names",
+    {
+      title: "Search Australian business names",
+      description:
+        "Business-name search: status, registration and cancellation dates, previous state, holder ABN.",
+      inputSchema: {
+        q: z.string().min(2).describe("Business name"),
+        status: z.enum(["all", "registered", "cancelled"]).optional(),
+        limit: z.number().int().min(1).max(25).optional(),
+      },
+    },
+    async ({ q, status, limit }) => {
+      const qs = new URLSearchParams({ q });
+      if (status) qs.set("status", status);
+      if (limit) qs.set("limit", String(limit));
+      return runJson(`/au-company/business-names/search?${qs}`);
+    },
+  );
+
+  server.registerTool(
+    "business_names_by_abn",
+    {
+      title: "Business names held by an ABN",
+      description: "Every business name registered to an ABN, with status and dates.",
+      inputSchema: { abn: z.string().describe("11-digit ABN") },
+    },
+    async ({ abn }) => {
+      const a = digits(abn);
+      if (a.length !== 11) return fail("ABN must be 11 digits");
+      return runJson(`/au-business-names/${a}`);
     },
   );
 

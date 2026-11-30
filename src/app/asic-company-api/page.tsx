@@ -1,24 +1,31 @@
 import { ApiLanding, apiMetadata } from "@/components/ApiLanding";
+import { attributionFor } from "@/lib/company-attribution";
 
 const props = {
   title: "ASIC company API | Milypay",
   description:
-    "ASIC company API for Australian companies by ACN or name. Open data search plus paid extract. x402, no API key.",
+    "Australian company and business-name API: lookup by ACN or ABN, name search, deregistered companies, business names and change history. x402, no API key.",
   canonical: "/asic-company-api",
   h1: "ASIC company API",
-  lede: "Search the ASIC company register by ACN or name. Open-data lookup is pay-per-call on x402. Official extracts are a separate always-paid route.",
-  demoPath: "/au-company/acn/695484756",
-  paidPath: "/au-company/acn/695484756",
-  price: "0.002 AUDD lookup · extract extra",
-  source: "ASIC open data (extract is official product, not free gov JSON)",
+  lede: "Australian company and business-name data by ACN, ABN or name: status, deregistration dates, former names, business names held and change history. Pay per call on x402. Free sample at /au-company/sample. Official extracts are a separate always-paid route.",
+  demoPath: "/au-company/acn/004028077",
+  paidPath: "/au-company/acn/004028077",
+  price: "0.002 lookup · 0.004 search · extract extra",
+  source: attributionFor("companies") + " " + attributionFor("business_names"),
   sample: `{
-  "acn": "695484756",
-  "name": "MILYSEC PTY LTD",
-  "status": "Registered"
+  "acn": "004028077",
+  "abn": "49004028077",
+  "name": "BHP GROUP LIMITED",
+  "status": "Registered",
+  "deregistered": false,
+  "formerNames": ["BHP BILLITON LIMITED", "BHP LIMITED", "THE BROKEN HILL PROPRIETARY COMPANY LIMITED"],
+  "currentNameStartDate": "2018-11-19",
+  "attribution": "Contains data from the ASIC Company Dataset, ..."
 }`,
   related: [
     { href: "/abn-lookup-api", label: "ABN lookup API" },
     { href: "/docs#company-report", label: "ASIC extract docs" },
+    { href: "/terms#data-licences", label: "Data licence and reuse terms" },
   ],
 };
 
