@@ -6,7 +6,7 @@ import { SiteHeader, SiteFooter } from "@/components/site";
 export const metadata: Metadata = withSocial({
   title: "x402 vs API key | Milypay",
   description:
-    "Why Milypay uses HTTP 402 (x402) instead of API keys for Australian data. Pay per call, no signup, AUD settlement on Solana.",
+    "Why Milypay uses HTTP 402 (x402) instead of API keys for Australian data. Pay per call, no signup, settlement on Solana or Base.",
   alternates: { canonical: "/x402-vs-api-key" },
 });
 

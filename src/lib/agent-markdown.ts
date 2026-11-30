@@ -25,7 +25,7 @@ Paid data lives on \`https://api.milypay.xyz\` and returns HTTP 402 (not 404) wh
 
 export const MD_HOME = `# Milypay
 
-Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data (ABN, ASIC, G-NAF, ABS, transit, energy, and more) settled in USDC/USDT/AUD stables on Solana. No API keys, no signup. A Milysec company.
+Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data (ABN, ASIC, G-NAF, ABS, transit, energy, and more) settled via PayAI on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys, no signup. A Milysec company.
 
 ## When to use Milypay
 
@@ -51,7 +51,7 @@ export const MD_ABOUT = `# About Milypay
 
 Milypay is built by **Milysec** for AI agents that need Australian public and commercial data without signing up for traditional API keys.
 
-We expose ABR business identity, company register data, G-NAF addresses, ATO super funds, BOM weather, Australia Post rates, AusPayNet BSBs, ABS statistics, GTFS-RT transit, and AEMO NEM electricity over the open **x402** payment protocol on Solana.
+We expose ABR business identity, Australian company and business-name data, G-NAF addresses, super funds, weather, postage rates, AusPayNet BSBs, ABS statistics, GTFS-RT transit, and AEMO NEM electricity over the open **x402** payment protocol on Solana and Base.
 
 ## Who it is for
 
@@ -77,7 +77,7 @@ Milypay (operated by Milysec) provides pay-per-call APIs. We minimize personal d
 ## What we process
 
 - **API requests:** path, query parameters you send, timestamps, response status. Do not send secrets or unnecessary personal information in query strings.
-- **Payments:** on-chain settlement via x402 / Solana (public ledger). We do not store card numbers.
+- **Payments:** on-chain settlement via x402 on Solana or Base (public ledger). We do not store card numbers.
 - **Website analytics:** Google Analytics (GA4) and Simple Analytics (cookieless, no personal data) on milypay.xyz for aggregate traffic.
 - **Contact form:** name, email, and message if you submit /contact.
 - **MoneyGram:** if you use /fund, MoneyGram processes KYC under their privacy policy; Milypay only initiates a session.
@@ -90,7 +90,7 @@ Milypay (operated by Milysec) provides pay-per-call APIs. We minimize personal d
 
 ## Retention
 
-Server logs are retained for operations and abuse prevention for a limited period. On-chain payments remain on Solana permanently.
+Server logs are retained for operations and abuse prevention for a limited period. On-chain payments remain on the chosen chain (Solana or Base) permanently.
 
 ## Your choices
 
@@ -122,7 +122,8 @@ Every open protocol Milypay supports. HTML: https://milypay.xyz/protocols
 | Protocol | Status | How |
 | --- | --- | --- |
 | x402 v2 (Solana) | Live, default | Unpaid GET on https://api.milypay.xyz returns 402 + base64 \`PAYMENT-REQUIRED\`. Scheme \`exact\`, network \`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp\`. Retry with \`PAYMENT-SIGNATURE\` (v2) or \`X-PAYMENT\` (v1). PayAI facilitator verifies/settles; \`extra.feePayer\` = PayAI's sponsored fee payer (from /supported). |
-| Settlement assets | Live | Same price offered in AUDD, AUDM, dAUD (AUD) and USDC, USDT (USD) on Solana; wallet picks. |
+| x402 v2 (Base) | Live | Same 402 also lists USDC and AUDM on Base mainnet \`eip155:8453\`, same human price, same PayAI facilitator. |
+| Settlement assets | Live | Same human price offered in AUDD, AUDM, dAUD, USDC and USDT on Solana, and USDC and AUDM on Base; wallet picks. |
 | MPP (Tempo) | Live, opt-in | \`?rail=mpp\` or \`X-Payment-Rail: mpp\` or \`Authorization: Payment\` -> \`WWW-Authenticate: Payment\` method=tempo intent=charge, pathUSD on eip155:4217. x402-on-Tempo not enabled. |
 | MCP | Live (stdio) | \`npx -y milypay mcp\` (MILYPAY_HOST=demo, or api + MILYPAY_PRIVATE_KEY) |
 | CLI | Live | \`npx milypay abn 55695484756\` · \`npx milypay --api ...\` |
@@ -133,7 +134,7 @@ Every open protocol Milypay supports. HTML: https://milypay.xyz/protocols
 
 ## Solana.ai
 
-Solana.ai (https://solana.ai) is the Solana Foundation's site for AI on Solana: Confidential Compute, pay.sh, Payment Channels, the Developer Platform and the Solana AI Toolkit. Milypay uses the pay-per-call x402 pattern it describes, settled via PayAI on Solana. Milypay is independent and is not listed on or endorsed by solana.ai.
+Solana.ai (https://solana.ai) is the Solana Foundation's site for AI on Solana: Confidential Compute, pay.sh, Payment Channels, the Developer Platform and the Solana AI Toolkit. Milypay uses the pay-per-call x402 pattern it describes, settled via PayAI on Solana (and also on Base). Milypay is independent and is not listed on or endorsed by solana.ai.
 `;
 
 export const MD_LAZORKIT = `# LazorKit and Milypay

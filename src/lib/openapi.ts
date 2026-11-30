@@ -318,7 +318,7 @@ export function buildOpenApi() {
       version: "1.0.0",
       summary: "Australian data for AI agents over x402",
       description:
-        "Milypay is the x402 service provider for the Australian market. Pay-per-call ABR, ASIC, G-NAF, ABS, transit, energy, and more. Settled in USDC/USDT/AUD stables on Solana. No API keys. Docs: https://milypay.xyz/agents.md",
+        "Milypay is the x402 service provider for the Australian market. Pay-per-call ABR, ASIC, G-NAF, ABS, transit, energy, and more. Settled via PayAI on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys. Docs: https://milypay.xyz/agents.md",
       contact: {
         name: "Milysec",
         url: "https://milysec.com",

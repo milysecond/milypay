@@ -14,18 +14,19 @@ This is the long-form reference for language models and agents. For the short ve
 - API base URL: https://api.milypay.xyz
 - Catalog: https://pay.sh (namespace milysec/*)
 - x402 specification: https://x402.org
-- Default settlement asset: AUDD (Australian Digital Dollar), mint AUDDttiEpCydTm7joUMbYddm72jAWXZnCpPZtDoxqBSw, 6 decimals, Solana mainnet
-- Also accepted: AUDM (CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi), dAUD (F7FiKutfrMMXd8Zw5ysZsfx5v4aBHffWc4EhRZE8NHiF, 9 decimals), USDC (EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v), USDT (Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB)
-- Pay-to wallet: mi1ytDfgNFYgm54y4f3xzRQbfbyCz6TBmQcAL3brozA
+- Solana settlement assets (same human price): AUDD (AUDDttiEpCydTm7joUMbYddm72jAWXZnCpPZtDoxqBSw, 6 decimals), AUDM (CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi, 6 decimals), dAUD (F7FiKutfrMMXd8Zw5ysZsfx5v4aBHffWc4EhRZE8NHiF, 9 decimals), USDC (EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v), USDT (Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB)
+- Base mainnet (eip155:8453) settlement assets: USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, 6 decimals, EIP-3009) and AUDM (0xeDEd6ae915B129B67A4ad49901518F2736427063, 18 decimals, Permit2)
+- Solana pay-to: mi1ytDfgNFYgm54y4f3xzRQbfbyCz6TBmQcAL3brozA
+- Base pay-to: 0xCf7a926337018317F782916e82CAC1139d0dc3B5
 - Facilitator: https://facilitator.payai.network
 
 ## How payment works (x402)
 
 1. Request an endpoint, for example GET https://api.milypay.xyz/au-business/abn/55695484756
-2. The first response is HTTP 402 Payment Required. The PAYMENT-REQUIRED header carries a base64 x402 challenge with the price, asset (AUDD), network (solana, or eip155:8453 for Base), and pay-to address.
-3. Approve the micropayment from an x402-aware wallet or client. The request is retried with a PAYMENT-SIGNATURE header, the facilitator verifies and settles in AUDD, and the data returns in the same round-trip.
+2. The first response is HTTP 402 Payment Required. The PAYMENT-REQUIRED header carries a base64 x402 challenge with the price, accepted assets, networks (Solana and Base eip155:8453), and pay-to addresses.
+3. Approve the micropayment from an x402-aware wallet or client. The request is retried with a PAYMENT-SIGNATURE header, the facilitator verifies and settles on the asset and chain you pick, and the data returns in the same round-trip.
 
-No accounts, no keys. Any x402-aware client, the Milypay CLI, an SDK, or the Milypay MCP server (`npx milypay mcp`) can transact. Prices below are per call, in AUDD.
+No accounts, no keys. Any x402-aware client, the Milypay CLI, an SDK, or the Milypay MCP server (`npx milypay mcp`) can transact. Prices below are per call, in the same human amount on every accepted asset.
 
 ## Endpoints
 
@@ -170,7 +171,7 @@ Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD, AUDM, and dAUD fo
 ## FAQ
 
 Q: What is Milypay?
-A: Milypay is the x402 service provider for the Australian market. It gives AI agents pay-per-call access to Australian data settled in AUDD, the regulated AUD-native stablecoin, with no API keys and no signup. A Milysec company.
+A: Milypay is the x402 service provider for the Australian market. It gives AI agents pay-per-call access to Australian data, settled via PayAI on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), with no API keys and no signup. A Milysec company.
 
 Q: Do I need an API key or account?
 A: No. Milypay has no accounts, no API keys, and no signup. Any x402-aware client pays per call and receives the data back.
@@ -179,7 +180,7 @@ Q: How do I give my AI agent access to Australian data?
 A: Point your agent at https://milypay.xyz/agents.md, or add the Milypay MCP server (`npx milypay mcp`) to Claude, ChatGPT, Cursor, or any MCP-compatible client.
 
 Q: What is AUDD?
-A: AUDD is a 1:1 AUD-backed, AFSL-regulated stablecoin live on Solana. It is Milypay's default settlement asset.
+A: AUDD is a 1:1 AUD-backed, AFSL-regulated stablecoin live on Solana, and one of the assets listed on every 402. Milypay also accepts AUDM and dAUD on Solana, USDC and USDT on Solana, and USDC and AUDM on Base mainnet.
 
 ## About
 

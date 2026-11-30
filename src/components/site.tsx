@@ -335,7 +335,7 @@ export function SiteFooter() {
       <div className="border-t border-border-brand">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} Milysec Pty Ltd. Built for Australia.</p>
-          <p className="font-mono tracking-wide">Settled on Solana in AUDD, AUDM, dAUD, USDC and USDT via PayAI.</p>
+          <p className="font-mono tracking-wide">Settled via PayAI on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM).</p>
         </div>
       </div>
     </footer>

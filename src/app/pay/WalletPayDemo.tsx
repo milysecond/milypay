@@ -147,7 +147,7 @@ function PayInner() {
           </button>
         </div>
         <p className="mt-2 text-xs text-muted">
-          This pays the live x402 fee in AUDD on Solana via PayAI, then calls{" "}
+          This demo pays the live x402 fee in AUDD on Solana via PayAI, then calls{" "}
           <code className="text-fg">api.milypay.xyz</code>. You need AUDD in the connected wallet.
         </p>
       </div>

@@ -6,7 +6,7 @@ import CodeBlock from "@/components/CodeBlock";
 
 const TITLE = "Protocols - x402, MCP, MPP, OpenAPI and more | Milypay";
 const DESCRIPTION =
-  "Every open protocol Milypay speaks: x402 v2 on Solana via PayAI, MPP on Tempo, MCP, the milypay CLI and SDK, plain HTTP 402 with OpenAPI 3.1, agents.md, llms.txt and the x402 Bazaar extension.";
+  "Every open protocol Milypay speaks: x402 v2 on Solana and Base via PayAI, MPP on Tempo, MCP, the milypay CLI and SDK, plain HTTP 402 with OpenAPI 3.1, agents.md, llms.txt and the x402 Bazaar extension.";
 
 export const metadata: Metadata = withSocial({
   title: TITLE,

@@ -31,7 +31,7 @@ export default function CostCalculator() {
           What does per-call Australia cost?
         </h2>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-          Typical Milypay price is ~$0.002 AUDD per call. No seats, no FX bridge, no monthly minimum.
+          Typical Milypay price is ~$0.002 per call — the same human amount in every accepted asset, on Solana or Base. No seats, no FX bridge, no monthly minimum.
         </p>
       </div>
 

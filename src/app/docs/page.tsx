@@ -538,9 +538,10 @@ export default function DocsPage() {
             <p className="section-label">Documentation</p>
             <H id="overview">Milypay API</H>
             <p className="leading-relaxed text-muted">
-              Pay-per-call Australian data for AI agents, settled in AUD stablecoins on the x402
-              rail. Business identity, company register, address, super funds, weather, postage,
-              BSB, ABS statistics, and public transport. Responses are JSON. No API keys.
+              Pay-per-call Australian data for AI agents, settled on the x402 rail via PayAI —
+              on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base mainnet (USDC, AUDM). Business
+              identity, company register, address, super funds, weather, postage, BSB, ABS
+              statistics, and public transport. Responses are JSON. No API keys.
             </p>
             <div className="card p-5 text-sm">
               <p>
@@ -565,8 +566,9 @@ export default function DocsPage() {
             <p className="leading-relaxed text-muted">
               The API host charges per call over the{" "}
               <a href="https://x402.org" target="_blank" rel="noopener noreferrer" className="text-brand-green hover:underline">x402</a>{" "}
-              protocol, settled in <span className="text-fg">AUDD</span> on Solana via the PayAI
-              facilitator. An unpaid request returns <code className="text-fg">402</code> with a
+              protocol, settled via the PayAI facilitator. Each 402 lists Solana assets (AUDD,
+              AUDM, dAUD, USDC, USDT) and Base mainnet <code className="text-fg">eip155:8453</code>{" "}
+              assets (USDC, AUDM). An unpaid request returns <code className="text-fg">402</code> with a
               base64 <code className="text-fg">PAYMENT-REQUIRED</code> challenge (price, asset,
               network, pay-to). An x402-aware client pays and retries with a{" "}
               <code className="text-fg">PAYMENT-SIGNATURE</code> header; the data returns in the

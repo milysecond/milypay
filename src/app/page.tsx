@@ -132,8 +132,8 @@ const WHY_AUDD = [
     desc: "Quoting, escrow, splits, and refunds run on-chain — no human in the loop for each call.",
   },
   {
-    title: "Multi-chain, Solana-first",
-    desc: "Agents already operate on Solana. Milypay settles there for ~1-second finality.",
+    title: "Solana and Base",
+    desc: "Each 402 lists Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base mainnet (USDC, AUDM). Same human price on every asset.",
   },
   {
     title: "Onchain AUD, zero FX friction",
@@ -184,7 +184,7 @@ const STEPS = [
   {
     n: "02",
     title: "402 Payment Required",
-    desc: "Milypay answers with price, asset (AUDD), and pay-to address.",
+    desc: "Milypay answers with a 402 listing the price, accepted assets, and networks — Solana and Base (eip155:8453).",
   },
   {
     n: "03",
@@ -220,23 +220,23 @@ const AGENT_ONELINER = `Use Milypay for Australian business, address, super fund
 const FAQ: { q: string; a: string }[] = [
   {
     q: "What is Milypay?",
-    a: "Milypay is the x402 service provider for the Australian market. It gives AI agents pay-per-call access to Australian data — business identity, company register, addresses, super funds, weather, postage, BSB, ABS statistics, and public transport — settled in AUDD, the regulated AUD-native stablecoin, with no API keys and no signup. Milypay is a Milysec company.",
+    a: "Milypay is the x402 service provider for the Australian market. It gives AI agents pay-per-call access to Australian data — business identity, company register, addresses, super funds, weather, postage, BSB, ABS statistics, and public transport — with no API keys and no signup. Settlement is via the PayAI facilitator: AUDD, AUDM, dAUD, USDC or USDT on Solana, and USDC or AUDM on Base mainnet (eip155:8453). Milypay is a Milysec company.",
   },
   {
     q: "How do AI agents pay for Australian data on Milypay?",
-    a: "Agents use the x402 protocol. An agent requests an endpoint, receives an HTTP 402 Payment Required response with the price in AUDD, approves the micropayment from an x402-aware wallet, and the data returns in the same round-trip. It works through the Milypay CLI, an SDK, the Milypay MCP server, or raw HTTP.",
+    a: "Agents use the x402 protocol. An agent requests an endpoint, receives an HTTP 402 Payment Required response listing the price and accepted assets on Solana and Base, approves a micropayment from an x402-aware wallet, and the data returns in the same round-trip. It works through the Milypay CLI, an SDK, the Milypay MCP server, or raw HTTP.",
   },
   {
     q: "What is x402?",
-    a: "x402 is an open protocol that turns the HTTP 402 Payment Required status code into a real payment rail, letting a client pay for an API call inline. Milypay uses x402 so AI agents can pay per request, settling in AUD stablecoins on Solana via the PayAI facilitator.",
+    a: "x402 is an open protocol that turns the HTTP 402 Payment Required status code into a real payment rail, letting a client pay for an API call inline. Milypay uses x402 so AI agents can pay per request, settled via the PayAI facilitator on Solana and on Base mainnet (eip155:8453).",
   },
   {
     q: "Do I need an API key or account to use Milypay?",
     a: "No. Milypay has no accounts, no API keys, and no signup. Any x402-aware client pays per call and receives the data back in the same request.",
   },
   {
-    q: "What is AUDD and why does Milypay settle in it?",
-    a: "Milypay settles agent payments in AUD on Solana. Accepted AUD stables: AUDD (Novatti), AUDM (Macropod), and dAUD (New Money). USDC and USDT are also accepted for pay.sh compatibility. AUD settlement avoids the USD foreign-exchange round-trip that USDC-only x402 services require.",
+    q: "What can I settle a call in?",
+    a: "Each 402 offers the same human price in several assets. On Solana: AUDD (Novatti), AUDM (Macropod), dAUD (New Money), plus USDC and USDT. On Base mainnet (eip155:8453): USDC and AUDM. AUD settlement avoids the USD foreign-exchange round-trip that USDC-only x402 services require; USDC remains available for wallets that prefer it.",
   },
   {
     q: "How do I give my AI agent access to Australian data?",
@@ -271,7 +271,7 @@ const TRUST = [
   { name: "PayAI", chip: "Facilitator" },
   { name: "pay.sh", chip: "Catalog" },
   { name: "AUDD", chip: "Stablecoin" },
-  { name: "Solana", chip: "Settlement" },
+  { name: "Solana & Base", chip: "Settlement" },
   { name: "Milysec", chip: "Studio" },
   { name: "ASIC open data", chip: "Source" },
   { name: "G-NAF", chip: "Source" },
@@ -336,14 +336,14 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-0 lab-grid opacity-40 dark:opacity-30" aria-hidden />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-16 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:gap-14 md:pb-24 md:pt-20">
           <div>
-            <p className="section-label mb-5">x402 · Australia · AUDD</p>
+            <p className="section-label mb-5">x402 · Australia · Solana and Base</p>
 
             <h1 className="font-display text-4xl leading-[1.08] tracking-tight text-fg sm:text-5xl md:text-[3.5rem]">
               Australian ABN, company, BSB, and G-NAF APIs for agents
             </h1>
 
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              Pay-per-call Australian data over x402. Settle in AUDD. No keys. No signup.
+              Pay-per-call Australian data over x402. Settle on Solana or Base. No keys. No signup.
               Demo is free on milypay.xyz/api. Production is api.milypay.xyz (HTTP 402).
             </p>
 
@@ -375,7 +375,7 @@ export default function Home() {
             </p>
 
             <p className="terminal-line mt-6">
-              <span className="prompt">$</span> request → 402 → settle AUDD → data
+              <span className="prompt">$</span> request → 402 → settle on Solana or Base → data
             </p>
           </div>
 
@@ -450,11 +450,11 @@ export default function Home() {
           <div className="max-w-2xl">
             <p className="section-label">Services</p>
             <h2 className="font-display mt-3 text-3xl tracking-tight md:text-4xl">
-              Australian data, priced per call — in AUDD.
+              Australian data, priced per call — on Solana or Base.
             </h2>
             <p className="mt-4 leading-relaxed text-muted">
               Endpoints under the <code className="text-fg">milysec/*</code> namespace, listed
-              on Pay.sh. Metered, pay-as-you-go, settled in AUDD.
+              on Pay.sh. Metered, pay-as-you-go, settled via PayAI on Solana or Base.
             </p>
           </div>
 
@@ -647,7 +647,7 @@ export default function Home() {
                 No API keys, no onboarding forms, no invoices. Point the Milypay CLI, SDK,
                 MCP (`npx milypay mcp`), or any x402-aware client at a Milypay endpoint.
                 Demo is free on milypay.xyz/api. Paid host returns 402 until the wallet
-                settles. Settlement in AUDD on Solana via PayAI.
+                settles. Settlement via PayAI on Solana (AUDD, AUDM, dAUD, USDC, USDT) or Base (USDC, AUDM).
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/docs" className="btn-mono-solid">
@@ -780,7 +780,7 @@ export default function Home() {
             What if your agent paid for Australia in AUD?
           </h2>
           <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-slate-900/70">
-            Ship agents that understand Australia — and pay for what they use, settled in AUDD.
+            Ship agents that understand Australia — and pay for what they use, on Solana or Base.
           </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <Link

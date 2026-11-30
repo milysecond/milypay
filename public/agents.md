@@ -1,12 +1,12 @@
 # Milypay for Agents
 
-The complete way for AI agents to pay for Australian data. Milypay exposes Australian APIs over the x402 protocol, settled in AUD stablecoins on Solana (and USDC/AUDM on Base), and discoverable through Pay.sh, a CLI, an MCP server, SDKs, and raw HTTP 402. No accounts, no API keys.
+The complete way for AI agents to pay for Australian data. Milypay exposes Australian APIs over the x402 protocol, settled via PayAI on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), and discoverable through Pay.sh, a CLI, an MCP server, SDKs, and raw HTTP 402. No accounts, no API keys.
 
 Agents and crawlers are welcome here. This document describes how to use Milypay programmatically. A Milysec company.
 
 ## Quickstart
 
-Request any endpoint. If it returns `HTTP 402 Payment Required`, pay the quoted price in AUDD from an x402-aware wallet and the data returns in the same round-trip.
+Request any endpoint. If it returns `HTTP 402 Payment Required`, pay the quoted price from an x402-aware wallet — in any asset listed on the 402, on Solana or Base — and the data returns in the same round-trip.
 
 ```
 curl https://api.milypay.xyz/au-business/abn/55695484756
@@ -136,12 +136,12 @@ Base URL: `https://api.milypay.xyz`.
 ## How payment works
 
 1. Your agent requests a Milypay endpoint, for example `GET https://api.milypay.xyz/au-business/abn/{abn}`.
-2. Milypay answers with an x402 challenge: price, asset (AUDD), network (solana), and pay-to address.
-3. Your wallet approves the micropayment via the PayAI facilitator. Settlement is in AUDD on Solana, and the data returns in the same request.
+2. Milypay answers with an x402 challenge: price, accepted assets, networks (Solana and Base `eip155:8453`), and pay-to addresses.
+3. Your wallet approves the micropayment via the PayAI facilitator. Settlement is on the asset and chain you pick, and the data returns in the same request.
 
 ## Settlement currency
 
-Milypay is AUD-stablecoin-agnostic. On Solana it accepts **AUDD**, **AUDM**, and **dAUD** for AUD-native settlement, plus **USDC** and **USDT** for pay.sh compatibility. See https://milypay.xyz/stables for the full reference.
+Milypay is AUD-stablecoin-agnostic. On Solana it accepts **AUDD**, **AUDM**, and **dAUD** for AUD-native settlement, plus **USDC** and **USDT**. On Base mainnet (`eip155:8453`) it accepts **USDC** (EIP-3009) and **AUDM** (Permit2, 18 decimals). See https://milypay.xyz/stables for the full reference.
 
 ## List your API
 

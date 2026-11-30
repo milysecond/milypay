@@ -2,7 +2,7 @@
 
 Most Australian open data is free, messy, or stuck behind human logins. Agents need something simpler: a price, a payment, a JSON response.
 
-**Milypay** is Milysec's x402 service layer for Australia. Request an endpoint. Get HTTP 402 with a price in AUD stablecoins. Pay once on Solana. Get the data back in the same round-trip.
+**Milypay** is Milysec's x402 service layer for Australia. Request an endpoint. Get HTTP 402 with a price in AUD stables or USDC. Pay once on Solana or Base. Get the data back in the same round-trip.
 
 No accounts. No API keys. Payment is the auth.
 
