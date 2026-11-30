@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 — 2026-11-30
+
+This release publishes `milypay@0.3.0` (CLI + MCP) and `milypay-sdk@0.3.0` to npm. They include Base settlement, number plates, and Helius Rings, which were on `main` but not in `milypay@0.2.6` or `milypay-sdk@0.2.0`.
+
+### CLI / MCP (`milypay`)
+- Pay on Base mainnet (`eip155:8453`) with `MILYPAY_EVM_PRIVATE_KEY` (`--network base`, `--asset USDC|AUDM`, or `MILYPAY_NETWORK` / `MILYPAY_ASSET`) via `@x402/evm`. Solana stays the default when both keys are set.
+- `milypay plates` and MCP `plates_check` for personalised/custom plate availability.
+- `milypay ring` and MCP `ring_*` tools for the Helius Rings private rail (beta; USDC/AUDD on Solana).
+
+### SDK (`milypay-sdk`)
+- Base payments (`evmPrivateKey`, `network: "base"`, `asset: "USDC"|"AUDM"`), Basescan receipts, plus `plates` and `check` helpers.
+
+### Site / API (already on main)
+- Payment `$receipt.explorerUrl` → https://sol.new/receipt/<sig> (Basescan for Base payments).
+- x402 on Base mainnet via PayAI, gated on `BASE_PAY_TO`: USDC (EIP-3009) and AUDM (18 decimals, Permit2 + `eip2612GasSponsoring`).
+
+## Unreleased
+
 ## 0.2.0 — 2026-08-02
 
 ### CLI / MCP (`milypay`)
@@ -22,7 +40,3 @@
 - Initial `milypay` CLI on npm
 - Demo + paid x402 call paths
 
-## Unreleased
-- Payment `$receipt.explorerUrl` → https://sol.new/receipt/<sig>
-- x402 on Base mainnet (`eip155:8453`) via PayAI, gated on `BASE_PAY_TO`: USDC (EIP-3009) and AUDM (18 decimals, Permit2 + `eip2612GasSponsoring`). v1 `base` alias, case-insensitive EVM asset matching, Basescan receipts (Tempo receipts unchanged).
-- CLI / MCP / SDK: pay on Base with `MILYPAY_EVM_PRIVATE_KEY` (`--network base`, `--asset USDC|AUDM`, or `MILYPAY_NETWORK` / `MILYPAY_ASSET`) via `@x402/evm`. Not yet published to npm.

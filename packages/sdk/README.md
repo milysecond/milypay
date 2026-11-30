@@ -4,6 +4,8 @@
 
 TypeScript client for [Milypay](https://milypay.xyz) — Australian data over x402.
 
+`milypay-sdk@0.3.0` on npm adds Base mainnet payments, plus `plates` and `check` helpers.
+
 ```bash
 npm i milypay-sdk
 ```
@@ -57,6 +59,8 @@ const session = await paid.ramp.session("on-ramp");
 - `bsb.lookup / search`
 - `postage({ from, to, weight, ... })`
 - `phone.lookup`
+- `plates.catalogue / check`
+- `check.catalogue / postcode / reverse / suburb / activity / companyName / businessName / sanctions / directorId / tfn / email`
 - `energy.catalogue / nem / nemRegion / notices`
 - `transit.regions / vehicles / tripUpdates / alerts / summary`
 - `abs.dataflows / dataflow / data / cpi`
