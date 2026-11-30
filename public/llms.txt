@@ -1,6 +1,6 @@
 # Milypay
 
-> Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle in AUD stablecoins (AUDD and others) via the PayAI facilitator. A Milysec company.
+> Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle in AUD stablecoins (AUDD and others). Prices are AUD inclusive of GST. A Milysec company.
 
 Milypay turns any Australian API into something an AI agent can discover, pay for, and call autonomously over the x402 protocol, with no API keys and no signup. Settlement is in regulated, AUD-denominated stablecoins on Solana, with USDC and AUDM also accepted on Base. Agents and crawlers are welcome here.
 
@@ -34,7 +34,7 @@ Services live under the `milysec/*` namespace on Pay.sh:
 - Business identity (`milysec/au-business`): ABN/ACN lookup and name search, from the ABR. Live.
 - Company register (`milysec/au-company`): ASIC company lookup by ACN or name from free open data - status, type, class, registration dates, former names. Live.
 - Company extract (`milysec/au-company-report`): Official ASIC company extract (directors, office, share capital). Paid DSP only; not in free gov APIs. Live.
-- ASIC extracts via Acceleon (`/au-asic-extract`): search, details, buy and download ASIC company/business extracts (JSON + PDF). TEST MODE on Acceleon UAT: extract content is dummy data. Test prices $0.005 lookups, $0.10/$0.20 extracts.
+- ASIC extracts (`/au-asic-extract`): search, details, buy and download ASIC company/business extracts (JSON + PDF). TEST MODE: extract content is dummy data. Test prices 0.005 lookups, 0.10/0.20 extracts, AUD inclusive of GST.
 - Address (`milysec/au-address`): validate, search, and geocode any Australian address from G-NAF (16.9M). Live.
 - Super funds (`milysec/au-super`): verify any super fund by ABN - name, status, type, USIs. Live.
 - Weather (`milysec/au-weather`): current conditions and forecast for any Australian address or coordinate (BOM ACCESS-G via Open-Meteo). Live.
@@ -49,7 +49,7 @@ Base URL: https://api.milypay.xyz . More Australian services are on the roadmap.
 2. Receive `HTTP 402 Payment Required` with the price, asset (AUDD), network (solana), and pay-to address.
 3. Approve the micropayment from an x402-aware wallet or client. The data returns in the same round-trip.
 
-x402 v2 details: `PAYMENT-REQUIRED` challenge (scheme `exact`, network `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`), retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` also accepted), PayAI facilitator with sponsored network fees. Each 402 offers AUDD, AUDM, dAUD, USDC and USDT on Solana, plus USDC (EIP-3009) and AUDM (Permit2, 18 decimals) on Base mainnet `eip155:8453` (payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`); MPP on Tempo is available opt-in with `?rail=mpp`. Private payments (beta): every 402 also lists `private-exact` entries (rail `helius-rings`, USDC or AUDD) for a Helius Privacy Rings transfer that is confidential, not anonymous (amount and asset hidden; sender and recipient public). Guide: https://milypay.xyz/docs/ring Every protocol explained: https://milypay.xyz/protocols
+x402 v2 details: `PAYMENT-REQUIRED` challenge (scheme `exact`, network `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`), retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` also accepted), sponsored network fees. Prices are AUD inclusive of GST. Each 402 offers AUDD, AUDM, dAUD, USDC and USDT on Solana, plus USDC (EIP-3009) and AUDM (Permit2, 18 decimals) on Base mainnet `eip155:8453` (payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`); MPP on Tempo is available opt-in with `?rail=mpp`. Private payments (beta): every 402 also lists `private-exact` entries (rail `helius-rings`, USDC or AUDD) for a confidential transfer (amount and asset hidden; sender and recipient public). Guide: https://milypay.xyz/docs/ring Every protocol explained: https://milypay.xyz/protocols
 
 No accounts, no keys. Any x402-aware client, the Milypay CLI, SDK, or Milypay MCP server (`npx milypay mcp`) can transact.
 
@@ -101,7 +101,7 @@ A: Any agent or assistant that can make an HTTP request: Claude, ChatGPT, Cursor
 ## Integrate or list an API
 
 - Integration paths: CLI, SDK, MCP, or raw HTTP 402.
-- Catalog: https://pay.sh (namespace `milysec/*`)
+- Namespace: `milysec/*`
 - x402 specification: https://x402.org
 - To list an Australian API: https://milypay.xyz/contact
 

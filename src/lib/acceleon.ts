@@ -14,8 +14,9 @@ import { NextResponse } from "next/server";
 
 export const ACCELEON_ENV = "UAT" as const;
 export const UAT_NOTICE =
-  "TEST MODE: Acceleon UAT. Search and details reflect the ASIC register, but extract contents are dummy test data (e.g. 'SAMPLE ORGANISATION NAME'). Not a live ASIC extract.";
-export const ATTRIBUTION = "Source: ASIC via Acceleon ASIC Web API (UAT test environment)";
+  "TEST MODE. Search and details reflect the ASIC register, but extract contents are dummy test data (e.g. 'SAMPLE ORGANISATION NAME'). Not a live ASIC extract.";
+export const ATTRIBUTION =
+  "Source: ASIC company extract (test environment). Extract contents are dummy test data, not a live ASIC extract.";
 
 /** Test-mode x402 prices (USD-equivalent stables). Intended prod pricing must exceed
  * Acceleon's A$12 (current) / A$23 (current + historical) cost. */
@@ -154,7 +155,7 @@ export async function purchaseExtract(kind: OrgKind, nni: string, isCurrent: boo
     IsCurrent: isCurrent,
   });
   if (r.status === 402) {
-    throw new RelayError("Upstream Acceleon account cannot fund this extract", 503, r.json);
+    throw new RelayError("ASIC extract purchases are temporarily unavailable", 503, r.json);
   }
   ensureOk(r, "Purchase");
   const id = parseExtractId(r.text, r.json);
@@ -264,11 +265,18 @@ export function tokenFromRequest(req: Request): string {
   ).trim();
 }
 
+function publicRelayMessage(message: string): string {
+  if (/acceleon|business\s*api|businessapi|birdeye|twilio|helius|payai/i.test(message)) {
+    return "ASIC extract service error";
+  }
+  return message;
+}
+
 export function relayFail(e: unknown) {
   if (e instanceof RelayError) {
     const status = e.status === 404 || e.status === 400 ? e.status : e.status === 503 ? 503 : 502;
     return NextResponse.json(
-      { error: e.message, environment: ACCELEON_ENV, brand: "Milypay" },
+      { error: publicRelayMessage(e.message), environment: ACCELEON_ENV, brand: "Milypay" },
       { status, headers: { "Cache-Control": "no-store" } },
     );
   }
@@ -283,7 +291,7 @@ export function okJson(body: Record<string, unknown>, extraHeaders?: Record<stri
       headers: {
         "Cache-Control": "private, no-store",
         "x-data-source": ATTRIBUTION,
-        "x-acceleon-environment": ACCELEON_ENV,
+        "x-extract-environment": ACCELEON_ENV,
         ...extraHeaders,
       },
     },

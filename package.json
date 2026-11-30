@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:x402": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/x402-protocol.test.ts",
+    "test:gst": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/gst-ledger.test.ts src/lib/fx-aud.test.ts src/lib/company-layer.test.ts",
     "test:transit": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/transit-utils.test.ts",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",

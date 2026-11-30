@@ -22,6 +22,8 @@ const KNOWN_SITE = new Set([
   "/",
   "/about",
   "/privacy",
+  "/terms",
+  "/pricing",
   "/contact",
   "/docs",
   "/docs/ring",

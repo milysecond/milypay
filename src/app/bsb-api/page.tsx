@@ -9,7 +9,7 @@ const props = {
   lede: "Resolve a 6-digit BSB to bank and branch details. Same x402 rail as ABN: demo on milypay.xyz/api, paid on api.milypay.xyz.",
   demoPath: "/au-bsb/032000",
   paidPath: "/au-bsb/032000",
-  price: "0.002 AUDD (paid host)",
+  price: "0.002 AUD incl. GST (paid host)",
   source: "Australian payments BSB directory",
   sample: `{
   "bsb": "032-000",

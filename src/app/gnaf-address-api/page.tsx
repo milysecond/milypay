@@ -9,7 +9,7 @@ const props = {
   lede: "Validate and geocode Australian addresses against G-NAF. Agents pay per call. Demo is throttled on milypay.xyz/api.",
   demoPath: "/au-address/validate?q=1%20Collins%20St%20Melbourne",
   paidPath: "/au-address/validate?q=1%20Collins%20St%20Melbourne",
-  price: "0.002 AUDD (paid host)",
+  price: "0.002 AUD incl. GST (paid host)",
   source: "Geocoded National Address File (G-NAF)",
   sample: `{
   "query": "1 Collins St Melbourne",

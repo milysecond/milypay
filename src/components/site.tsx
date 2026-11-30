@@ -92,14 +92,6 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            <a
-              href="https://pay.sh"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              pay.sh
-            </a>
             <Link href="/demo" className="ml-2 whitespace-nowrap btn-mono !py-2 !px-3.5">
               Try live
             </Link>
@@ -134,14 +126,6 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
-              <a
-                href="https://pay.sh"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={linkClass}
-              >
-                pay.sh
-              </a>
               <div className="mt-2 flex flex-col gap-2 border-t border-border-brand pt-3">
                 <Link href="/demo" onClick={() => setOpen(false)} className="btn-mono w-full">
                   Try live
@@ -232,6 +216,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/terms" className="transition-colors hover:text-brand-green">
+                  Terms
+                </Link>
+              </li>
+              <li>
                 <Link href="/stables" className="transition-colors hover:text-brand-green">
                   AUD stables
                 </Link>
@@ -283,26 +272,6 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
-                  href="https://pay.sh"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors hover:text-brand-green"
-                >
-                  pay.sh
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://docs.payai.network/x402"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors hover:text-brand-green"
-                >
-                  PayAI
-                </a>
-              </li>
-              <li>
-                <a
                   href="https://solana.ai"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -318,7 +287,7 @@ export function SiteFooter() {
       <div className="border-t border-border-brand">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} Milysec Pty Ltd. Built for Australia.</p>
-          <p className="font-mono tracking-wide">Settled on Solana in AUDD, AUDM, dAUD, USDC and USDT via PayAI.</p>
+          <p className="font-mono tracking-wide">Settled on Solana in AUDD, AUDM, dAUD, USDC and USDT.</p>
         </div>
       </div>
     </footer>

@@ -4,7 +4,7 @@ import { payAndFetch } from "@/lib/x402pay";
 
 export const dynamic = "force-dynamic";
 
-const ATTRIBUTION = "Market data by Birdeye (birdeye/data on pay.sh), resold by Milypay";
+const ATTRIBUTION = "Token market data. Prices are AUD inclusive of GST.";
 const BIRDEYE = "https://public-api.birdeye.so/x402";
 
 export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -33,8 +33,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ path: st
         });
       } catch (e) {
         const msg = e instanceof Error ? e.message : "proxy failed";
-        const status = msg.includes("SOLANA_PAYER_SECRET") ? 503 : 502;
-        return NextResponse.json({ error: msg }, { status });
+        const missing = msg.includes("SOLANA_PAYER_SECRET");
+        return NextResponse.json(
+          { error: missing ? "Market data is not configured" : "Market data is temporarily unavailable" },
+          { status: missing ? 503 : 502 },
+        );
       }
     },
   );

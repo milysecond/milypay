@@ -7,7 +7,7 @@ import CodeBlock from "@/components/CodeBlock";
 export const metadata: Metadata = withSocial({
   title: "Docs | Milypay",
   description:
-    "Milypay API documentation: Australian business, company, address, super fund, weather, BSB, ABS statistics, and x402 (AUDD) payment details.",
+    "Milypay API documentation. Prices are AUD inclusive of GST. Australian business, company, address, super fund, weather, BSB, ABS statistics, and x402 payment details.",
   alternates: { canonical: "/docs" },
 });
 
@@ -17,7 +17,7 @@ const NAV = [
   { id: "business", label: "Business identity" },
   { id: "company", label: "Company register" },
   { id: "company-report", label: "ASIC extract" },
-  { id: "asic-extract", label: "ASIC extract (Acceleon, test)" },
+  { id: "asic-extract", label: "ASIC extract (test mode)" },
   { id: "address", label: "Address" },
   { id: "super", label: "Super funds" },
   { id: "weather", label: "Weather" },
@@ -71,7 +71,19 @@ const SECTIONS: Section[] = [
   "matches": [
     { "abn": "55695484756", "name": "MILYSEC PTY LTD", "nameType": "Entity Name",
       "abnStatus": "Active", "state": "VIC", "postcode": "3000", "score": 99 }
-  ]
+  ],
+  "attribution": "Australian Business Register (ABR) … CC BY 3.0 AU"
+}`,
+      },
+      {
+        path: "GET /au-business/business-names?name={name}",
+        desc: "Registered business names only. Free sample on the demo host. Paid access is coming soon. Optional maxResults (default 10).",
+        example: 'curl "https://milypay.xyz/api/au-business/business-names?name=milysec"',
+        response: `{
+  "query": "milysec",
+  "count": 0,
+  "matches": [],
+  "attribution": "Australian Business Register (ABR) … CC BY 3.0 AU"
 }`,
       },
     ],
@@ -81,7 +93,8 @@ const SECTIONS: Section[] = [
     title: "Company register",
     namespace: "milysec/au-company",
     source: "ASIC Company Register (data.gov.au)",
-    blurb: "ASIC company records: status, type, class, registration dates, and former names.",
+    blurb:
+      "ASIC company records: status, type, class, registration dates, and former names. Deregistered status and change history are free samples. Paid access to those two routes is coming soon.",
     endpoints: [
       {
         path: "GET /au-company/acn/{acn}",
@@ -107,7 +120,35 @@ const SECTIONS: Section[] = [
   "matches": [
     { "acn": "695484756", "name": "Milysec Pty Ltd",
       "status": "Registered", "formerName": false }
-  ]
+  ],
+  "attribution": "Australian Securities and Investments Commission (ASIC) … CC BY 3.0 AU"
+}`,
+      },
+      {
+        path: "GET /au-company/acn/{acn}/status",
+        desc: "Whether the company is deregistered, with the ASIC status code and deregistration date. Free sample. Paid access is coming soon.",
+        example: "curl https://milypay.xyz/api/au-company/acn/695484756/status",
+        response: `{
+  "acn": "695484756",
+  "name": "Milysec Pty Ltd",
+  "status": "Registered",
+  "statusCode": "REGD",
+  "deregistered": false,
+  "deregistrationDate": null,
+  "attribution": "Australian Securities and Investments Commission (ASIC) … CC BY 3.0 AU"
+}`,
+      },
+      {
+        path: "GET /au-company/acn/{acn}/history",
+        desc: "Current and former names from the ASIC company dataset, with registration and deregistration dates. Free sample. Paid access is coming soon.",
+        example: "curl https://milypay.xyz/api/au-company/acn/695484756/history",
+        response: `{
+  "acn": "695484756",
+  "name": "Milysec Pty Ltd",
+  "events": [
+    { "name": "Milysec Pty Ltd", "current": true, "status": "Registered", "statusCode": "REGD" }
+  ],
+  "attribution": "Australian Securities and Investments Commission (ASIC) … CC BY 3.0 AU"
 }`,
       },
     ],
@@ -116,9 +157,9 @@ const SECTIONS: Section[] = [
     id: "company-report",
     title: "ASIC company extract",
     namespace: "milysec/au-company-report",
-    source: "ASIC via Business API (DSP)",
+    source: "ASIC company extract (official product)",
     blurb:
-      "Official company extract PDF (directors, officeholders, share capital, registered office). Free gov open data does not include officeholders — this is the paid DSP product. Demo host = Business API sandbox (free, watermarked). api.milypay.xyz = live extract, always $12 via x402.",
+      "Official company extract PDF (directors, officeholders, share capital, registered office). Free government open data does not include officeholders. The website demo is a watermarked sandbox. api.milypay.xyz charges 12 AUD inclusive of GST per live extract.",
     endpoints: [
       {
         path: "GET /au-company-report?acn={acn}&type=current|historical",
@@ -133,7 +174,7 @@ const SECTIONS: Section[] = [
   "demo": false,
   "pdfBase64": "JVBERi0xLjcK...",
   "pdfBytes": 48210,
-  "attribution": "Source: ASIC company extract ordered via Business API (DSP)"
+  "attribution": "Source: ASIC company extract (official product, not the free ASIC Company Dataset)"
 }`,
       },
       {
@@ -147,11 +188,11 @@ const SECTIONS: Section[] = [
   },
   {
     id: "asic-extract",
-    title: "ASIC extracts via Acceleon (test mode)",
+    title: "ASIC extracts (test mode)",
     namespace: "au-asic-extract",
-    source: "ASIC via Acceleon ASIC Web API (UAT test environment)",
+    source: "ASIC register search; extract body is test data",
     blurb:
-      "TEST MODE on Acceleon UAT. Search and details reflect the ASIC register, but extract contents are dummy test data (e.g. SAMPLE ORGANISATION NAME). Flow: search by name, read details, buy an extract via x402 (returns an extract ID and a buyer token), poll status, then download JSON or PDF with the token. Test prices: $0.005 lookups, $0.10 current / $0.20 current+historical extracts. Production pricing will exceed Acceleon's A$12 / A$23 cost.",
+      "Test mode. Search and details reflect the ASIC register, but extract contents are dummy test data (for example SAMPLE ORGANISATION NAME). Flow: search by name, read details, buy an extract via x402 (returns an extract ID and a buyer token), poll status, then download JSON or PDF with the token. Test prices, AUD inclusive of GST: 0.005 lookups, 0.10 current, 0.20 current and historical. A live extract is the separate 12 AUD inclusive of GST product.",
     endpoints: [
       {
         path: "GET /au-asic-extract/search?name={name}",
@@ -456,7 +497,7 @@ const SECTIONS: Section[] = [
     id: "phone",
     title: "Phone line lookup",
     namespace: "milysec/au-phone",
-    source: "Twilio Lookup v2 (line_type_intelligence)",
+    source: "Line type intelligence",
     blurb:
       "Validity, country, line type (mobile/landline/voip), and carrier. Not personal identity or caller name — that tier needs permitted-use attestation and is intentionally out of scope for anonymous x402 wallets.",
     endpoints: [
@@ -477,11 +518,11 @@ const SECTIONS: Section[] = [
 
   {
     id: "markets",
-    title: "Market data (third-party)",
+    title: "Market data",
     namespace: "milysec/markets",
-    source: "Birdeye (birdeye/data on pay.sh), resold by Milypay",
+    source: "Token market data",
     blurb:
-      "Solana and multi-chain DeFi data - token prices, overviews, security, holders, trending. You pay Milypay in AUDD; Milypay pays Birdeye in USDC. Paid-only (no free tier, since each call costs us upstream). Path maps to Birdeye's /x402/* endpoints (47 available).",
+      "Solana and multi-chain token prices, overviews, security, holders, and trending lists. Paid only, in AUD inclusive of GST. There is no free tier.",
     endpoints: [
       {
         path: "GET /markets/defi/price?address={mint}&chain=solana",
@@ -548,9 +589,7 @@ export default function DocsPage() {
                 <code className="text-fg">https://api.milypay.xyz</code>
               </p>
               <p className="mt-2">
-                <span className="text-muted">Catalog</span>{" "}
-                <a href="https://pay.sh" target="_blank" rel="noopener noreferrer" className="text-brand-green hover:underline">pay.sh</a>{" "}
-                <span className="text-muted">· namespace</span> <code className="text-fg">milysec/*</code>
+                <span className="text-muted">Namespace</span> <code className="text-fg">milysec/*</code>
               </p>
               <p className="mt-2 text-muted">
                 Agent guide: <Link href="/agents.md" className="text-brand-green hover:underline">/agents.md</Link>{" "}
@@ -565,10 +604,11 @@ export default function DocsPage() {
             <p className="leading-relaxed text-muted">
               The API host charges per call over the{" "}
               <a href="https://x402.org" target="_blank" rel="noopener noreferrer" className="text-brand-green hover:underline">x402</a>{" "}
-              protocol, settled in <span className="text-fg">AUDD</span> on Solana via the PayAI
-              facilitator. An unpaid request returns <code className="text-fg">402</code> with a
-              base64 <code className="text-fg">PAYMENT-REQUIRED</code> challenge (price, asset,
-              network, pay-to). An x402-aware client pays and retries with a{" "}
+              protocol. Prices are <span className="text-fg">AUD inclusive of GST</span>. The amount
+              in the payment challenge is that GST-inclusive AUD price. An unpaid request returns{" "}
+              <code className="text-fg">402</code> with a base64{" "}
+              <code className="text-fg">PAYMENT-REQUIRED</code> challenge (price, asset, network,
+              pay-to). An x402-aware client pays and retries with a{" "}
               <code className="text-fg">PAYMENT-SIGNATURE</code> header; the data returns in the
               same round-trip.
             </p>
@@ -623,9 +663,18 @@ curl https://milypay.xyz/api/au-business/abn/55695484756`}
           <section className="space-y-4">
             <H id="data">Data & attribution</H>
             <ul className="space-y-2 text-sm leading-relaxed text-muted">
-              <li>Business and super: Australian Business Register and Super Fund Lookup, Australian Taxation Office.</li>
+              <li>Business and super: Australian Business Register and Super Fund Lookup, Australian Taxation Office. ABN and business-name responses include the ABR attribution required by Creative Commons Attribution 3.0 Australia. The Commonwealth has not endorsed this product.</li>
               <li>
-                Company: ASIC Company Register, published open on data.gov.au. Official search:{" "}
+                Company: Australian Securities and Investments Commission (ASIC) Company Dataset,{" "}
+                <a
+                  href="https://data.gov.au/data/dataset/asic-companies"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-green hover:underline"
+                >
+                  data.gov.au
+                </a>
+                , licensed under Creative Commons Attribution 3.0 Australia. ASIC has not endorsed this product. Official search:{" "}
                 <a
                   href="https://connectonline.asic.gov.au/RegistrySearch/faces/landing/SearchRegisters.jspx"
                   target="_blank"
@@ -634,26 +683,12 @@ curl https://milypay.xyz/api/au-business/abn/55695484756`}
                 >
                   ASIC company search
                 </a>
-                {" "}
-                (
-                <a
-                  href="https://www.asic.gov.au/online-services/search-asic-registers/company-and-organisation-registers/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline"
-                >
-                  about the registers
-                </a>
-                ). Official company extracts (directors / officeholders) are ordered via{" "}
-                <a
-                  href="https://businessapi.com.au"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-brand-green hover:underline"
-                >
-                  Business API
-                </a>{" "}
-                DSP at <code className="text-fg">/au-company-report</code> ($12 live).
+                . Company extracts that include officeholders are a separate paid product at{" "}
+                <code className="text-fg">/au-company-report</code>. Full credits are on the{" "}
+                <Link href="/terms" className="text-brand-green hover:underline">
+                  terms page
+                </Link>
+                .
               </li>
               <li>Address: Incorporates G-NAF &copy; Geoscape Australia, open G-NAF licence. Per-call lookups only.</li>
               <li>Weather: Open-Meteo.com (CC BY 4.0), Australian model BOM ACCESS-G.</li>

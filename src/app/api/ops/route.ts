@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { collectOpsData } from "@/lib/ops";
+import { isOpsAuthorized } from "@/lib/ops-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -10,26 +11,6 @@ function unauthorized() {
   );
 }
 
-function checkAuth(req: Request): boolean {
-  const expected = process.env.OPS_TOKEN?.trim();
-  if (!expected) return false;
-
-  const auth = req.headers.get("authorization") || "";
-  if (auth.toLowerCase().startsWith("bearer ")) {
-    if (auth.slice(7).trim() === expected) return true;
-  }
-
-  const url = new URL(req.url);
-  const q = url.searchParams.get("token");
-  if (q && q === expected) return true;
-
-  const cookie = req.headers.get("cookie") || "";
-  const m = cookie.match(/(?:^|;\s*)milypay_ops=([^;]+)/);
-  if (m && decodeURIComponent(m[1]) === expected) return true;
-
-  return false;
-}
-
 export async function GET(req: Request) {
   if (!process.env.OPS_TOKEN) {
     return NextResponse.json(
@@ -37,7 +18,7 @@ export async function GET(req: Request) {
       { status: 503 },
     );
   }
-  if (!checkAuth(req)) return unauthorized();
+  if (!isOpsAuthorized(req)) return unauthorized();
 
   try {
     const data = await collectOpsData();

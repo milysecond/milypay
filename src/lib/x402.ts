@@ -56,6 +56,13 @@ import {
 } from "./base";
 import { hasMppCredential, mppCharge, mppEnabled, mppStatus } from "./mpp";
 import { bazaarResourceMeta, bazaarResourceUrl, buildBazaarExtension } from "./bazaar";
+import {
+  gstInclusiveDescription,
+  recordX402Payment,
+  settlementPayer,
+  settlementTime,
+  settlementTxHash,
+} from "./gst-ledger";
 import { x402FundingHint } from "./moneygram";
 import { isRingPayload, ringEnabled, ringMark, ringRequirements, ringSummary, ringVerify } from "./ring";
 import {
@@ -217,7 +224,7 @@ function allRequirements(price: string, feePayer: string): PaymentRequirements[]
 
 function challenge(req: Request, price: string, description: string, feePayer: string, paymentError?: string) {
   const resourceUrl = bazaarResourceUrl(req);
-  const meta = bazaarResourceMeta(description);
+  const meta = bazaarResourceMeta(gstInclusiveDescription(description));
   const bazaar = buildBazaarExtension(req, { method: req.method || "GET" });
   const funding = x402FundingHint(price);
   return {
@@ -260,7 +267,9 @@ function paymentRequired(
     "Payment Required",
     {
       price: `${price} ${symbols}`,
-      description,
+      priceLabel: `${price} AUD incl. GST`,
+      gstInclusive: true,
+      description: gstInclusiveDescription(description),
       accepts: assets.map((a) => a.symbol),
       networks,
       payTo: process.env.PAY_TO_WALLET || basePayTo() || undefined,
@@ -500,7 +509,7 @@ export async function withX402(
   const version = paymentVersion(payload);
   const resource = {
     url: bazaarResourceUrl(req),
-    description: opts.description,
+    description: gstInclusiveDescription(opts.description),
     mimeType: "application/json",
   };
   let reqs = pickRequirements(opts.price, payload, feePayer);
@@ -574,6 +583,17 @@ export async function withX402(
         facilitatorFailureReason(settlement, sr.status),
       );
     }
+    await writeGstLedger({
+      req,
+      price: opts.price,
+      description: opts.description,
+      settlement,
+      payload,
+      network: reqs.network,
+      asset: reqs.asset,
+      symbol: symbolForMint(reqs.asset, feePayer),
+      scheme: "exact",
+    });
     const settlementRec =
       settlement && typeof settlement === "object"
         ? (settlement as Record<string, unknown>)
@@ -676,6 +696,17 @@ async function ringGate(
   res.headers.set("X-Milypay-Tx", txSignature);
   res.headers.set("X-Milypay-Explorer", receipt.explorerUrl);
   res.headers.set("X-Milypay-Rail", "helius-rings; beta");
+  await writeGstLedger({
+    req,
+    price: opts.price,
+    description: opts.description,
+    settlement,
+    payload,
+    network: payload.accepted.network,
+    asset: payload.accepted.asset,
+    symbol: symbolForMint(payload.accepted.asset, feePayer),
+    scheme: "private-exact",
+  });
   try {
     const ct = res.headers.get("content-type") || "";
     if (ct.includes("application/json")) {
@@ -688,6 +719,44 @@ async function ringGate(
     /* leave original body */
   }
   return res;
+}
+
+function symbolForMint(mint: string, feePayer: string): string {
+  const hit = acceptedAssets(feePayer).find((asset) => assetsMatch(asset.mint, mint));
+  return hit?.symbol || "UNKNOWN";
+}
+
+async function writeGstLedger(args: {
+  req: Request;
+  price: string;
+  description: string;
+  settlement: unknown;
+  payload: unknown;
+  network: string;
+  asset: string;
+  symbol: string;
+  scheme: "exact" | "private-exact";
+}): Promise<void> {
+  const txHash = settlementTxHash(args.settlement);
+  if (!txHash) {
+    console.error("gst ledger skipped: settlement has no transaction hash");
+    return;
+  }
+  const pathname = new URL(args.req.url).pathname;
+  const service = pathname.replace(/^\/api(?=\/)/, "") || pathname;
+  await recordX402Payment({
+    txHash,
+    payer: settlementPayer(args.settlement, args.payload),
+    settledAt: settlementTime(args.settlement, new Date()),
+    network: args.network,
+    scheme: args.scheme,
+    sourceAsset: args.asset,
+    sourceSymbol: args.symbol,
+    sourceAmount: args.price,
+    service,
+    description: args.description,
+    resourceUrl: bazaarResourceUrl(args.req),
+  });
 }
 
 function buildReceipt(

@@ -9,7 +9,7 @@ const props = {
   lede: "Search the ASIC company register by ACN or name. Open-data lookup is pay-per-call on x402. Official extracts are a separate always-paid route.",
   demoPath: "/au-company/acn/695484756",
   paidPath: "/au-company/acn/695484756",
-  price: "0.002 AUDD lookup · extract extra",
+  price: "0.002 AUD incl. GST lookup · extract extra",
   source: "ASIC open data (extract is official product, not free gov JSON)",
   sample: `{
   "acn": "695484756",

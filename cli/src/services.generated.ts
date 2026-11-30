@@ -44,28 +44,28 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-asic-extract/search?name={name}",
     "price": "0.005",
-    "description": "TEST MODE (Acceleon UAT): ASIC organisation name search. Returns NNIs."
+    "description": "TEST MODE: ASIC organisation name search. Returns NNIs. Extract content is dummy data."
   },
   {
     "id": "au-asic-extract/company",
     "method": "GET",
     "path": "/au-asic-extract/company/{nni}",
     "price": "0.005",
-    "description": "TEST MODE (Acceleon UAT): ASIC company details + canPurchase flags."
+    "description": "TEST MODE: ASIC company details + canPurchase flags."
   },
   {
     "id": "au-asic-extract/business",
     "method": "GET",
     "path": "/au-asic-extract/business/{nni}",
     "price": "0.005",
-    "description": "TEST MODE (Acceleon UAT): ASIC business name details."
+    "description": "TEST MODE: ASIC business name details."
   },
   {
     "id": "POST au-asic-extract/purchase",
     "method": "POST",
     "path": "/au-asic-extract/purchase",
     "price": "0.10",
-    "description": "TEST MODE (Acceleon UAT): buy an ASIC extract ({nni,kind,type}); 0.10 current / 0.20 historical. Returns extractId + buyer token. Extract content is dummy UAT data."
+    "description": "TEST MODE: buy an ASIC extract ({nni,kind,type}); 0.10 current / 0.20 historical, AUD inclusive of GST. Returns extractId + buyer token. Extract content is dummy data."
   },
   {
     "id": "au-company-report",
@@ -408,7 +408,7 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-asic-extract",
     "price": "0",
-    "description": "ASIC extract catalogue (Acceleon UAT test mode)."
+    "description": "ASIC extract catalogue (UAT test mode; extract body is dummy data)."
   },
   {
     "id": "au-asic-extract/status",

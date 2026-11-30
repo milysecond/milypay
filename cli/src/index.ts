@@ -106,7 +106,7 @@ Commands:
   nem [region] | energy notices [n] | energy catalogue
   phone <number>                   Phone line intel
   check <postcode|reverse|suburb|activity|company-name|business-name|sanctions|director-id|tfn|email> <value>
-  asic                             ASIC extract catalogue (Acceleon, UAT test mode)
+  asic                             ASIC extract catalogue (UAT test mode)
   asic search <name>               Organisation search (returns NNIs)
   asic company|business <nni>      Details + purchasable flags
   asic purchase <nni> [--kind company|business] [--type current|historical]   (paid, POST)

@@ -4,9 +4,9 @@ import { SiteHeader, SiteFooter } from "@/components/site";
 import CodeBlock from "@/components/CodeBlock";
 
 export const metadata: Metadata = {
-  title: "Private payments with Helius Rings (beta) | Milypay",
+  title: "Private payments (beta) | Milypay",
   description:
-    "Pay any Milypay endpoint with a confidential Helius Privacy Rings transfer: amount and asset hidden on-chain, sender and recipient public. Beta.",
+    "Pay any Milypay endpoint with a confidential transfer: amount and asset hidden on-chain, sender and recipient public. Beta.",
   alternates: { canonical: "/docs/ring" },
 };
 
@@ -57,11 +57,12 @@ export default function RingDocs() {
       <SiteHeader />
       <section className="mx-auto max-w-3xl px-6 pb-20 pt-16">
         <p className="text-sm font-semibold uppercase tracking-widest text-brand-green">Payments · beta</p>
-        <h1 className="font-display mt-3 text-4xl tracking-tight">Private payments with Helius Rings</h1>
+        <h1 className="font-display mt-3 text-4xl tracking-tight">Private payments</h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">
-          Every paid Milypay endpoint also accepts a <strong>private transfer</strong> inside the Helius Privacy
-          Rings Default Ring. It is <strong>confidential, not anonymous</strong>: the asset and amount are hidden
+          Every paid Milypay endpoint also accepts a <strong>private transfer</strong> on the default confidential
+          ring. It is <strong>confidential, not anonymous</strong>: the asset and amount are hidden
           on-chain, but the sender and the recipient (Milypay) are public. Accepted assets: USDC and AUDD.
+          Prices are AUD inclusive of GST.
         </p>
 
         <h2 className="mt-10 text-2xl font-semibold">How it works</h2>
@@ -84,10 +85,10 @@ export default function RingDocs() {
 
         <h2 className="mt-10 text-2xl font-semibold">Sponsored endpoints</h2>
         <p className="mt-3 text-muted">
-          Milypay sponsors Helius RPC, privacy indexer and TEE prover access for payers at
+          Milypay sponsors RPC, privacy indexer, and TEE prover access for payers at
           <code> api.milypay.xyz/ring/rpc</code>, <code>/ring/indexer</code> and <code>/ring/prover</code>. They are
           rate-limited per client and capped per day (HTTP 429 <code>ring_proxy_capped</code>). Prover requests are
-          end-to-end encrypted to the Helius TEE, so Milypay cannot read them.
+          end-to-end encrypted, so Milypay cannot read them.
         </p>
 
         <h2 className="mt-10 text-2xl font-semibold">CLI and SDK</h2>
@@ -99,7 +100,7 @@ export default function RingDocs() {
         </p>
 
         <p className="mt-10 text-sm text-muted">
-          Beta. Helius Privacy Rings is an alpha SDK; the program is upgradeable by Helius. Use small amounts. See{" "}
+          Beta. The private-payment program is an alpha SDK and can be upgraded. Use small amounts. See{" "}
           <Link href="/docs" className="underline">the main docs</Link> and{" "}
           <Link href="/protocols" className="underline">protocols</Link>.
         </p>

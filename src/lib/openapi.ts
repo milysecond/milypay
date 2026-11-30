@@ -16,6 +16,8 @@ type Ep = {
   description: string;
   /** Explicit OpenAPI parameters; override generated ones with the same name. */
   params?: Param[];
+  /** False for free samples whose paid route is not switched on. */
+  x402?: boolean;
 };
 
 // Transit inputs (see src/lib/transit.ts + src/app/api/au-transit/[region]/[feed]/route.ts)
@@ -78,11 +80,14 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-business/abn/{abn}", price: "0.002", description: "Australian business by ABN (ABR)." },
   { method: "GET", path: "/au-business/acn/{acn}", price: "0.002", description: "Australian business by ACN (ABR)." },
   { method: "GET", path: "/au-business/search", price: "0.004", description: "ABN name search." },
+  { method: "GET", path: "/au-business/business-names?name={name}", price: "0", x402: false, description: "Registered business name search. Source: Australian Business Register." },
   { method: "GET", path: "/au-company/acn/{acn}", price: "0.002", description: "ASIC company by ACN." },
+  { method: "GET", path: "/au-company/acn/{acn}/status", price: "0", x402: false, description: "Deregistered company status. Source: ASIC Company Dataset." },
+  { method: "GET", path: "/au-company/acn/{acn}/history", price: "0", x402: false, description: "Company name and status history. Source: ASIC Company Dataset." },
   { method: "GET", path: "/au-company/search", price: "0.004", description: "ASIC company name search." },
   { method: "GET", path: "/au-company-report", price: "12.00", description: "Official ASIC company extract." },
-  { method: "GET", path: "/au-asic-extract", price: "0", description: "ASIC extract (Acceleon, UAT test mode) catalogue." },
-  { method: "GET", path: "/au-asic-extract/search", price: "0.005", description: "ASIC organisation name search via Acceleon (UAT test mode)." },
+  { method: "GET", path: "/au-asic-extract", price: "0", description: "ASIC extract catalogue (test mode; extract body is dummy data)." },
+  { method: "GET", path: "/au-asic-extract/search", price: "0.005", description: "ASIC organisation name search (UAT test mode)." },
   { method: "GET", path: "/au-asic-extract/company/{nni}", price: "0.005", description: "ASIC company details + purchasable flags (UAT test mode)." },
   { method: "GET", path: "/au-asic-extract/business/{nni}", price: "0.005", description: "ASIC business name details (UAT test mode)." },
   { method: "POST", path: "/au-asic-extract/purchase", price: "0.10", description: "Buy ASIC extract (UAT test: 0.10 current / 0.20 historical). Returns extractId + buyer token." },
@@ -236,39 +241,51 @@ export function buildOpenApi() {
     const explicit = new Set((ep.params || []).map((p) => p.name));
     const parameters = [...generated.filter((p) => !explicit.has(p.name)), ...(ep.params || [])];
     const method = ep.method.toLowerCase();
+    const charges = ep.x402 !== false;
     if (!paths[pathKey]) paths[pathKey] = {};
-    paths[pathKey][method] = {
-      summary: ep.description,
-      description: `${ep.description} x402 price ≈ $${ep.price} (USDC/USDT/AUD stables on Solana). Unpaid calls return HTTP 402 with PAYMENT-REQUIRED.`,
-      operationId: `${method}_${pathKey.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")}`,
-      tags: ["Milypay"],
-      parameters: parameters.length ? parameters : undefined,
-      responses: {
-        "200": {
-          description: "Success (JSON)",
-          content: {
-            "application/json": {
-              schema: { type: "object", additionalProperties: true },
-            },
+    const responses: Record<string, unknown> = {
+      "200": {
+        description: "Success (JSON)",
+        content: {
+          "application/json": {
+            schema: { type: "object", additionalProperties: true },
           },
         },
-        "402": {
-          description: "Payment Required (x402). Pay then retry with PAYMENT-SIGNATURE. accepts[] also lists private-exact entries (Helius Rings, beta: confidential, not anonymous).",
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  code: { type: "string", example: "payment_required" },
-                  price: { type: "string" },
-                  funding: { type: "object", additionalProperties: true },
-                },
+      },
+    };
+    if (charges) {
+      responses["402"] = {
+        description:
+          "Payment Required. The price is AUD inclusive of GST. Pay, then retry with PAYMENT-SIGNATURE.",
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                code: { type: "string", example: "payment_required" },
+                price: { type: "string" },
+                priceLabel: { type: "string", example: "0.002 AUD incl. GST" },
+                funding: { type: "object", additionalProperties: true },
               },
             },
           },
         },
-      },
-      "x-x402-price": ep.price,
+      };
+    } else {
+      responses["404"] = {
+        description: "Paid host: coming soon. The demo host serves the free sample.",
+      };
+    }
+    paths[pathKey][method] = {
+      summary: ep.description,
+      description: charges
+        ? `${ep.description} Price ${ep.price} AUD inclusive of GST. Unpaid calls on the paid host return HTTP 402.`
+        : `${ep.description} Free sample on the demo host. Paid access is coming soon and does not return HTTP 402.`,
+      operationId: `${method}_${pathKey.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")}`,
+      tags: ["Milypay"],
+      parameters: parameters.length ? parameters : undefined,
+      responses,
+      ...(charges ? { "x-x402-price": ep.price } : { "x-paid": "coming_soon" }),
     };
   }
   applyPlateDocs(paths);
@@ -280,7 +297,7 @@ export function buildOpenApi() {
       version: "1.0.0",
       summary: "Australian data for AI agents over x402",
       description:
-        "Milypay is the x402 service provider for the Australian market. Pay-per-call ABR, ASIC, G-NAF, ABS, transit, energy, and more. Settled in USDC/USDT/AUD stables on Solana. No API keys. Docs: https://milypay.xyz/agents.md",
+        "Milypay is the x402 service provider for the Australian market. Pay-per-call ABR, ASIC, G-NAF, ABS, transit, energy, and more. Prices are AUD inclusive of GST. No API keys. Docs: https://milypay.xyz/agents.md",
       contact: {
         name: "Milysec",
         url: "https://milysec.com",
@@ -319,7 +336,7 @@ export function buildOpenApi() {
           in: "header",
           name: "PAYMENT-SIGNATURE",
           description:
-            "x402 v2 payment proof (PAYMENT-SIGNATURE) after HTTP 402. v1 clients may send the same base64 payload in X-PAYMENT. Scheme exact (PayAI) or private-exact (Helius Rings, beta; https://milypay.xyz/docs/ring). See https://x402.org and https://milypay.xyz/.well-known/x402",
+            "x402 v2 payment proof (PAYMENT-SIGNATURE) after HTTP 402. v1 clients may send the same base64 payload in X-PAYMENT. See https://x402.org and https://milypay.xyz/.well-known/x402",
         },
       },
     },

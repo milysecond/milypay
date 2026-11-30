@@ -67,7 +67,7 @@ const ORG_JSONLD = {
       areaServed: { "@type": "Country", name: "Australia" },
       audience: { "@type": "Audience", audienceType: "AI agents and autonomous software" },
       description:
-        "Pay-per-call access to Australian government and commercial data for AI agents over the x402 protocol, settled in AUDD (regulated AUD stablecoin) on Solana, discoverable on Pay.sh. No API keys, no accounts.",
+        "Pay-per-call access to Australian government and commercial data for AI agents over the x402 protocol, settled in AUDD (regulated AUD stablecoin) on Solana. Prices are AUD inclusive of GST. No API keys, no accounts.",
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Milypay Australian data services",
@@ -119,7 +119,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data - business, company, address, super, weather, postage - settled in AUDD, the regulated AUD-native stablecoin, via the PayAI facilitator and Pay.sh. No API keys, no signup. A Milysec company.",
+    "Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data - business, company, address, super, weather, postage - settled in AUDD, the regulated AUD-native stablecoin. Prices are AUD inclusive of GST. No API keys, no signup. A Milysec company.",
   keywords: [
     "x402",
     "agent payments",
@@ -136,7 +136,7 @@ export const metadata: Metadata = {
     "Australia",
     "AUD",
     "AUDD",
-    "pay.sh",
+    "GST",
     "Milysec",
     "Milypay",
     "Solana",

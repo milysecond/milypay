@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { searchByName } from "@/lib/asic";
+import { ASIC_ATTRIBUTION } from "@/lib/attribution";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
-
-const ATTRIBUTION = "Source: ASIC Company Register (data.gov.au open data)";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -15,8 +14,8 @@ export async function GET(req: Request) {
       const result = await searchByName(name, Number.isFinite(limit) ? limit : 8);
       if ("error" in result) return NextResponse.json(result, { status: 400 });
       return NextResponse.json(
-        { ...result, attribution: ATTRIBUTION },
-        { headers: { "Cache-Control": "public, max-age=3600", "x-data-source": ATTRIBUTION } },
+        { ...result, attribution: ASIC_ATTRIBUTION },
+        { headers: { "Cache-Control": "public, max-age=3600", "x-data-source": ASIC_ATTRIBUTION } },
       );
     } catch (e) {
       const msg = e instanceof Error ? e.message : "search failed";

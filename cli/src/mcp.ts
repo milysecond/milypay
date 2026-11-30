@@ -807,13 +807,13 @@ export async function startMcpServer(): Promise<void> {
   // --- ASIC extracts (Acceleon, UAT test mode) ---
   server.registerTool(
     "asic_extract_catalogue",
-    { description: "ASIC extract catalogue and prices (Acceleon UAT test mode).", inputSchema: {} },
+    { description: "ASIC extract catalogue and prices (UAT test mode; extract body is dummy data).", inputSchema: {} },
     async () => runJson(`/au-asic-extract`),
   );
   server.registerTool(
     "asic_extract_search",
     {
-      description: "ASIC organisation name search via Acceleon (UAT test mode). Returns NNIs for details/purchase.",
+      description: "ASIC organisation name search (UAT test mode). Returns NNIs for details/purchase.",
       inputSchema: { name: z.string().describe("Organisation name, e.g. milysec") },
     },
     async ({ name }) => runJson(`/au-asic-extract/search?${new URLSearchParams({ name })}`),

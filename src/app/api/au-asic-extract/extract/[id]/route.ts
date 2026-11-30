@@ -32,7 +32,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="asic-extract-${id}-UAT.pdf"`,
           "Cache-Control": "private, no-store",
-          "x-acceleon-environment": "UAT",
+          "x-extract-environment": "UAT",
         },
       });
     }

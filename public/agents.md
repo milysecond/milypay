@@ -73,11 +73,11 @@ Full reference with code and spec links: https://milypay.xyz/protocols
 
 | Protocol | Status | Notes |
 | --- | --- | --- |
-| x402 v2 | Live, default | `PAYMENT-REQUIRED` → retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` accepted). Scheme `exact`, Solana mainnet, PayAI facilitator, network fees sponsored (`extra.feePayer`). |
+| x402 v2 | Live, default | `PAYMENT-REQUIRED` → retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` accepted). Scheme `exact`, Solana mainnet, network fees sponsored (`extra.feePayer`). |
 | Settlement assets | Live | Each 402 lists AUDD, AUDM, dAUD, USDC and USDT on Solana at the same price; the wallet picks. |
-| x402 on Base | Live | Each 402 also lists USDC (EIP-3009, `extra: {name: "USD Coin", version: "2"}`) and AUDM (18 decimals, Permit2, `extra: {name: "Macropod", version: "1", assetTransferMethod: "permit2"}`) on Base mainnet `eip155:8453` (v1 `base`), payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`, same PayAI facilitator, gas sponsored. Receipts link to basescan.org. |
+| x402 on Base | Live | Each 402 also lists USDC (EIP-3009, `extra: {name: "USD Coin", version: "2"}`) and AUDM (18 decimals, Permit2, `extra: {name: "Macropod", version: "1", assetTransferMethod: "permit2"}`) on Base mainnet `eip155:8453` (v1 `base`), payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`, gas sponsored. Receipts link to basescan.org. |
 | MPP (Tempo) | Live, opt-in | `?rail=mpp`, `X-Payment-Rail: mpp` or `Authorization: Payment` → `WWW-Authenticate: Payment` (method tempo, pathUSD on eip155:4217). |
-| Helius Rings (Solana) | Beta | Scheme `private-exact`, rail `helius-rings` in every 402 `accepts[]` (USDC, AUDD). Private transfer to the advertised shielded address, then `PAYMENT-SIGNATURE` with `{txSignature, payer, signature}` (payer signs `milypay-ring:v1:<txSignature>`). Confidential, not anonymous. https://milypay.xyz/docs/ring |
+| Private payments (Solana) | Beta | Scheme `private-exact`, rail `helius-rings` in every 402 `accepts[]` (USDC, AUDD). Private transfer to the advertised shielded address, then `PAYMENT-SIGNATURE` with `{txSignature, payer, signature}` (payer signs `milypay-ring:v1:<txSignature>`). Confidential, not anonymous. https://milypay.xyz/docs/ring |
 | MCP | Live | `npx -y milypay mcp` (stdio) |
 | CLI / SDK | Live | `npx milypay` · `milypay-sdk` |
 | HTTP + OpenAPI 3.1 | Live | https://milypay.xyz/openapi.json |
@@ -86,17 +86,20 @@ Full reference with code and spec links: https://milypay.xyz/protocols
 
 ## Services
 
-All services live under the `milysec/*` namespace on Pay.sh.
+All services live under the `milysec/*` namespace. Prices in this table are AUD inclusive of GST.
 
 | Endpoint | What it returns | Price |
 | --- | --- | --- |
 | `GET /au-business/abn/{abn}` | Entity name, status, type, ACN, GST, business names, location | $0.002 / call |
 | `GET /au-business/acn/{acn}` | Same, resolved from an ACN | $0.002 / call |
 | `GET /au-business/search?name=` | Matching ABNs by business or entity name | $0.004 / call |
+| `GET /au-business/business-names?name=` | Registered business names. Free sample on the demo host. Attribution: Australian Business Register | Paid: coming soon |
 | `GET /au-company/acn/{acn}` | ASIC company: status, type, class, registration dates, former names (open data) | $0.002 / call |
+| `GET /au-company/acn/{acn}/status` | Deregistered-company status. Free sample. Attribution: ASIC | Paid: coming soon |
+| `GET /au-company/acn/{acn}/history` | Current and former names. Free sample. Attribution: ASIC | Paid: coming soon |
 | `GET /au-company/search?name=` | Companies matching a name (current + former names, open data) | $0.004 / call |
-| `GET /au-company-report?acn=` | Official ASIC extract (directors, office, share capital). Paid DSP only | $12 / extract |
-| `POST /au-asic-extract/purchase` | **Test mode (Acceleon UAT)**: buy ASIC extract, returns extractId + buyer token. Search/details $0.005 | $0.10 current / $0.20 historical |
+| `GET /au-company-report?acn=` | Official ASIC extract (directors, office, share capital). Not in the free open dataset | $12 AUD incl. GST / extract |
+| `POST /au-asic-extract/purchase` | **Test mode**: buy ASIC extract, returns extractId + buyer token. Search/details 0.005 AUD incl. GST | 0.10 current / 0.20 historical AUD incl. GST |
 | `GET /au-address/validate?q=` | Canonical address, GNAF PID, geocode | $0.004 / call |
 | `GET /au-address/search?q=` | Ranked address matches (autocomplete) | $0.004 / call |
 | `GET /au-address/geocode?q=` | Latitude / longitude for an address | $0.004 / call |
@@ -132,11 +135,11 @@ Base URL: `https://api.milypay.xyz`.
 
 1. Your agent requests a Milypay endpoint, for example `GET https://api.milypay.xyz/au-business/abn/{abn}`.
 2. Milypay answers with an x402 challenge: price, asset (AUDD), network (solana), and pay-to address.
-3. Your wallet approves the micropayment via the PayAI facilitator. Settlement is in AUDD on Solana, and the data returns in the same request.
+3. Your wallet approves the micropayment. Settlement is in AUDD on Solana, and the data returns in the same request.
 
 ## Settlement currency
 
-Milypay is AUD-stablecoin-agnostic. On Solana it accepts **AUDD**, **AUDM**, and **dAUD** for AUD-native settlement, plus **USDC** and **USDT** for pay.sh compatibility. See https://milypay.xyz/stables for the full reference.
+Milypay is AUD-stablecoin-agnostic. On Solana it accepts **AUDD**, **AUDM**, and **dAUD** for AUD-native settlement, plus **USDC** and **USDT**. See https://milypay.xyz/stables for the full reference. Prices are AUD inclusive of GST.
 
 ## List your API
 
@@ -160,7 +163,7 @@ Per call, priced in AUD. See the services table. No subscriptions or minimums.
 AUD stablecoins on Solana: AUDD, AUDM, and dAUD. USDC and USDT are also accepted for catalog compatibility.
 
 **Which network?**
-Solana by default, or Base mainnet (`eip155:8453`) with USDC or AUDM. Both go through the PayAI x402 facilitator.
+Solana by default, or Base mainnet (`eip155:8453`) with USDC or AUDM.
 
 ## Links
 
@@ -170,19 +173,19 @@ Solana by default, or Base mainnet (`eip155:8453`) with USDC or AUDM. Both go th
 - LazorKit (auth/permission layer positioning): https://milypay.xyz/lazorkit
 - Solana.ai (Solana Foundation AI hub; Milypay is not listed there): https://solana.ai
 - Contact and list an API: https://milypay.xyz/contact
-- Catalog: https://pay.sh (namespace `milysec/*`)
+- Namespace: `milysec/*`
 - x402 specification: https://x402.org
 - Parent company: https://milysec.com
 
 
 ### ASIC company extract (`/au-company-report`)
 
-Official ASIC extract PDF via Business API DSP (directors, officeholders, share capital).
+Official ASIC extract PDF (directors, officeholders, share capital). Price is AUD inclusive of GST.
 
 | Host | Behaviour | Price |
 |------|-----------|-------|
-| `milypay.xyz` | Business API **sandbox** (demo PDF) | free / throttled |
-| `api.milypay.xyz` | **Live** extract | **$12** x402 (always paid) |
+| `milypay.xyz` | Sandbox demo PDF | free / throttled |
+| `api.milypay.xyz` | **Live** extract | **12 AUD incl. GST** (always paid) |
 
 ```bash
 # sandbox demo
@@ -195,10 +198,11 @@ npx milypay --api company-report 695484756
 Response includes `pdfBase64`, `pdfBytes`, `requestId`, `status`.
 MCP tool: `company_report`.
 
-### ASIC extracts via Acceleon (`/au-asic-extract`) — TEST MODE
+### ASIC extracts (`/au-asic-extract`) — TEST MODE
 
-Backed by **Acceleon UAT**. Search and details reflect the ASIC register; extract contents are dummy test data
+Search and details reflect the ASIC register; extract contents are dummy test data
 (`SAMPLE ORGANISATION NAME`). Every response includes `"environment": "UAT"` and `"testMode": true`.
+Test prices are AUD inclusive of GST.
 
 | Endpoint | Price (test) | Notes |
 | --- | --- | --- |
@@ -221,7 +225,7 @@ CLI: `npx milypay asic search milysec` · `npx milypay asic company 695484756` �
 MCP: `asic_extract_catalogue`, `asic_extract_search`, `asic_extract_company`, `asic_extract_business`, `asic_extract_purchase`, `asic_extract_status`, `asic_extract_download`
 
 The buyer token is the only way to read status/download. Payment is settled only if the upstream purchase succeeds.
-Production pricing will exceed Acceleon's A$12 (current) / A$23 (current + historical) cost.
+A live extract is the separate 12 AUD inclusive of GST product at `/au-company-report`.
 
 ## ABS statistics
 
@@ -332,9 +336,9 @@ Results are indicative; the state still has to approve the plate.
 
 ## Networks
 
-- **Solana (default):** x402 via PayAI — USDC / USDT / AUDD / AUDM / dAUD
-- **Base mainnet (`eip155:8453`):** x402 via PayAI — USDC (EIP-3009) / AUDM (Permit2, 18 decimals). Pay with any x402 EVM client (e.g. `@x402/evm`).
-- **Helius Rings private payments (beta):** confidential, not anonymous: amount and asset are hidden on-chain, sender and recipient are public. `milypay ring shield 0.10 --asset USDC`, then any command with `--rail ring`. Sponsored, rate-limited endpoints at `https://api.milypay.xyz/ring/{rpc,indexer,prover}`. 409 with `retryable: true` means resend the same header in ~2s; a verified payment can be retried for the same URL for 600s. Guide: https://milypay.xyz/docs/ring
+- **Solana (default):** x402 — USDC / USDT / AUDD / AUDM / dAUD
+- **Base mainnet (`eip155:8453`):** x402 — USDC (EIP-3009) / AUDM (Permit2, 18 decimals). Pay with any x402 EVM client (e.g. `@x402/evm`).
+- **Private payments (beta):** confidential, not anonymous: amount and asset are hidden on-chain, sender and recipient are public. `milypay ring shield 0.10 --asset USDC`, then any command with `--rail ring`. Sponsored, rate-limited endpoints at `https://api.milypay.xyz/ring/{rpc,indexer,prover}`. 409 with `retryable: true` means resend the same header in ~2s; a verified payment can be retried for the same URL for 600s. Guide: https://milypay.xyz/docs/ring
 - **Tempo MPP (live):** pay with pathUSD on Tempo via Machine Payments Protocol. Use `?rail=mpp` or header `X-Payment-Rail: mpp` / `Authorization: Payment …`. See `docs/TEMPO.md`.
 - **Tempo x402 (scaffold):** `TEMPO_X402=true` only when a facilitator settles `eip155:4217`.
 

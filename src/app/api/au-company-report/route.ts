@@ -8,7 +8,13 @@ import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
 
-const ATTRIBUTION = "Source: ASIC company extract ordered via Business API (DSP)";
+const ATTRIBUTION =
+  "Source: ASIC company extract (official product, not the free ASIC Company Dataset)";
+
+function clientExtractError(message: string, fallback: string): string {
+  if (/business\s*api|businessapi|bapi_|acceleon/i.test(message)) return fallback;
+  return message;
+}
 
 // Live retail price on api.milypay.xyz. Website demos use sandbox (free, throttled).
 const PRICE = "12.00";
@@ -57,7 +63,7 @@ async function handle(req: Request, acn: string, extractType?: string) {
             headers: {
               "Cache-Control": "private, no-store",
               "x-data-source": isDemo ? `${ATTRIBUTION} (sandbox)` : ATTRIBUTION,
-              "x-bapi-environment": environment,
+              "x-extract-environment": environment,
             },
           },
         );
@@ -66,28 +72,36 @@ async function handle(req: Request, acn: string, extractType?: string) {
           if (e.needsPaymentMethod) {
             return NextResponse.json(
               {
-                error: "Upstream Business API account requires a saved payment method",
+                error: "Live extracts are temporarily unavailable",
                 code: "upstream_payment_method_required",
-                hint: "Live extracts need a card on businessapi.com.au. Website demos use sandbox automatically.",
+                hint: "Website demos use the sandbox automatically.",
               },
               { status: 503 },
             );
           }
           if (e.status === 400 || e.status === 422) {
             return NextResponse.json(
-              { error: e.message, code: e.code, details: e.body },
+              { error: clientExtractError(e.message, "The extract request was rejected"), code: e.code },
               { status: 400 },
             );
           }
           if (e.status === 404) {
-            return NextResponse.json({ error: e.message, code: e.code }, { status: 404 });
+            return NextResponse.json(
+              { error: clientExtractError(e.message, "Company extract not found"), code: e.code },
+              { status: 404 },
+            );
           }
-          return NextResponse.json({ error: e.message, code: e.code }, { status: 502 });
+          return NextResponse.json(
+            { error: clientExtractError(e.message, "Company extract is temporarily unavailable"), code: e.code },
+            { status: 502 },
+          );
         }
         const msg = e instanceof Error ? e.message : "company extract failed";
-        const status =
-          msg.includes("BAPI_SECRET_KEY") || msg.includes("BAPI_TEST_SECRET_KEY") ? 503 : 502;
-        return NextResponse.json({ error: msg }, { status });
+        const missing = msg.includes("BAPI_SECRET_KEY") || msg.includes("BAPI_TEST_SECRET_KEY");
+        return NextResponse.json(
+          { error: missing ? "Company extract is not configured" : "Company extract failed" },
+          { status: missing ? 503 : 502 },
+        );
       }
     },
   );

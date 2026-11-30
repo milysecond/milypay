@@ -2,7 +2,7 @@
 // Data: ASIC Company Dataset (open, data.gov.au), refreshed weekly by ASIC.
 // Config (Worker env): TURSO_ASIC_URL, TURSO_ASIC_AUTH_TOKEN.
 
-import { tursoQuery } from "./turso";
+import { tursoQuery } from "./turso.ts";
 
 function query<T = Record<string, unknown>>(sql: string, args: (string | number)[]): Promise<T[]> {
   return tursoQuery<T>(process.env.TURSO_ASIC_URL, process.env.TURSO_ASIC_AUTH_TOKEN, sql, args);
@@ -143,4 +143,88 @@ export async function searchByName(
     if (byAcn.size >= want && !rows.some((x) => x.acn === r.acn && x.current_ind === "Y")) break;
   }
   return { matches: Array.from(byAcn.values()).slice(0, want) };
+}
+
+export function isDeregistered(statusCode: string, deregistrationDate: string | null): boolean {
+  return statusCode === "DRGD" || Boolean(deregistrationDate);
+}
+
+export interface CompanyStatus {
+  acn: string;
+  abn: string | null;
+  name: string;
+  status: string;
+  statusCode: string;
+  deregistered: boolean;
+  registrationDate: string | null;
+  deregistrationDate: string | null;
+}
+
+export interface CompanyHistoryEvent {
+  name: string;
+  current: boolean;
+  status: string;
+  statusCode: string;
+  type: string | null;
+  class: string | null;
+  registrationDate: string | null;
+  deregistrationDate: string | null;
+  previousState: string | null;
+  abn: string | null;
+}
+
+async function rowsForAcn(acn: string): Promise<{ clean: string; rows: Row[] } | { error: string }> {
+  const clean = cleanAcn(acn);
+  if (!clean) return { error: "ACN must be up to 9 digits" };
+  const rows = await query<Row>(
+    `SELECT name, acn, abn, status, type, class, subclass, reg_date, dereg_date, prev_state, current_ind
+     FROM companies WHERE acn = ?`,
+    [clean],
+  );
+  if (rows.length === 0) return { error: "Company not found" };
+  return { clean, rows };
+}
+
+function eventFromRow(row: Row): CompanyHistoryEvent {
+  return {
+    name: titleCase(row.name),
+    current: row.current_ind === "Y",
+    status: STATUS[row.status] ?? row.status,
+    statusCode: row.status,
+    type: row.type ? TYPE[row.type] ?? row.type : null,
+    class: row.class ? CLASS[row.class] ?? row.class : null,
+    registrationDate: isoDate(row.reg_date),
+    deregistrationDate: isoDate(row.dereg_date),
+    previousState: row.prev_state || null,
+    abn: row.abn || null,
+  };
+}
+
+export async function companyStatus(acn: string): Promise<CompanyStatus | { error: string }> {
+  const found = await rowsForAcn(acn);
+  if ("error" in found) return found;
+  const current = found.rows.find((row) => row.current_ind === "Y") ?? found.rows[0]!;
+  const deregistrationDate = isoDate(current.dereg_date);
+  return {
+    acn: current.acn,
+    abn: current.abn || null,
+    name: titleCase(current.name),
+    status: STATUS[current.status] ?? current.status,
+    statusCode: current.status,
+    deregistered: isDeregistered(current.status, deregistrationDate),
+    registrationDate: isoDate(current.reg_date),
+    deregistrationDate,
+  };
+}
+
+export async function companyHistory(
+  acn: string,
+): Promise<{ acn: string; name: string; events: CompanyHistoryEvent[] } | { error: string }> {
+  const found = await rowsForAcn(acn);
+  if ("error" in found) return found;
+  const events = found.rows
+    .map(eventFromRow)
+    .sort((a, b) => Number(b.current) - Number(a.current) || a.name.localeCompare(b.name));
+  const current = events.find((event) => event.current) ?? events[0]!;
+  return { acn: found.clean, name: current.name, events };
 }

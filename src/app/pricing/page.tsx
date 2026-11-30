@@ -6,18 +6,21 @@ import { SiteHeader, SiteFooter } from "@/components/site";
 export const metadata: Metadata = withSocial({
   title: "Pricing | Milypay",
   description:
-    "Milypay pricing: free throttled demo on milypay.xyz/api, pay-per-call x402 on api.milypay.xyz. No API keys, no monthly seat.",
+    "Milypay pricing. Every paid price is AUD inclusive of GST. Free throttled demo on milypay.xyz/api, pay-per-call x402 on api.milypay.xyz.",
   alternates: { canonical: "/pricing" },
 });
 
 const ROWS: { name: string; demo: string; paid: string; href: string }[] = [
-  { name: "ABN / ACN lookup", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/abn-lookup-api" },
-  { name: "ASIC company search", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/asic-company-api" },
-  { name: "G-NAF address", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/gnaf-address-api" },
-  { name: "BSB", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/bsb-api" },
-  { name: "ABS CPI / series", demo: "Free (throttled)", paid: "0.002–0.005 AUDD", href: "/docs#abs" },
-  { name: "Phone line intel", demo: "Free (throttled)", paid: "0.05 AUDD", href: "/docs#phone" },
-  { name: "ASIC extract", demo: "Sandbox on apex", paid: "Always paid", href: "/docs#company-report" },
+  { name: "ABN / ACN lookup", demo: "Free (throttled)", paid: "0.002 AUD incl. GST", href: "/abn-lookup-api" },
+  { name: "ASIC company search", demo: "Free (throttled)", paid: "0.002 AUD incl. GST", href: "/asic-company-api" },
+  { name: "Business name search", demo: "Free sample", paid: "Coming soon", href: "/docs#business" },
+  { name: "Deregistered status", demo: "Free sample", paid: "Coming soon", href: "/docs#company" },
+  { name: "Company change history", demo: "Free sample", paid: "Coming soon", href: "/docs#company" },
+  { name: "G-NAF address", demo: "Free (throttled)", paid: "0.002 AUD incl. GST", href: "/gnaf-address-api" },
+  { name: "BSB", demo: "Free (throttled)", paid: "0.002 AUD incl. GST", href: "/bsb-api" },
+  { name: "ABS CPI / series", demo: "Free (throttled)", paid: "0.002–0.005 AUD incl. GST", href: "/docs#abs" },
+  { name: "Phone line intel", demo: "Free (throttled)", paid: "0.05 AUD incl. GST", href: "/docs#phone" },
+  { name: "ASIC extract", demo: "Sandbox on apex", paid: "12 AUD incl. GST", href: "/docs#company-report" },
 ];
 
 export default function PricingPage() {
@@ -27,8 +30,8 @@ export default function PricingPage() {
       <article className="mx-auto max-w-3xl px-6 py-16">
         <h1 className="font-display text-4xl tracking-tight md:text-5xl">Pricing</h1>
         <p className="mt-5 text-base leading-relaxed text-muted">
-          No seats. No API keys. Demo host is free and throttled. Production agents pay per call on
-          api.milypay.xyz via x402 (Solana stables), MPP (?rail=mpp), or private Helius Rings transfers (beta, USDC/AUDD; see /docs/ring).
+          No seats. No API keys. The demo host is free and throttled. Production agents pay per call
+          on api.milypay.xyz. Every paid price on this page is AUD inclusive of GST.
         </p>
         <div className="mt-10 overflow-x-auto">
           <table className="min-w-[32rem] w-full text-left text-sm">
@@ -36,7 +39,7 @@ export default function PricingPage() {
               <tr className="border-b border-border-brand font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                 <th className="py-3 pr-4">Surface</th>
                 <th className="py-3 pr-4">Demo</th>
-                <th className="py-3">Paid</th>
+                <th className="py-3">Paid (AUD incl. GST)</th>
               </tr>
             </thead>
             <tbody>
@@ -58,6 +61,10 @@ export default function PricingPage() {
           Full catalogue:{" "}
           <Link href="/docs" className="underline underline-offset-4">
             /docs
+          </Link>
+          {" · "}
+          <Link href="/terms" className="underline underline-offset-4">
+            Terms
           </Link>
           {" · "}
           <Link href="/openapi.json" className="underline underline-offset-4">

@@ -9,7 +9,7 @@ const props = {
   lede: "Look up an 11-digit Australian Business Number and get entity name, status, type, GST, and location. Built for agents: pay per call over HTTP 402, or hit the free demo on milypay.xyz/api.",
   demoPath: "/au-business/abn/55695484756",
   paidPath: "/au-business/abn/55695484756",
-  price: "0.002 AUDD (paid host)",
+  price: "0.002 AUD incl. GST (paid host)",
   source: "Australian Business Register (ATO)",
   sample: `{
   "abn": "55695484756",

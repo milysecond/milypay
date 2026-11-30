@@ -44,7 +44,7 @@ npx milypay <command>
 | `milypay nem [region]` · `milypay energy notices\|catalogue` | AEMO NEM |
 | `milypay phone <number>` | Phone line intel |
 | `milypay check <postcode\|reverse\|suburb\|activity\|company-name\|business-name\|sanctions\|director-id\|tfn\|email> <value>` | Checkify extras |
-| `milypay asic search <name>` | ASIC extract search (Acceleon, UAT test mode) |
+| `milypay asic search <name>` | ASIC extract search (UAT test mode) |
 | `milypay asic company\|business <nni>` | Details + purchasable flags |
 | `milypay asic purchase <nni> [--type current\|historical]` | Buy extract (paid, POST) |
 | `milypay asic status\|extract <id> --token <t> [--out f.pdf]` | Status / download |

@@ -7,7 +7,7 @@
  */
 
 const ATTRIBUTION =
-  "Line intelligence via Twilio Lookup v2. Not a personal-identity / CNAM service. Validity and carrier data only.";
+  "Line intelligence only. Not a personal-identity or caller-name service. Validity, line type, and carrier data.";
 
 export type PhoneLookupResult = {
   phone: string;
