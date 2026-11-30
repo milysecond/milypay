@@ -7,7 +7,7 @@ import DemoTabs from "./DemoTabs";
 export const metadata: Metadata = withSocial({
   title: "Live demo - ABN Lookup | Milypay",
   description:
-    "Try the live Milypay au-business endpoint. Look up any Australian ABN, ACN, or company name and get real ATO data back. Agents pay per call in AUDD; here it is open to try.",
+    "Try the live Milypay au-business endpoint. Look up any Australian ABN, ACN, or company name and get real ATO data back. Agents pay per call on Solana or Base; here it is open to try.",
   alternates: { canonical: "/demo" },
 });
 
@@ -25,11 +25,11 @@ export default function DemoPage() {
           </h1>
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">
             Real Australian business and address data, straight from the live endpoints.
-            Agents pay per call in AUDD over x402; here it is open for you to try. No keys,
+            Agents pay per call over x402 on Solana or Base; here it is open for you to try. No keys,
             no signup.
           </p>
           <p className="terminal-line mt-4">
-            <span className="prompt">$</span> request → 402 → settle AUDD → data
+            <span className="prompt">$</span> request → 402 → settle on Solana or Base → data
           </p>
           <Link
             href="/pay"

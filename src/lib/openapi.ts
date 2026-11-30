@@ -276,7 +276,7 @@ export function buildOpenApi() {
     if (!paths[pathKey]) paths[pathKey] = {};
     paths[pathKey][method] = {
       summary: ep.description,
-      description: `${ep.description} x402 price ≈ $${ep.price} (USDC/USDT/AUD stables on Solana). Unpaid calls return HTTP 402 with PAYMENT-REQUIRED.`,
+      description: `${ep.description} x402 price ≈ $${ep.price} (same human amount on Solana and Base). Unpaid calls return HTTP 402 with PAYMENT-REQUIRED.`,
       operationId: `${method}_${pathKey.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")}`,
       tags: ["Milypay"],
       parameters: parameters.length ? parameters : undefined,

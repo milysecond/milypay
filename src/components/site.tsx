@@ -177,7 +177,7 @@ export function SiteFooter() {
             A Milysec company.
           </p>
           <p className="terminal-line mt-4">
-            <span className="prompt">$</span> request → 402 → settle AUDD → data
+            <span className="prompt">$</span> request → 402 → settle on Solana or Base → data
           </p>
         </div>
 

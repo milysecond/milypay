@@ -393,7 +393,9 @@ export default function ProtocolsPage() {
               <strong className="text-fg">AUDD</strong>, <strong className="text-fg">AUDM</strong> and{" "}
               <strong className="text-fg">dAUD</strong> for AUD-native settlement, plus{" "}
               <strong className="text-fg">USDC</strong> and <strong className="text-fg">USDT</strong> for
-              compatibility with USD x402 wallets. The wallet chooses which one to pay with, and
+              compatibility with USD x402 wallets. The same challenge also lists{" "}
+              <strong className="text-fg">USDC</strong> and <strong className="text-fg">AUDM</strong> on
+              Base mainnet (eip155:8453). The wallet chooses which entry to pay with, and
               Milypay matches the payment on both asset and network.
             </p>
             <p>

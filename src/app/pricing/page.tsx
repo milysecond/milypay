@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site";
+import { siteAdvertisedRails } from "@/lib/settlement-rails";
 
 export const metadata: Metadata = withSocial({
   title: "Pricing | Milypay",
@@ -34,6 +35,23 @@ const BREAKDOWN: { label: string; body: string }[] = [
     body: "The wallet picks one entry from the 402 accepts list. Solana is the default agent path (AUDD, AUDM, dAUD, USDC, USDT). Base mainnet (eip155:8453) is live for USDC (EIP-3009) and AUDM (Permit2, 18 decimals). The call price does not change when you switch chain.",
   },
 ];
+
+function PaidRailsNote() {
+  const rails = siteAdvertisedRails();
+  if (rails.length === 0) return null;
+  return (
+    <p className="mt-3 text-sm leading-relaxed text-muted">
+      Every paid row above accepts the same assets on{" "}
+      {rails.map((r, i) => (
+        <span key={r.id}>
+          {i > 0 ? (i === rails.length - 1 ? " and " : ", ") : null}
+          <span className="text-fg">{r.label}</span> ({r.assets.join(", ")})
+        </span>
+      ))}
+      .
+    </p>
+  );
+}
 
 export default function PricingPage() {
   return (
@@ -70,6 +88,7 @@ export default function PricingPage() {
             </tbody>
           </table>
         </div>
+        <PaidRailsNote />
 
         <h2 className="font-display mt-14 text-2xl tracking-tight md:text-3xl">What you pay</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">

@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site";
 import CodeBlock from "@/components/CodeBlock";
 import CostCalculator from "@/components/CostCalculator";
+import { siteAdvertisedRails, type SettlementRail } from "@/lib/settlement-rails";
 
 const SERVICES: {
   tag: string;
@@ -10,6 +11,8 @@ const SERVICES: {
   desc: string;
   price: string;
   soon?: boolean;
+  /** Paid withX402 route. False for placeholders that are not a live endpoint. */
+  x402?: boolean;
 }[] = [
   {
     tag: "au-business",
@@ -107,20 +110,44 @@ const SERVICES: {
     title: "Money & FX",
     desc: "AUD reference rates, RBA data, and AUD-denominated settlement — the currency layer agents need locally.",
     price: "from $0.001 / call",
+    x402: false,
   },
   {
     tag: "au-civic",
     title: "Civic & gov",
     desc: "data.gov.au, electoral and transport feeds (GTFS realtime). Australia's open data, agent-ready.",
     price: "from $0.002 / call",
+    x402: false,
   },
   {
     tag: "au-settle",
     title: "AUD settlement",
     desc: "x402 facilitation settled in AUD stablecoin. Every call authorised, metered, and paid per request.",
     price: "0.5% of settled volume",
+    x402: false,
   },
 ];
+
+const SETTLEMENT_RAILS: SettlementRail[] = siteAdvertisedRails();
+
+function ServiceRails({ soon, x402 }: { soon?: boolean; x402?: boolean }) {
+  // Coming-soon and placeholder cards are not live paid endpoints.
+  if (soon || x402 === false || SETTLEMENT_RAILS.length === 0) return null;
+  return (
+    <ul className="mt-3 space-y-1.5">
+      {SETTLEMENT_RAILS.map((rail) => (
+        <li key={rail.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="border border-border-brand px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-fg">
+            {rail.label}
+          </span>
+          <span className="font-mono text-[10px] tracking-wide text-muted">
+            {rail.assets.join(" · ")}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const WHY_AUDD = [
   {
@@ -483,6 +510,7 @@ export default function Home() {
                   }`}
                 >
                   {s.price}
+                  <ServiceRails soon={s.soon} x402={s.x402} />
                 </div>
               </div>
             ))}
