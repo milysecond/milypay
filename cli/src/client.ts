@@ -54,8 +54,10 @@ function log(quiet: boolean | undefined, msg: string) {
 function fundingHintFromBody(body: unknown): string {
   if (!body || typeof body !== "object") return "";
   const b = body as Record<string, unknown>;
-  const funding = b.funding as { topUp?: { demoUi?: string; session?: string } } | undefined;
-  const mg = funding?.topUp;
+  type TopUpHint = { demoUi?: string; session?: string };
+  const funding = b.funding as { topUp?: TopUpHint; moneygram?: TopUpHint } | undefined;
+  // `moneygram` is the pre-rename key; servers send both during the deprecation window.
+  const mg = funding?.topUp ?? funding?.moneygram;
   if (!mg) return "";
   return [
     "",

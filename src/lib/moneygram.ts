@@ -187,24 +187,31 @@ export async function createMoneyGramSession(
 /** Structured funding hint embedded in 402 JSON + challenge extensions. */
 export function x402FundingHint(priceUsd?: string) {
   const demo = moneygramEnv() === "sandbox" || !moneygramHasLocalKeys();
-  return {
-    topUp: {
-      enabled: true,
-      demo,
-      env: moneygramEnv(),
-      role: "fund_wallet_before_x402",
-      note: "Wallet funding does not settle x402. Top up USDC in your Solana wallet, then retry with PAYMENT-SIGNATURE.",
-      session: "https://api.milypay.xyz/ramp/moneygram/session",
-      sessionPost: {
-        method: "POST",
-        body: { mode: "on-ramp" },
-      },
-      demoUi: "https://milypay.xyz/fund",
-      suggestedFiat: "USD",
-      minFiatAmount: "5.00",
-      shortfallHintUsd: priceUsd || undefined,
-      assetsAfterRamp: ["USDC"],
-      network: "solana:mainnet",
+  const topUp = {
+    enabled: true,
+    demo,
+    env: moneygramEnv(),
+    role: "fund_wallet_before_x402",
+    note: "Wallet funding does not settle x402. Top up USDC in your Solana wallet, then retry with PAYMENT-SIGNATURE.",
+    session: "https://api.milypay.xyz/ramp/moneygram/session",
+    sessionPost: {
+      method: "POST",
+      body: { mode: "on-ramp" },
     },
+    demoUi: "https://milypay.xyz/fund",
+    suggestedFiat: "USD",
+    minFiatAmount: "5.00",
+    shortfallHintUsd: priceUsd || undefined,
+    assetsAfterRamp: ["USDC"],
+    network: "solana:mainnet",
+  };
+  return {
+    topUp,
+    /**
+     * @deprecated Use `topUp`. Kept so milypay CLI <= 0.3.0 (npm 0.2.6 reads
+     * `funding.moneygram`) still shows its top-up hint. Remove once a CLI that
+     * reads `topUp` is published and older versions have aged out.
+     */
+    moneygram: topUp,
   };
 }

@@ -142,6 +142,13 @@ export async function GET(req: Request) {
         ? "operational"
         : "degraded";
 
+    const walletFunding = { funding: true, session: "/ramp/moneygram/session", demo: "/fund" };
+    const extractsStatus = {
+      configured: bapi.configured,
+      extracts: bapi.paidOk,
+      environment: bapi.environment,
+      demoSandbox: environment === "test",
+    };
     return NextResponse.json(
       {
         ok: overall === "operational",
@@ -152,7 +159,9 @@ export async function GET(req: Request) {
         upstreams: upstreams.map((u) => ({ id: u.id, service: u.service, ok: u.ok, checkedAt: u.checkedAt })),
         pending: ["au-tracking"],
         x402: process.env.X402_ENABLED === "true",
-        walletFunding: { funding: true, session: "/ramp/moneygram/session", demo: "/fund" },
+        walletFunding,
+        /** @deprecated Use `walletFunding`. Alias for clients built before the rename. */
+        moneygram: walletFunding,
         payments: paymentRailsStatus(),
         hosts: {
           site: "https://milypay.xyz",
@@ -161,12 +170,9 @@ export async function GET(req: Request) {
         payTo: payTo || undefined,
         float: { usdc: floatUsdc },
         receiving: { audd: receivedAudd },
-        extracts: {
-          configured: bapi.configured,
-          extracts: bapi.paidOk,
-          environment: bapi.environment,
-          demoSandbox: environment === "test",
-        },
+        extracts: extractsStatus,
+        /** @deprecated Use `extracts`. Alias for clients built before the rename. */
+        businessapi: extractsStatus,
         probes: deep ? probes : undefined,
         docs: "https://milypay.xyz/agents.md",
         brand: "Milypay",
