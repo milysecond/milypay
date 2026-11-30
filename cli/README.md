@@ -2,6 +2,8 @@
 
 Terminal client for [Milypay](https://milypay.xyz) — Australian data over [x402](https://x402.org).
 
+`milypay@0.3.0` on npm adds Base mainnet payments (`--network base`), number plates, and Helius Rings (`milypay ring`).
+
 ```bash
 # free demo host (rate-limited, no wallet)
 npx milypay abn 55695484756
@@ -86,6 +88,8 @@ Subcommand flags (`--from`, `--limit`, `--token` …) and negative numbers (`-33
 - `--api` — force `https://api.milypay.xyz` (needs wallet)
 - `--base <url>` — custom base
 - `--rpc <url>` — Solana RPC for payments
+- `--network base` — pay on Base mainnet (`eip155:8453`) with `MILYPAY_EVM_PRIVATE_KEY`
+- `--asset USDC|AUDM` — Base asset (USDC default)
 - `--quiet` — hide progress on stderr
 - `--json` — pretty JSON (default for data cmds)
 

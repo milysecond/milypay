@@ -25,4 +25,4 @@ Payer `8o6dCtRwE8xWThNXpHFaLn8C29vVvGMNjFUs4eEw8hou` (Sal's default Solana walle
 ## Open items
 - AUDD interface does not exist until the first AUDD deposit (needs approval + AUDD funds). AUDD ring payments fail until then.
 - Merchant shielded balance can be unshielded to the treasury wallet with the offline seed (not automated).
-- `@milypay/ring` and CLI 0.2.6 are built, not published (npm token expired).
+- `@milypay/ring` is still an optional peer (not published). The ring client ships in `milypay@0.3.0` (`milypay ring` and MCP `ring_*` tools).

@@ -168,7 +168,7 @@ export class Milypay {
   async get<T = unknown>(path: string): Promise<WithReceipt<T>> {
     const url = path.startsWith("http") ? path : withHostPath(this.base, path);
     const getInit: RequestInit = {
-      headers: { accept: "application/json", "user-agent": "milypay-sdk/0.1.0" },
+      headers: { accept: "application/json", "user-agent": "milypay-sdk/0.3.0" },
     };
     const res = this.basePay
       ? await this.basePay(url, getInit)
@@ -222,7 +222,7 @@ export class Milypay {
       headers: {
         accept: "application/json",
         "content-type": "application/json",
-        "user-agent": "milypay-sdk/0.2.0",
+        "user-agent": "milypay-sdk/0.3.0",
       },
       body: JSON.stringify(body ?? {}),
     };
