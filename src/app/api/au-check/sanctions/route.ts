@@ -19,7 +19,7 @@ export async function GET(req: Request) {
         country: url.searchParams.get("country") || undefined,
         city: url.searchParams.get("city") || undefined,
       });
-      return NextResponse.json({ brand: "Milypay", source: "Checkify", data });
+      return NextResponse.json({ brand: "Milypay", source: "Milypay", data });
     } catch (e) {
       return checkifyFail(e);
     }

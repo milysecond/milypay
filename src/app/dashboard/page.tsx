@@ -35,7 +35,7 @@ type Stats = {
   status?: {
     overall?: string;
     x402?: boolean;
-    moneygram?: { funding?: boolean; demo?: string };
+    walletFunding?: { funding?: boolean; demo?: string };
     error?: string;
   };
   links?: Record<string, string>;
@@ -419,9 +419,9 @@ export default function DashboardPage() {
             <div style={kpiVal}>{stats?.status?.overall || "—"}</div>
           </div>
           <div>
-            <span style={kpiLabel}>MoneyGram fund</span>
+            <span style={kpiLabel}>Wallet fund</span>
             <div style={kpiVal}>
-              {stats?.status?.moneygram ? "wired" : "—"}{" "}
+              {stats?.status?.walletFunding ? "wired" : "—"}{" "}
               <a href="/fund" style={{ fontSize: 13, fontWeight: 500 }}>
                 /fund
               </a>

@@ -75,9 +75,9 @@ Full reference with code and spec links: https://milypay.xyz/protocols
 | --- | --- | --- |
 | x402 v2 | Live, default | `PAYMENT-REQUIRED` → retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` accepted). Scheme `exact`, Solana mainnet, network fees sponsored (`extra.feePayer`). |
 | Settlement assets | Live | Each 402 lists AUDD, AUDM, dAUD, USDC and USDT on Solana at the same price; the wallet picks. |
-| x402 on Base | Live | Each 402 also lists USDC (EIP-3009, `extra: {name: "USD Coin", version: "2"}`) and AUDM (18 decimals, Permit2, `extra: {name: "Macropod", version: "1", assetTransferMethod: "permit2"}`) on Base mainnet `eip155:8453` (v1 `base`), payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`, gas sponsored. Receipts link to basescan.org. |
+| x402 on Base | Live | Each 402 also lists USDC (EIP-3009) and AUDM (18 decimals, Permit2) on Base mainnet `eip155:8453` (v1 `base`), payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`, gas sponsored. The permit domain name is in the 402 `extra` object. Receipts link to basescan.org. |
 | MPP (Tempo) | Live, opt-in | `?rail=mpp`, `X-Payment-Rail: mpp` or `Authorization: Payment` → `WWW-Authenticate: Payment` (method tempo, pathUSD on eip155:4217). |
-| Private payments (Solana) | Beta | Scheme `private-exact`, rail `helius-rings` in every 402 `accepts[]` (USDC, AUDD). Private transfer to the advertised shielded address, then `PAYMENT-SIGNATURE` with `{txSignature, payer, signature}` (payer signs `milypay-ring:v1:<txSignature>`). Confidential, not anonymous. https://milypay.xyz/docs/ring |
+| Private payments (Solana) | Beta | Scheme `private-exact` in every 402 `accepts[]` (USDC, AUDD). Private transfer to the advertised shielded address, then `PAYMENT-SIGNATURE` with `{txSignature, payer, signature}` (payer signs `milypay-ring:v1:<txSignature>`). Confidential, not anonymous. https://milypay.xyz/docs/ring |
 | MCP | Live | `npx -y milypay mcp` (stdio) |
 | CLI / SDK | Live | `npx milypay` · `milypay-sdk` |
 | HTTP + OpenAPI 3.1 | Live | https://milypay.xyz/openapi.json |
@@ -344,7 +344,7 @@ Results are indicative; the state still has to approve the plate.
 
 ## Rides (quote only)
 
-Uber price / ETA / products — **no booking**.
+Ride price / ETA / products — **no booking**.
 
 | Path | Price | Notes |
 |------|-------|-------|
@@ -353,13 +353,12 @@ Uber price / ETA / products — **no booking**.
 | `/au-rides/eta?start_lat&start_lng` | $0.01 | Pickup ETAs |
 | `/au-rides/products?lat&lng` | $0.005 | Products at point |
 
-Requires Worker secrets `UBER_CLIENT_ID` + `UBER_CLIENT_SECRET` (OAuth scope `ride_request.estimate`).
 Example (Sydney CBD → airport):  
 `/au-rides/quote?start_lat=-33.8688&start_lng=151.2093&end_lat=-33.9399&end_lng=151.1753`
 
 ## Domains (x402 register proxy)
 
-Milypay registers via Dynadot. You pay quote (registrar + markup). **No premium TLDs/names in v1.** Allowed: com net org xyz ai io app dev info co me online site store tech.
+Milypay registers the name. You pay the quote (registrar cost + markup). **No premium TLDs/names in v1.** Allowed: com net org xyz ai io app dev info co me online site store tech.
 
 | Path | Price |
 |------|-------|
@@ -370,17 +369,17 @@ Milypay registers via Dynadot. You pay quote (registrar + markup). **No premium 
 
 Flow: check → quote → pay x402 for `chargeUsd` → POST register with PAYMENT-SIGNATURE.
 
-## Domains — Doma (tokenized)
+## Tokenized domains
 
-See docs/DOMA.md and https://docs.doma.xyz — `GET/POST /domains/doma/*` (check, quote, contacts, register, order). Agent pays x402; Milypay settles Doma Marketplace.
+`GET/POST /domains/doma/*` (check, quote, contacts, register, order). The agent pays x402; the name token is minted to the buyer wallet.
 
-## MoneyGram funding (x402 pre-fund)
+## Wallet funding (x402 pre-fund)
 
-MoneyGram does **not** settle x402. It funds USDC so agents can pay.
+Wallet funding does **not** settle x402. It funds USDC so agents can pay.
 
-1. Paid route returns HTTP 402 with `funding.moneygram`
+1. A paid route returns HTTP 402 with a funding hint
 2. `POST /ramp/moneygram/session` `{"mode":"on-ramp"}` → `widgetUrl` + `sessionToken`
-3. Complete sandbox widget → USDC in Solana wallet
+3. Complete the sandbox widget → USDC in the Solana wallet
 4. Retry with `PAYMENT-SIGNATURE`
 
 Demo UI: https://milypay.xyz/fund
@@ -399,9 +398,9 @@ Demo UI: https://milypay.xyz/fund
 | x402 manifest | https://milypay.xyz/.well-known/x402 |
 | MCP | Stdio only: `npx -y milypay mcp` (setup notes: https://milypay.xyz/mcp) |
 
-## Checkify extras (`/au-check`)
+## Extra checks (`/au-check`)
 
-Australian extras via Checkify (x402). TFN and Director ID are **checksums only**.
+Australian extras. TFN and Director ID are **checksums only**.
 
 | Endpoint | Price | Notes |
 | --- | --- | --- |

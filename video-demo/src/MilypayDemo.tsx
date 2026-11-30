@@ -361,7 +361,7 @@ function X402Flow() {
   const steps = [
     { t: "REQUEST", d: "GET /au-business/abn/…" },
     { t: "402", d: "0.002 AUDD · Solana" },
-    { t: "SETTLE", d: "wallet approves · PayAI" },
+    { t: "SETTLE", d: "wallet approves · facilitator" },
     { t: "200 OK", d: "JSON data in same trip" },
   ];
 

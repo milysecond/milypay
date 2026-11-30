@@ -68,19 +68,19 @@ const SERVICES: {
   {
     tag: "au-phone",
     title: "Phone line lookup",
-    desc: "Validity, line type, and carrier for any number (E.164). Line intel only — not personal identity. Twilio-backed.",
+    desc: "Validity, line type, and carrier for any number (E.164). Line intel only — not personal identity.",
     price: "from $0.05 / call",
   },
   {
     tag: "domains",
     title: "Domains",
-    desc: "Check, quote, and register DNS names with x402. Dynadot DNS or Doma tokenized names. Agent pays x402; we register.",
+    desc: "Check, quote, and register DNS names with x402. The agent pays per call.",
     price: "from $0.01 / check",
   },
   {
     tag: "au-rides",
     title: "Rides (quote only)",
-    desc: "Uber price estimates, pickup ETAs, and products between lat/lng points. No booking — quotes only.",
+    desc: "Ride price estimates, pickup ETAs, and products between lat/lng points. No booking — quotes only.",
     price: "from $0.005 / call",
   },
   {
@@ -142,8 +142,8 @@ const WHY_AUDD = [
 ];
 
 const ECOSYSTEM = [
-  { stat: "72+", label: "services on Pay.sh" },
-  { stat: "1,000+", label: "companies in PayAI" },
+  { stat: "AUD", label: "prices incl. GST" },
+  { stat: "0", label: "API keys required" },
   { stat: "~1s", label: "settlement finality" },
   { stat: "10 min", label: "to accept AUDD" },
 ];
@@ -228,7 +228,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What is x402?",
-    a: "x402 is an open protocol that turns the HTTP 402 Payment Required status code into a real payment rail, letting a client pay for an API call inline. Milypay uses x402 so AI agents can pay per request, settling in AUD stablecoins on Solana via the PayAI facilitator.",
+    a: "x402 is an open protocol that turns the HTTP 402 Payment Required status code into a real payment rail, letting a client pay for an API call inline. Milypay uses x402 so AI agents can pay per request, settling in AUD stablecoins on Solana through the x402 facilitator.",
   },
   {
     q: "Do I need an API key or account to use Milypay?",
@@ -236,7 +236,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What is AUDD and why does Milypay settle in it?",
-    a: "Milypay settles agent payments in AUD on Solana. Accepted AUD stables: AUDD (Novatti), AUDM (Macropod), and dAUD (New Money). USDC and USDT are also accepted for pay.sh compatibility. AUD settlement avoids the USD foreign-exchange round-trip that USDC-only x402 services require.",
+    a: "Milypay settles agent payments in AUD on Solana. Accepted AUD stables: AUDD, AUDM, and dAUD. USDC and USDT are also accepted. AUD settlement avoids the USD foreign-exchange round-trip that USDC-only x402 services require.",
   },
   {
     q: "How do I give my AI agent access to Australian data?",
@@ -268,8 +268,7 @@ const FAQ_JSONLD = {
 
 const TRUST = [
   { name: "x402", chip: "Protocol" },
-  { name: "PayAI", chip: "Facilitator" },
-  { name: "pay.sh", chip: "Catalog" },
+  { name: "x402 facilitator", chip: "Settlement" },
   { name: "AUDD", chip: "Stablecoin" },
   { name: "Solana", chip: "Settlement" },
   { name: "Milysec", chip: "Studio" },
@@ -307,7 +306,7 @@ function PaymentMock() {
             <span className="inline-flex h-5 w-5 items-center justify-center border border-brand-green/30 bg-brand-green/10 text-[10px] font-bold text-brand-green">
               ✓
             </span>
-            <span>wallet approves · PayAI settles</span>
+            <span>wallet approves · facilitator settles</span>
           </div>
           <div className="border border-brand-green/25 bg-brand-green/5 p-4">
             <div className="text-brand-green">HTTP/1.1 200 OK</div>
@@ -423,14 +422,14 @@ export default function Home() {
               None of them own Australia.
             </h2>
             <p className="mt-5 max-w-xl leading-relaxed text-muted">
-              The pay.sh catalog is full of horizontal providers — crypto data, email, OCR,
+              Global x402 catalogs are full of horizontal providers — crypto data, email, OCR,
               search. None speak Australian. No ABN lookup, no GNAF addresses, no BOM weather,
               no AUD rail. Milypay is the local layer for agents operating here.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-px border border-border-brand bg-border-brand">
             {[
-              ["74", "providers on pay.sh"],
+              ["GST", "included in AUD prices"],
               ["0", "serving Australia — until now"],
               ["1", "namespace: milysec/*"],
               ["AUD", "native settlement"],
@@ -559,9 +558,8 @@ export default function Home() {
           </div>
 
           <p className="mt-6 text-xs leading-relaxed text-muted">
-            Ecosystem figures via Pay.sh and the PayAI x402 facilitator. AUDD is issued 1:1
-            and AUD-backed under an AFSL framework. Milypay provides settlement and data
-            services only — nothing here is an investment offer.
+            AUDD is issued 1:1 and AUD-backed under an AFSL framework. Milypay provides
+            settlement and data services only — nothing here is an investment offer.
           </p>
         </div>
       </section>
@@ -623,7 +621,7 @@ export default function Home() {
               List your Australian API. Accept AUDD from agents in under 10 minutes.
             </h2>
             <p className="mt-3 leading-relaxed text-muted">
-              Wrap any existing API, set a price in AUDD, and it is discoverable on Pay.sh —
+              Wrap any existing API, set a price in AUDD, and x402 agents can discover it —
               no merchant account, no card rails, no FX.
             </p>
           </div>
@@ -647,7 +645,7 @@ export default function Home() {
                 No API keys, no onboarding forms, no invoices. Point the Milypay CLI, SDK,
                 MCP (`npx milypay mcp`), or any x402-aware client at a Milypay endpoint.
                 Demo is free on milypay.xyz/api. Paid host returns 402 until the wallet
-                settles. Settlement in AUDD on Solana via PayAI.
+                settles. Settlement in AUDD on Solana through the x402 facilitator.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/docs" className="btn-mono-solid">

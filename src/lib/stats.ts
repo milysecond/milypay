@@ -206,7 +206,7 @@ export type UsageStats = {
   status?: {
     overall?: string;
     x402?: boolean;
-    moneygram?: unknown;
+    walletFunding?: unknown;
     hosts?: unknown;
     error?: string;
   };
@@ -300,7 +300,7 @@ export async function collectUsageStats(): Promise<UsageStats> {
       out.status = {
         overall: String(data.status || data.ok || ""),
         x402: Boolean(data.x402),
-        moneygram: data.moneygram,
+        walletFunding: data.walletFunding,
         hosts: data.hosts,
       };
       out.sources.status = ok;

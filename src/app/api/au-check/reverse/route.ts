@@ -21,7 +21,7 @@ export async function GET(req: Request) {
         url.searchParams.get("limit") || undefined,
         url.searchParams.get("country") || "au",
       );
-      return NextResponse.json({ brand: "Milypay", source: "Checkify", lat, lng, data });
+      return NextResponse.json({ brand: "Milypay", source: "Milypay", lat, lng, data });
     } catch (e) {
       return checkifyFail(e);
     }

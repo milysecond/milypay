@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   return withX402(req, { price: "0.01", description: "Director ID checksum" }, async () => {
     try {
       const data = await directorIdCheck(id);
-      return NextResponse.json({ brand: "Milypay", source: "Checkify", notice: "Structural validity only.", data });
+      return NextResponse.json({ brand: "Milypay", source: "Milypay", notice: "Structural validity only.", data });
     } catch (e) {
       return checkifyFail(e, "Invalid Director ID: expected 15 digits, e.g. 036123456789010");
     }

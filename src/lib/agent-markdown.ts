@@ -77,9 +77,9 @@ Milypay (operated by Milysec) provides pay-per-call APIs. We minimize personal d
 
 - **API requests:** path, query parameters you send, timestamps, response status. Do not send secrets or unnecessary personal information in query strings.
 - **Payments:** on-chain settlement via x402 / Solana (public ledger). We do not store card numbers.
-- **Website analytics:** Google Analytics (GA4) and Simple Analytics (cookieless, no personal data) on milypay.xyz for aggregate traffic.
+- **Website analytics:** aggregate traffic analytics on milypay.xyz. One provider is cookieless and collects no personal data.
 - **Contact form:** name, email, and message if you submit /contact.
-- **MoneyGram:** if you use /fund, MoneyGram processes KYC under their privacy policy; Milypay only initiates a session.
+- **Wallet funding:** if you use /fund, the funding service processes KYC under its privacy policy; Milypay only starts a session.
 
 ## What we do not do
 

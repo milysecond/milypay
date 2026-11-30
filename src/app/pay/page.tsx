@@ -28,7 +28,7 @@ export default function PayPage() {
           </h1>
           <p className="mt-5 leading-relaxed text-muted">
             Connect a Solana wallet and run the real x402 round-trip: the request returns a 402,
-            your wallet pays the fee in AUDD via the PayAI facilitator, and the data comes back in
+            your wallet pays the fee in AUDD through the x402 facilitator, and the data comes back in
             the same call. This is the live paid API, not a simulation.
           </p>
         </div>

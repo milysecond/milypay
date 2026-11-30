@@ -205,7 +205,7 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/domains",
     "price": "0.001",
-    "description": "Domain catalogue (Dynadot x402 register proxy)."
+    "description": "Domain catalogue."
   },
   {
     "id": "domains/check",
@@ -254,28 +254,28 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-rides",
     "price": "0.001",
-    "description": "Rides catalogue (Uber quote-only, no booking)."
+    "description": "Rides catalogue (quote only, no booking)."
   },
   {
     "id": "au-rides/quote",
     "method": "GET",
     "path": "/au-rides/quote?start_lat=&start_lng=&end_lat=&end_lng=",
     "price": "0.01",
-    "description": "Uber price estimates between two points (quote only)."
+    "description": "Ride price estimates between two points (quote only)."
   },
   {
     "id": "au-rides/eta",
     "method": "GET",
     "path": "/au-rides/eta?start_lat=&start_lng=",
     "price": "0.01",
-    "description": "Uber pickup time estimates (quote only)."
+    "description": "Pickup time estimates (quote only)."
   },
   {
     "id": "au-rides/products",
     "method": "GET",
     "path": "/au-rides/products?lat=&lng=",
     "price": "0.005",
-    "description": "Uber products available at a location."
+    "description": "Ride products available at a location."
   },
   {
     "id": "au-phone",
@@ -289,14 +289,14 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-check",
     "price": "0.001",
-    "description": "Checkify extras catalogue (postcode, reverse geo, names, sanctions, checksums)."
+    "description": "Extra checks catalogue (postcode, reverse geo, names, sanctions, checksums)."
   },
   {
     "id": "au-check/postcode",
     "method": "GET",
     "path": "/au-check/postcode?postcode=",
     "price": "0.01",
-    "description": "Suburbs in a postcode (AU/NZ via Checkify)."
+    "description": "Suburbs in a postcode (AU/NZ)."
   },
   {
     "id": "au-check/reverse",
@@ -429,14 +429,14 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/ramp/moneygram",
     "price": "0",
-    "description": "MoneyGram funding status (pre-x402 wallet top-up)."
+    "description": "Wallet funding status (pre-x402 top-up)."
   },
   {
     "id": "POST ramp/moneygram/session",
     "method": "POST",
     "path": "/ramp/moneygram/session",
     "price": "0",
-    "description": "Create MoneyGram sandbox session (on-ramp / off-ramp)."
+    "description": "Create a sandbox wallet-funding session (on-ramp / off-ramp)."
   },
   {
     "id": "status",

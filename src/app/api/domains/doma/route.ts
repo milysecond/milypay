@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   return withX402(
     req,
-    { price: "0.001", description: "Doma domains catalogue" },
+    { price: "0.001", description: "Tokenized domain catalogue" },
     async () =>
       NextResponse.json(listDomaProducts(), {
         headers: { "Cache-Control": "public, max-age=120" },

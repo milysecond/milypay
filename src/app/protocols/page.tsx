@@ -6,7 +6,7 @@ import CodeBlock from "@/components/CodeBlock";
 
 const TITLE = "Protocols - x402, MCP, MPP, OpenAPI and more | Milypay";
 const DESCRIPTION =
-  "Every open protocol Milypay speaks: x402 v2 on Solana via PayAI, MPP on Tempo, MCP, the milypay CLI and SDK, plain HTTP 402 with OpenAPI 3.1, agents.md, llms.txt and the x402 Bazaar extension.";
+  "Every open protocol Milypay speaks: x402 v2 on Solana, MPP on Tempo, MCP, the milypay CLI and SDK, plain HTTP 402 with OpenAPI 3.1, agents.md, llms.txt and the x402 Bazaar extension.";
 
 export const metadata: Metadata = withSocial({
   title: TITLE,
@@ -40,7 +40,7 @@ const SUMMARY: { id: string; name: string; role: string; status: Status; label: 
   { id: "settlement", name: "Solana stablecoins", role: "USDC, USDT, AUDD, AUDM, dAUD on one challenge", status: "live", label: "Live" },
   { id: "base", name: "x402 on Base", role: "USDC and AUDM on Base mainnet (eip155:8453), same challenge", status: "live", label: "Live · second network" },
   { id: "mpp", name: "MPP (Tempo)", role: "Second payment rail, opt-in", status: "live", label: "Live · opt-in" },
-  { id: "ring", name: "Helius Rings", role: "Private payments: confidential, not anonymous (USDC, AUDD)", status: "scaffold", label: "Beta" },
+  { id: "ring", name: "Private payments", role: "Confidential, not anonymous (USDC, AUDD)", status: "scaffold", label: "Beta" },
   { id: "mcp", name: "MCP", role: "Tools for Claude, Cursor and any MCP client", status: "live", label: "Live · stdio" },
   { id: "cli", name: "milypay CLI", role: "One command per dataset", status: "live", label: "Live" },
   { id: "sdk", name: "milypay-sdk", role: "Typed TypeScript client", status: "live", label: "Live" },
@@ -160,7 +160,7 @@ AUDM  0xeDEd6ae915B129B67A4ad49901518F2736427063    amount 2000000000000000  (18
 # Your wallet picks whichever it holds. Live list:
 curl https://milypay.xyz/api/status   # payments.solana.assets, payments.base.assets`;
 
-const BASE_CODE = `# Base entries in accepts[] (x402 v2, scheme exact, PayAI facilitator)
+const BASE_CODE = `# Base entries in accepts[] (x402 v2, scheme exact, x402 facilitator)
 {
   "scheme": "exact",
   "network": "eip155:8453",
@@ -265,10 +265,9 @@ const BAZAAR_CODE = `// Inside every decoded PAYMENT-REQUIRED challenge
 
 const SOLANA_AI_LINKS: { href: string; label: string; desc: string }[] = [
   { href: "https://solana.ai", label: "solana.ai", desc: "The Solana Foundation's home for AI on Solana." },
-  { href: "https://solana.ai/#products", label: "Solana AI products", desc: "Confidential Compute, pay.sh, Payment Channels, the Developer Platform and the AI Toolkit." },
+  { href: "https://solana.ai/#products", label: "Solana AI products", desc: "Confidential Compute, Payment Channels, the Developer Platform and the AI Toolkit." },
   { href: "https://solana.com/x402", label: "x402 on Solana", desc: "Solana's x402 overview, linked from solana.ai." },
   { href: "https://github.com/solana-foundation/x402", label: "solana-foundation/x402", desc: "The Foundation's x402 source." },
-  { href: "https://pay.sh", label: "pay.sh", desc: "Give an agent a Solana wallet and it pays per call in USDC." },
   { href: "https://mcp.solana.com", label: "Solana MCP", desc: "The remote Solana Developer MCP for your IDE." },
   { href: "https://solana.com/agent-registry", label: "Agent Registry", desc: "Register and discover agents on Solana." },
   { href: "https://github.com/solana-foundation/awesome-solana-ai", label: "awesome-solana-ai", desc: "The Foundation's curated list of Solana AI tools." },
@@ -341,16 +340,14 @@ export default function ProtocolsPage() {
           <Protocol
             id="x402"
             kicker="Default rail"
-            title="x402 v2 on Solana, via PayAI"
+            title="x402 v2 on Solana"
             status={{ s: "live", label: "Live · default" }}
             why="Payment is the authentication. An agent can call a Milypay endpoint it has never seen before, read the price from the 402, pay a fraction of a cent and get the data in the same request. No signup, no key to store or rotate."
             code={X402_CODE}
             codeLabel="Request → 402 → pay → data"
             links={[
               { href: "https://x402.org", label: "x402.org" },
-              { href: "https://github.com/coinbase/x402/blob/main/specs/x402-specification-v2.md", label: "x402 v2 spec" },
               { href: "https://www.rfc-editor.org/rfc/rfc9110#name-402-payment-required", label: "RFC 9110 · 402" },
-              { href: "https://docs.payai.network/x402", label: "PayAI facilitator docs" },
             ]}
           >
             <p>
@@ -363,15 +360,14 @@ export default function ProtocolsPage() {
             <p>
               Your wallet signs the transfer and retries with <code>PAYMENT-SIGNATURE</code>{" "}
               (x402 v2). The older v1 <code>X-PAYMENT</code> header is accepted too. Milypay
-              verifies the payment with the{" "}
-              <a href="https://payai.network" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">PayAI</a>{" "}
-              facilitator, serves the data, then settles on-chain and returns the receipt in{" "}
-              <code>PAYMENT-RESPONSE</code> and <code>X-Milypay-Tx</code>.
+              verifies the payment with the x402 facilitator, serves the data, then settles
+              on-chain and returns the receipt in <code>PAYMENT-RESPONSE</code> and{" "}
+              <code>X-Milypay-Tx</code>.
             </p>
             <p>
-              Network fees are sponsored. The challenge&rsquo;s <code>extra.feePayer</code> is PayAI&rsquo;s
-              current fee payer, read live from the facilitator&rsquo;s <code>/supported</code>{" "}
-              endpoint, so the agent never needs SOL for gas, only the stablecoin it pays with.
+              Network fees are sponsored. The challenge&rsquo;s <code>extra.feePayer</code> is the
+              facilitator&rsquo;s current fee payer, read live from <code>/supported</code>, so the
+              agent never needs SOL for gas, only the stablecoin it pays with.
             </p>
           </Protocol>
 
@@ -407,19 +403,18 @@ export default function ProtocolsPage() {
             kicker="Second network"
             title="x402 on Base: USDC and AUDM"
             status={{ s: "live", label: "Live · second network" }}
-            why="EVM agents already hold USDC on Base, and Macropod's AUDM lives there too. Listing Base next to Solana lets those agents pay Milypay without bridging, in USD or in AUD."
+            why="EVM agents already hold USDC or AUDM on Base. Listing Base next to Solana lets those agents pay Milypay without bridging, in USD or in AUD."
             code={BASE_CODE}
             codeLabel="Base accepts[] for a 0.002 call"
             links={[
-              { href: "https://docs.payai.network/x402/supported-networks", label: "PayAI supported networks" },
-              { href: "https://www.macropod.com/resources/audm-hops-onto-base/", label: "AUDM on Base" },
-              { href: "https://developers.circle.com/stablecoins/usdc-contract-addresses", label: "USDC contract addresses" },
+              { href: "/stables", label: "AUD stablecoin reference" },
+              { href: "https://milypay.xyz/api/status", label: "Live payment rails" },
             ]}
           >
             <p>
               Every 402 also lists two entries on Base mainnet (<code>eip155:8453</code>), verified and
-              settled by the same PayAI facilitator. <strong className="text-fg">USDC</strong> uses
-              EIP-3009 <code>transferWithAuthorization</code>: the agent signs, PayAI pays the gas.
+              settled by the same x402 facilitator. <strong className="text-fg">USDC</strong> uses
+              EIP-3009 <code>transferWithAuthorization</code>: the agent signs, and the facilitator pays the gas.
             </p>
             <p>
               <strong className="text-fg">AUDM</strong> has no EIP-3009, so its entry sets{" "}
@@ -514,8 +509,8 @@ export default function ProtocolsPage() {
         >
           <p>
             <code>npx milypay</code> covers every dataset: ABN and ASIC, ABS statistics, live
-            transit, NEM electricity prices, phone line checks, Uber quotes, domains and MoneyGram
-            wallet funding. It prints JSON to stdout.
+            transit, NEM electricity prices, phone line checks, ride quotes, domains and wallet
+            funding. It prints JSON to stdout.
           </p>
           <p>
             It uses the free demo host by default. Add <code>--api</code> and a Solana key in{" "}
@@ -629,7 +624,7 @@ export default function ProtocolsPage() {
             <p>
               That is the metadata x402 discovery indexes such as agentic.market read. A{" "}
               <code>milypayFunding</code> extension tells a wallet with no balance how to top up
-              first (MoneyGram funds the wallet; it never settles the 402).
+              first. Wallet funding never settles the 402.
             </p>
           </Protocol>
         </div>
@@ -649,9 +644,9 @@ export default function ProtocolsPage() {
                   Solana.ai
                 </a>{" "}
                 is the Solana Foundation&rsquo;s site for AI on Solana, &ldquo;Open Infrastructure for
-                Intelligence&rdquo;. It brings together Solana Confidential Compute, pay.sh, Payment
+                Intelligence&rdquo;. It brings together Solana Confidential Compute, Payment
                 Channels, the Solana Developer Platform and the Solana AI Toolkit (the Solana MCP
-                server, Solana Agent Kit, Agent Registry and Agent Skills), alongside the teams
+                server, the Agent Registry and Agent Skills), alongside the teams
                 building AI products on Solana.
               </p>
               <p>
@@ -661,9 +656,8 @@ export default function ProtocolsPage() {
               </p>
               <p>
                 Milypay is that pattern applied to Australian data. Every call is an x402 payment
-                on Solana, settled through PayAI, which appears among the ecosystem teams on
-                solana.ai. If your agent already pays per call on Solana, it can call Milypay with
-                no extra setup.
+                on Solana, settled through the x402 facilitator. If your agent already pays per call
+                on Solana, it can call Milypay with no extra setup.
               </p>
               <p className="text-xs">
                 Milypay is independent. It isn&rsquo;t listed on solana.ai and has no partnership

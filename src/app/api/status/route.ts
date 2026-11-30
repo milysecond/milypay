@@ -152,7 +152,7 @@ export async function GET(req: Request) {
         upstreams: upstreams.map((u) => ({ id: u.id, service: u.service, ok: u.ok, checkedAt: u.checkedAt })),
         pending: ["au-tracking"],
         x402: process.env.X402_ENABLED === "true",
-        moneygram: { funding: true, session: "/ramp/moneygram/session", demo: "/fund" },
+        walletFunding: { funding: true, session: "/ramp/moneygram/session", demo: "/fund" },
         payments: paymentRailsStatus(),
         hosts: {
           site: "https://milypay.xyz",
@@ -161,7 +161,7 @@ export async function GET(req: Request) {
         payTo: payTo || undefined,
         float: { usdc: floatUsdc },
         receiving: { audd: receivedAudd },
-        businessapi: {
+        extracts: {
           configured: bapi.configured,
           extracts: bapi.paidOk,
           environment: bapi.environment,

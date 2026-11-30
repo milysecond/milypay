@@ -2,7 +2,7 @@
 
 Agent-native payments and Australian data on the [x402](https://x402.org) protocol, settled in AUD stablecoins. A [Milysec](https://milysec.com) company.
 
-Milypay is the x402 service provider built for Australia. AI agents get pay-per-call access to Australian government and commercial data, settled on Solana in AUDD (default), AUDM, dAUD, USDC or USDT (or on Base in USDC or AUDM) via the [PayAI](https://docs.payai.network/x402) facilitator, and listed on [Pay.sh](https://pay.sh). No API keys, no signup.
+Milypay is the x402 service provider built for Australia. AI agents get pay-per-call access to Australian government and commercial data, settled on Solana in AUDD (default), AUDM, dAUD, USDC or USDT (or on Base in USDC or AUDM) through the x402 facilitator. No API keys, no signup.
 
 - Site: https://milypay.xyz
 - API: https://api.milypay.xyz
@@ -57,10 +57,10 @@ Package lives in [`cli/`](./cli).
 | `au-abs` | ABS Data API (SDMX): dataflows, series, CPI | Live |
 | `au-energy` | AEMO NEM wholesale price and demand, market notices | Live |
 | `au-transit` | GTFS-Realtime: SEQ, Adelaide, Victoria, NSW | Live |
-| `au-rides` | Uber price and ETA estimates (quote only) | Live |
+| `au-rides` | Ride price and ETA estimates (quote only) | Live |
 | `au-phone` | Phone line intelligence (not identity) | Live |
-| `au-check` | Checkify extras: postcode, reverse geo, names, sanctions, checksums | Live |
-| `domains` | Domain availability, quote, register (Dynadot) | Live |
+| `au-check` | Extra checks: postcode, reverse geo, names, sanctions, checksums | Live |
+| `domains` | Domain availability, quote, register | Live |
 | ~~`au-tracking`~~ | Australia Post Shipping & Tracking | Hidden until merchant key |
 
 ### Examples
@@ -82,14 +82,14 @@ curl "https://api.milypay.xyz/au-address/geocode?q=200 adelaide st brisbane"
 curl https://api.milypay.xyz/au-super/abn/65714394898
 ```
 
-**Payments are live on the API host.** A request to `https://api.milypay.xyz/...` without payment returns `HTTP 402` with a `PAYMENT-REQUIRED` challenge (AUDD by default; AUDM, dAUD, USDC and USDT also accepted on Solana, and USDC and AUDM on Base mainnet `eip155:8453`, all via the PayAI facilitator); the agent pays and retries. The same endpoints on the website host (`https://milypay.xyz/api/...`) and the live demo remain free and per-IP rate limited.
+**Payments are live on the API host.** A request to `https://api.milypay.xyz/...` without payment returns `HTTP 402` with a `PAYMENT-REQUIRED` challenge (AUDD by default; AUDM, dAUD, USDC and USDT also accepted on Solana, and USDC and AUDM on Base mainnet `eip155:8453`, all through the x402 facilitator); the agent pays and retries. The same endpoints on the website host (`https://milypay.xyz/api/...`) and the live demo remain free and per-IP rate limited.
 
 ## Stack
 
-- Next.js 16 (App Router) on Cloudflare Workers via [OpenNext](https://opennext.js.org/cloudflare)
-- Turso (libSQL) for the G-NAF address index, queried over the HTTP pipeline API
-- PayAI x402 facilitator for settlement on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base mainnet (USDC, AUDM)
-- Resend for transactional email
+- Next.js 16 (App Router) on a Workers runtime
+- libSQL for the G-NAF address index, queried over the HTTP pipeline API
+- x402 facilitator for settlement on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base mainnet (USDC, AUDM)
+- transactional email
 - Tailwind CSS v4
 
 ## Project layout
@@ -97,13 +97,13 @@ curl https://api.milypay.xyz/au-super/abn/65714394898
 ```
 src/app/                  pages (home, /demo, /stables, /contact) + metadata
 src/app/api/au-business/  ABN / ACN / name-search routes (ABR)
-src/app/api/au-address/   validate / search / geocode routes (G-NAF via Turso)
+src/app/api/au-address/   validate / search / geocode routes (G-NAF)
 src/lib/abr.ts            ABR ABN Lookup client
-src/lib/gnaf.ts           Turso/libSQL address client (FTS5)
-src/lib/x402.ts           PayAI x402 payment gate (+ per-IP throttle)
+src/lib/gnaf.ts           address client (FTS5)
+src/lib/x402.ts           x402 payment gate (+ per-IP throttle)
 public/agents.md          agent-facing API guide
 public/llms.txt           llmstxt.org discovery file
-keepwarm/                 cron Worker that keeps the Turso DB hydrated
+keepwarm/                 cron Worker that keeps the address database hydrated
 ```
 
 ## Local development
@@ -111,7 +111,7 @@ keepwarm/                 cron Worker that keeps the Turso DB hydrated
 ```bash
 pnpm install
 pnpm dev                  # Next dev server
-pnpm cf:build             # OpenNext build for Cloudflare
+pnpm cf:build             # Workers build
 pnpm cf:deploy            # build + deploy the Worker
 ```
 
@@ -123,7 +123,7 @@ Non-secret config lives in `wrangler.jsonc` (`vars`). Secrets are set with `wran
 | --- | --- |
 | `ABR_GUID` | ABN Lookup web-services authentication GUID |
 | `SFL_GUID` | Super Fund Lookup GUID (pending) |
-| `TURSO_AUTH_TOKEN` | Turso database token |
+| `TURSO_AUTH_TOKEN` | Address database token |
 | `RESEND_API_KEY` | Contact-form email |
 
 x402 settlement (when enabled): `X402_ENABLED=true`, `PAY_TO_WALLET`, `AUDD_MINT`.
@@ -248,7 +248,7 @@ POST /domains/register                pay the quoted amount via x402
 
 MCP: `domains_check`, `domains_quote`
 
-## Checks (via Checkify)
+## Extra checks
 
 ```
 GET /au-check                       catalogue                  $0.001

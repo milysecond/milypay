@@ -21,7 +21,7 @@ type StatusPayload = {
   float?: { usdc?: number };
   receiving?: { audd?: number };
   probes?: { id: string; ok: boolean; status?: number; ms?: number; error?: string }[];
-  businessapi?: { configured?: boolean; extracts?: boolean; environment?: string };
+  extracts?: { configured?: boolean; extracts?: boolean; environment?: string };
 };
 
 async function loadStatus(): Promise<StatusPayload> {

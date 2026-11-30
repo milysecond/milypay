@@ -188,12 +188,12 @@ export async function createMoneyGramSession(
 export function x402FundingHint(priceUsd?: string) {
   const demo = moneygramEnv() === "sandbox" || !moneygramHasLocalKeys();
   return {
-    moneygram: {
+    topUp: {
       enabled: true,
       demo,
       env: moneygramEnv(),
       role: "fund_wallet_before_x402",
-      note: "MoneyGram does not settle x402. On-ramp USDC into your Solana wallet, then retry with PAYMENT-SIGNATURE.",
+      note: "Wallet funding does not settle x402. Top up USDC in your Solana wallet, then retry with PAYMENT-SIGNATURE.",
       session: "https://api.milypay.xyz/ramp/moneygram/session",
       sessionPost: {
         method: "POST",

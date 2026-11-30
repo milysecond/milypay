@@ -138,7 +138,7 @@ GET /au-postage?country={code}&weight={kg} - price 0.002
 
 ## Private payments (beta)
 
-Every paid endpoint also accepts a confidential transfer. The 402 challenge lists a `private-exact` entry (rail `helius-rings`) for USDC and for AUDD, with Milypay's shielded address, the amount, and sponsored endpoints (https://api.milypay.xyz/ring/rpc, /ring/indexer, /ring/prover; rate-limited and capped per day). Send a private transfer of at least the amount, sign `milypay-ring:v1:<txSignature>` with the key that signed it, and retry with PAYMENT-SIGNATURE carrying `{txSignature, payer, signature}`. It is confidential, not anonymous: amount and asset are hidden on-chain; sender and recipient are public. A 409 with `retryable: true` means resend the same header shortly; a verified payment can be retried for the same URL for 600 seconds; each transfer pays for one served request. CLI: `milypay ring shield 0.10 --asset USDC`, then any command with `--rail ring`. Guide: https://milypay.xyz/docs/ring
+Every paid endpoint also accepts a confidential transfer. The 402 challenge lists a `private-exact` entry for USDC and for AUDD, with Milypay's shielded address, the amount, and sponsored endpoints (https://api.milypay.xyz/ring/rpc, /ring/indexer, /ring/prover; rate-limited and capped per day). Send a private transfer of at least the amount, sign `milypay-ring:v1:<txSignature>` with the key that signed it, and retry with PAYMENT-SIGNATURE carrying `{txSignature, payer, signature}`. It is confidential, not anonymous: amount and asset are hidden on-chain; sender and recipient are public. A 409 with `retryable: true` means resend the same header shortly; a verified payment can be retried for the same URL for 600 seconds; each transfer pays for one served request. CLI: `milypay ring shield 0.10 --asset USDC`, then any command with `--rail ring`. Guide: https://milypay.xyz/docs/ring
 
 ## Settlement currency
 
@@ -215,7 +215,7 @@ Prices: regions $0.001 · summary/alerts $0.002 · vehicles/trip-updates $0.003
 
 ## Rides (quote only)
 
-Uber price, ETA and product estimates. **No booking.**
+Ride price, ETA and product estimates. **No booking.**
 
 | Path | Price | Params |
 |------|-------|--------|
@@ -270,7 +270,7 @@ Price: **$0.05** / call
 
 Does **not** return caller name or person identity for anonymous x402 wallets.
 
-## Rideshare quotes (Uber estimates, quote only)
+## Rideshare quotes (quote only)
 
 No booking. Coordinates are decimal degrees (WGS84).
 
@@ -294,7 +294,7 @@ POST /domains/register                pay the quoted amount via x402
 
 MCP: `domains_check`, `domains_quote`
 
-## Checks (via Checkify)
+## Extra checks
 
 ```
 GET /au-check                       catalogue                  $0.001

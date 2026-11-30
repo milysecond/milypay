@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     gateReq,
     {
       price: chargeUsd,
-      description: `Doma register ${name} ${years}y`,
+      description: `Register tokenized domain ${name} ${years}y`,
       alwaysPaid: true,
     },
     async () => {

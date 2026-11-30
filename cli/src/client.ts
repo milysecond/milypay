@@ -54,12 +54,12 @@ function log(quiet: boolean | undefined, msg: string) {
 function fundingHintFromBody(body: unknown): string {
   if (!body || typeof body !== "object") return "";
   const b = body as Record<string, unknown>;
-  const funding = b.funding as { moneygram?: { demoUi?: string; session?: string } } | undefined;
-  const mg = funding?.moneygram;
+  const funding = b.funding as { topUp?: { demoUi?: string; session?: string } } | undefined;
+  const mg = funding?.topUp;
   if (!mg) return "";
   return [
     "",
-    "Underfunded? MoneyGram sandbox can top up USDC (does not settle x402):",
+    "Underfunded? A sandbox top-up can add USDC (does not settle x402):",
     mg.demoUi ? `  UI:  ${mg.demoUi}` : "  UI:  https://milypay.xyz/fund",
     mg.session
       ? `  API: POST ${mg.session}  {"mode":"on-ramp"}`
@@ -105,7 +105,7 @@ export async function milypayFetch(
       base = API_BASE;
       url = path.startsWith("http") ? path : withHostPath(base, path);
     }
-    log(opts.quiet, `→ ${method} ${url}  (paying privately via Helius Rings, beta — confidential, not anonymous)`);
+    log(opts.quiet, `→ ${method} ${url}  (paying privately, beta — confidential, not anonymous)`);
     const res = await ringPaidFetch(
       url,
       { method, headers, body },

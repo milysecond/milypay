@@ -206,7 +206,7 @@ export default function LazorkitPage() {
                 authorization layer in this stack, not as a finished product the
                 founder personally guarantees, and not as a wallet integration
                 already running inside milypay.xyz. The live Milypay app settles
-                x402 payments via PayAI; a LazorKit wallet is not wired into
+                x402 payments through the facilitator; a LazorKit wallet is not wired into
                 production today.
               </p>
               <p>

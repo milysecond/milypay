@@ -127,8 +127,8 @@ async function guard(env: Env, kind: "proof" | "read", ip: string): Promise<Resp
   const c = await bump(env, kind, ip);
   const capAll = Number(kind === "proof" ? env.RING_PROOF_DAILY_CAP || 300 : env.RING_READ_DAILY_CAP || 50000);
   const capIp = Number(kind === "proof" ? env.RING_PROOF_IP_DAILY_CAP || 30 : env.RING_READ_IP_DAILY_CAP || 3000);
-  if (c.ip > capIp) return capped(`Daily ${kind} cap per client reached on Milypay's sponsored proxy. Use your own Helius endpoint.`);
-  if (c.all > capAll) return capped(`Milypay's sponsored ${kind} budget for today is used up. Use your own Helius endpoint or retry tomorrow (UTC).`);
+  if (c.ip > capIp) return capped(`Daily ${kind} cap per client reached on Milypay's sponsored proxy.`);
+  if (c.all > capAll) return capped(`Milypay's sponsored ${kind} budget for today is used up. Retry tomorrow (UTC).`);
   return null;
 }
 

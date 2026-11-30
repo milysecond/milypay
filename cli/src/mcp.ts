@@ -624,7 +624,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
       "lookup_phone",
       {
-        description: "Phone line intelligence (Twilio): valid, country, line type (mobile/landline/voip), carrier. NOT personal identity or caller name. Accepts E.164 (+61…) or AU 04…",
+        description: "Phone line intelligence: valid, country, line type (mobile/landline/voip), carrier. NOT personal identity or caller name. Accepts E.164 (+61…) or AU 04…",
         inputSchema: {
           number: z.string().describe("E.164 phone e.g. +614****5678 or AU mobile 0412345678"),
         },
@@ -635,7 +635,7 @@ export async function startMcpServer(): Promise<void> {
     server.registerTool(
       "domains_check",
     {
-      description: "Check DNS domain availability via Dynadot (x402 catalogue).",
+      description: "Check DNS domain availability (x402 catalogue).",
       inputSchema: { name: z.string() },
     },
     async ({ name }: { name: string }) => runJson(`/domains/check?name=${encodeURIComponent(name)}`),
@@ -655,7 +655,7 @@ export async function startMcpServer(): Promise<void> {
     "rides_quote",
       {
         description:
-          "Uber ride PRICE estimates only (no booking). start/end lat/lng. Returns product prices and surge.",
+          "Ride PRICE estimates only (no booking). start/end lat/lng. Returns product prices and surge.",
         inputSchema: {
           start_lat: z.number(),
           start_lng: z.number(),
@@ -679,7 +679,7 @@ export async function startMcpServer(): Promise<void> {
     server.registerTool(
       "rides_eta",
       {
-        description: "Uber pickup ETA estimates only (no booking).",
+        description: "Pickup ETA estimates only (no booking).",
         inputSchema: {
           start_lat: z.number(),
           start_lng: z.number(),
@@ -699,7 +699,7 @@ export async function startMcpServer(): Promise<void> {
     server.registerTool(
       "rides_products",
       {
-        description: "Uber products available at a lat/lng (no booking).",
+        description: "Ride products available at a lat/lng (no booking).",
         inputSchema: { lat: z.number(), lng: z.number() },
       },
       async ({ lat, lng }) =>
@@ -709,7 +709,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_postcode",
     {
-      description: "Suburbs in an AU/NZ postcode (Checkify).",
+      description: "Suburbs in an AU/NZ postcode.",
       inputSchema: { postcode: z.string(), country: z.string().optional() },
     },
     async ({ postcode, country }) => {
@@ -751,7 +751,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_email",
     {
-      description: "Email format/MX/deliverability (Checkify).",
+      description: "Email format, MX, and deliverability.",
       inputSchema: { email: z.string() },
     },
     async ({ email }) => runJson(`/au-check/email?email=${encodeURIComponent(email)}`),
@@ -760,13 +760,13 @@ export async function startMcpServer(): Promise<void> {
   // --- Checkify extras (all /au-check routes) ---
   server.registerTool(
     "check_catalogue",
-    { description: "Checkify extras catalogue (postcode, reverse geo, names, sanctions, checksums).", inputSchema: {} },
+    { description: "Extra checks catalogue (postcode, reverse geo, names, sanctions, checksums).", inputSchema: {} },
     async () => runJson(`/au-check`),
   );
   server.registerTool(
     "check_reverse",
     {
-      description: "Reverse geocode a lat/lng to the nearest Australian address (Checkify).",
+      description: "Reverse geocode a lat/lng to the nearest Australian address.",
       inputSchema: { lat: z.number(), lng: z.number() },
     },
     async ({ lat, lng }) =>
@@ -774,12 +774,12 @@ export async function startMcpServer(): Promise<void> {
   );
   server.registerTool(
     "check_suburb",
-    { description: "Suburb / locality autocomplete (Checkify).", inputSchema: { q: z.string() } },
+    { description: "Suburb / locality autocomplete.", inputSchema: { q: z.string() } },
     async ({ q }) => runJson(`/au-check/suburb?${new URLSearchParams({ q })}`),
   );
   server.registerTool(
     "check_activity",
-    { description: "ANZSIC / business activity search (Checkify).", inputSchema: { q: z.string() } },
+    { description: "ANZSIC / business activity search.", inputSchema: { q: z.string() } },
     async ({ q }) => runJson(`/au-check/activity?${new URLSearchParams({ q })}`),
   );
   server.registerTool(
@@ -888,12 +888,12 @@ export async function startMcpServer(): Promise<void> {
   );
   server.registerTool(
     "rides_catalogue",
-    { description: "Rides catalogue (Uber quote-only, no booking).", inputSchema: {} },
+    { description: "Rides catalogue (quote only, no booking).", inputSchema: {} },
     async () => runJson(`/au-rides`),
   );
   server.registerTool(
     "domains_catalogue",
-    { description: "Domain catalogue (Dynadot x402 register proxy).", inputSchema: {} },
+    { description: "Domain catalogue.", inputSchema: {} },
     async () => runJson(`/domains`),
   );
   server.registerTool(
@@ -906,7 +906,7 @@ export async function startMcpServer(): Promise<void> {
     "moneygram_status",
     {
       description:
-        "MoneyGram funding status for pre-x402 wallet top-up. MoneyGram does NOT settle x402 — it funds USDC so you can pay. Demo UI: https://milypay.xyz/fund",
+        "Wallet funding status for a pre-x402 top-up. Funding does NOT settle x402 — it adds USDC so you can pay. Demo UI: https://milypay.xyz/fund",
       inputSchema: {},
     },
     async () => runJson(`/ramp/moneygram`),
@@ -916,7 +916,7 @@ export async function startMcpServer(): Promise<void> {
     "moneygram_session",
     {
       description:
-        "Create a MoneyGram Ramps sandbox session. Returns widgetUrl + sessionToken. Open widget to on-ramp USDC into a Solana wallet, then retry paid x402 calls. mode=on-ramp (fund) or off-ramp (cash out).",
+        "Create a sandbox wallet-funding session. Returns widgetUrl + sessionToken. Open the widget to add USDC to a Solana wallet, then retry paid x402 calls. mode=on-ramp (fund) or off-ramp (cash out).",
       inputSchema: {
         mode: z
           .enum(["on-ramp", "off-ramp"])
@@ -941,7 +941,7 @@ export async function startMcpServer(): Promise<void> {
 
   // --- Helius Rings private payments (beta; confidential, not anonymous) ---
   const RING_NOTE =
-    " Helius Rings (beta): amount and asset hidden on-chain; sender and recipient public. Needs Node >= 22.12 and @milypay/ring.";
+    " Private payments (beta): amount and asset hidden on-chain; sender and recipient public. Needs Node >= 22.12 and @milypay/ring.";
   const ringAsset = z.enum(["USDC", "AUDD"]).optional().describe("USDC (default) or AUDD");
   const wrap = async (fn: () => Promise<unknown>) => {
     try {
@@ -953,7 +953,7 @@ export async function startMcpServer(): Promise<void> {
 
   server.registerTool(
     "ring_status",
-    { description: "Your Helius Rings identity: Solana address, shielded address, sponsored endpoints." + RING_NOTE, inputSchema: {} },
+    { description: "Your private-payment identity: Solana address, shielded address, sponsored endpoints." + RING_NOTE, inputSchema: {} },
     async () => wrap(() => ringStatus()),
   );
 

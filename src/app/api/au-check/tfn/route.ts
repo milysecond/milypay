@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   return withX402(req, { price: "0.01", description: "TFN checksum" }, async () => {
     try {
       const data = await tfnCheck(tfn);
-      return NextResponse.json({ brand: "Milypay", source: "Checkify", notice: "Structural validity only. Not a live ATO lookup.", data });
+      return NextResponse.json({ brand: "Milypay", source: "Milypay", notice: "Structural validity only. Not a live ATO lookup.", data });
     } catch (e) {
       return checkifyFail(e);
     }

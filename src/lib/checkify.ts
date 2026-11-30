@@ -58,10 +58,10 @@ async function ckGet(path: string, qs: Record<string, string | number | undefine
 export function checkifyCatalogue() {
   return {
     brand: "Milypay",
-    provider: "Checkify",
-    docs: "https://checkify.com.au/developers",
+    provider: "Milypay",
+    docs: "https://milypay.xyz/agents.md",
     configured: checkifyConfigured(),
-    note: "x402 wrapper. Checkify units billed to Milypay. TFN/Director ID are checksums only — not live registry lookups.",
+    note: "Extra checks. TFN and Director ID are checksums only — not live registry lookups.",
     endpoints: [
       { path: "/au-check/postcode", price: "0.01", desc: "Suburbs in a postcode (AU/NZ)" },
       { path: "/au-check/reverse", price: "0.01", desc: "Reverse geocode lat/lng → nearest address" },

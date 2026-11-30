@@ -67,7 +67,7 @@ export default function RingDocs() {
 
         <h2 className="mt-10 text-2xl font-semibold">How it works</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-6 text-muted">
-          <li>Call any endpoint on api.milypay.xyz. The 402 challenge lists the usual <code>exact</code> entries plus one <code>private-exact</code> entry (rail <code>helius-rings</code>) per ring asset.</li>
+          <li>Call any endpoint on api.milypay.xyz. The 402 challenge lists the usual <code>exact</code> entries plus one <code>private-exact</code> entry per asset.</li>
           <li>Shield funds into your ring balance once, then send a private transfer of at least <code>amount</code> to the advertised <code>shieldedAddress</code>.</li>
           <li>Sign <code>milypay-ring:v1:&lt;txSignature&gt;</code> with the key that signed the transfer and retry with <code>PAYMENT-SIGNATURE</code>.</li>
           <li>Milypay decrypts the transfer with its viewing key, checks the amount, then serves the response. Each transfer pays for one request.</li>

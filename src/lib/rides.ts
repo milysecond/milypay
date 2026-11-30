@@ -28,7 +28,7 @@ export function listRideProducts() {
     mode: "quote_only",
     note: "Price and time estimates only. No ride booking.",
     configured: uberConfigured(),
-    network: "Uber Rides API v1.2",
+    network: "quote_only",
     endpoints: [
       {
         path: "/au-rides",
@@ -371,7 +371,7 @@ export function errorToResponse(e: unknown): { status: number; body: Record<stri
   return {
     status,
     body: {
-      error: err.message || "Uber rides error",
+      error: err.message && !/uber/i.test(err.message) ? err.message : "Ride estimate rejected",
       code: err.code || "rides_error",
       brand: "Milypay",
       mode: "quote_only",

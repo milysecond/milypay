@@ -2,7 +2,7 @@
 
 Per-call record of settled x402 payments. The row is written in `writeGstLedger` inside `src/lib/x402.ts` after a successful settle on the exact scheme, and after a successful private-exact serve. Free demo calls are not recorded. A ledger failure is logged and does not void a payment that has already settled.
 
-`docs/gst-stablecoin-payments.md` was not in the repository. The columns follow the treatment named for that note: GST is recognised at the on-chain transfer, the consideration is valued in AUD, AUD-pegged stables are taken at par, USD-pegged stables keep the source amount and the FX rate, and a month can be batched into one summary per payer. The open items at the bottom are the questions that treatment still leaves for a tax agent. They are not a quote from a missing memo.
+`docs/gst-stablecoin-payments.md` was not in the repository. A search of every local and remote branch, every commit, and GitHub code and commit search on 2026-11-30 still found no copy of that file. The columns follow the treatment named for that note: GST is recognised at the on-chain transfer, the consideration is valued in AUD, AUD-pegged stables are taken at par, USD-pegged stables keep the source amount and the FX rate, and a month can be batched into one summary per payer. The open items at the bottom are the questions that treatment still leaves for a tax agent. They are not a quote from a missing memo.
 
 ## Table
 

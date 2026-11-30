@@ -2,7 +2,7 @@
 
 Terminal client for [Milypay](https://milypay.xyz) — Australian data over [x402](https://x402.org).
 
-`milypay@0.3.0` on npm adds Base mainnet payments (`--network base`), number plates, and Helius Rings (`milypay ring`).
+`milypay@0.3.0` on npm adds Base mainnet payments (`--network base`), number plates, and private payments (`milypay ring`).
 
 ```bash
 # free demo host (rate-limited, no wallet)
@@ -43,13 +43,13 @@ npx milypay <command>
 | `milypay transit regions` · `milypay transit <seq\|sa\|vic\|nsw> [vehicles\|trips\|alerts\|summary]` | GTFS-RT feeds |
 | `milypay nem [region]` · `milypay energy notices\|catalogue` | AEMO NEM |
 | `milypay phone <number>` | Phone line intel |
-| `milypay check <postcode\|reverse\|suburb\|activity\|company-name\|business-name\|sanctions\|director-id\|tfn\|email> <value>` | Checkify extras |
+| `milypay check <postcode\|reverse\|suburb\|activity\|company-name\|business-name\|sanctions\|director-id\|tfn\|email> <value>` | Extra checks |
 | `milypay asic search <name>` | ASIC extract search (UAT test mode) |
 | `milypay asic company\|business <nni>` | Details + purchasable flags |
 | `milypay asic purchase <nni> [--type current\|historical]` | Buy extract (paid, POST) |
 | `milypay asic status\|extract <id> --token <t> [--out f.pdf]` | Status / download |
 | `milypay status` · `milypay stats` | Health / usage |
-| `milypay fund status\|session` | MoneyGram pre-fund (sandbox) |
+| `milypay fund status\|session` | Wallet funding (sandbox) |
 | `milypay domains check\|quote <name>` | DNS check/quote |
 | `milypay rides quote -33.87 151.21 -33.90 151.20` | Uber estimates (no booking) |
 | `milypay call /path` | Raw path |

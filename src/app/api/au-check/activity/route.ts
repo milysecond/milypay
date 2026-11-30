@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   return withX402(req, { price: "0.005", description: `ANZSIC ${q.slice(0, 24)}` }, async () => {
     try {
       const data = await activitySearch(q, url.searchParams.get("limit") || undefined);
-      return NextResponse.json({ brand: "Milypay", source: "Checkify", q, data });
+      return NextResponse.json({ brand: "Milypay", source: "Milypay", q, data });
     } catch (e) {
       return checkifyFail(e);
     }

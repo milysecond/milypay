@@ -283,7 +283,7 @@ function paymentRequired(
       ...(ringEnabled() ? { privateRail: ringSummary() } : {}),
       ...(reason ? { paymentError: reason } : {}),
       howToPay: {
-        step1: "If wallet USDC is low, POST /ramp/moneygram/session (or open /fund) to on-ramp via MoneyGram sandbox",
+        step1: "If wallet USDC is low, open /fund to top up, then retry",
         step2: baseEnabled()
           ? "Wait for USDC in your Solana wallet, or pay from a Base (eip155:8453) wallet holding USDC or AUDM"
           : "Wait for USDC in your Solana wallet",
@@ -501,7 +501,7 @@ export async function withX402(
   // --- Helius Rings private rail (beta): private-exact payload ---
   if (isRingPayload(payload)) {
     if (!ringEnabled()) {
-      return paymentRequired(req, opts.price, opts.description, feePayer, "private-exact (helius-rings) is not enabled");
+      return paymentRequired(req, opts.price, opts.description, feePayer, "private payments are not enabled");
     }
     return ringGate(req, opts, payload, feePayer, handler);
   }

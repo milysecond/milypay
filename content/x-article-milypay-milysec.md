@@ -38,7 +38,7 @@ Four paths, same backend:
 
 ## Settlement
 
-- Network: Solana via PayAI facilitator
+- Network: Solana through the x402 facilitator
 - AUD-native: AUDD, AUDM, dAUD
 - Also accepted: USDC, USDT
 - Receipts on-chain

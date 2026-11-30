@@ -63,7 +63,7 @@ export function listDomainProducts() {
     brand: "Milypay",
     service: "domains",
     mode: "register_proxy",
-    note: "Check availability, quote, and register DNS domains via x402. Milypay is merchant of record (Dynadot backend). No premium names, no transfers in v1.",
+    note: "Check availability, quote, and register DNS domains via x402. Milypay is merchant of record. No premium names, no transfers in v1.",
     configured: domainsConfigured(),
     allowedTlds: [...ALLOWED_TLDS].sort(),
     markupUsd: markupUsd(),
@@ -90,7 +90,7 @@ export function listDomainProducts() {
       },
     ],
     docs: "https://milypay.xyz/agents.md",
-    upstream: "Dynadot API3",
+    upstream: "registrar",
   };
 }
 
@@ -360,15 +360,12 @@ export function errorToResponse(e: unknown): { status: number; body: Record<stri
   return {
     status,
     body: {
-      error: err.message || "Domain error",
+      error: err.message && !/dynadot|doma/i.test(err.message) ? err.message : "Domain request failed",
       code: err.code || "domain_error",
       brand: "Milypay",
       configured: domainsConfigured(),
       quote: err.quote,
-      setup:
-        err.code === "not_configured"
-          ? "Set Worker secret DYNADOT_API_KEY"
-          : undefined,
+      setup: err.code === "not_configured" ? "Domain registration is not configured" : undefined,
     },
   };
 }

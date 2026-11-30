@@ -1,14 +1,14 @@
-# Helius Rings private rail (beta) — MIL-7 notes
+# Private payments (beta) — MIL-7 notes
 
 Status: live on mainnet, beta. Labelled "confidential, not anonymous" (sender and recipient public; asset and amount hidden).
 
 ## Architecture
-- 402 `accepts[]` adds `private-exact` entries (rail `helius-rings`, USDC + AUDD) after the `exact` entries.
+- 402 `accepts[]` adds `private-exact` entries (USDC + AUDD) after the `exact` entries.
 - `src/lib/x402.ts` `ringGate`: verify -> handler -> mark served (or release on failure).
 - Private Worker `milypay-ring` (service binding `RING`): viewing-key (watch-only) decrypt, payer ed25519 binding
   over `milypay-ring:v1:<txSignature>`, D1 table `ring_payments` (replay + 600s retry window + 60s leases),
   sponsored allow-listed proxy at `api.milypay.xyz/ring/{rpc,indexer,prover}` with rate limits and daily caps.
-- Replay store is Cloudflare D1 (`milypay-ring`), not Turso (all Turso tokens were read-only).
+- Replay store is a D1 database (`milypay-ring`). The address database tokens were read-only, so they are not used here.
 - Merchant identity `9gfoX7ojkdXZ5gp7iDGPtHQHvot82eGvQisPBArpG5ni`; spending seed offline on the Mac
   (`~/.milypay/ring/merchant-spending.json`, chmod 600); only `RING_VIEWING_KEY` is a Worker secret.
 

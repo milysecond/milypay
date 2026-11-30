@@ -113,11 +113,11 @@ Commands:
   asic status <id> --token <t>     Extract status (buyer token from purchase)
   asic extract <id> --token <t> [--pdf] [--out file.pdf]
   status | stats                   Service health / usage
-  fund|moneygram [status|session]  MoneyGram wallet funding (pre-x402)
+  fund|moneygram [status|session]  Wallet funding (pre-x402)
   domains check|quote <name>       DNS availability / quote
-  rides quote|eta|products …       Uber estimates (quote-only)
+  rides quote|eta|products …       Ride estimates (quote-only)
   whoami                           Show configured wallet
-  ring address                     Your Helius Rings identity + shielded address (beta)
+  ring address                     Your private-payment identity + shielded address (beta)
   ring balance [--asset USDC]      Private ring balances + public SOL
   ring shield <amount> [--asset USDC|AUDD] [--simulate]   Public -> private (spends funds unless --simulate)
   ring unshield <amount> [--asset USDC|AUDD] [--to <addr>] Private -> public
@@ -143,7 +143,7 @@ Flags:
   --rpc <url>     Solana RPC for x402 payments
   --network base  Pay on Base mainnet (eip155:8453) with MILYPAY_EVM_PRIVATE_KEY
   --asset AUDM    Base asset: USDC (default, EIP-3009) or AUDM (Permit2, gasless permit)
-  --rail ring     Pay privately with Helius Rings (beta; confidential, not anonymous;
+  --rail ring     Pay privately (beta; confidential, not anonymous;
                   Node >= 22.12 + optional @milypay/ring). --ring-asset USDC|AUDD
   --json, -j      Pretty JSON (default for data commands)
   --quiet, -q     Suppress stderr progress

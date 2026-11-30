@@ -25,7 +25,7 @@ const SERVICE_OFFERS: { name: string; price: string; description: string }[] = [
   { name: "ABS statistics", price: "0.002", description: "Australian Bureau of Statistics dataflows, series and headline CPI (ABS Data API)." },
   { name: "AEMO NEM electricity", price: "0.002", description: "Live wholesale electricity price and demand for NSW1, QLD1, SA1, TAS1 and VIC1 (AEMO)." },
   { name: "Australian public transport (GTFS-Realtime)", price: "0.003", description: "Live vehicle positions, trip updates, alerts and feed summaries for SEQ, Adelaide, Victoria and NSW." },
-  { name: "Rideshare quotes", price: "0.01", description: "Uber price and pickup-time estimates between Australian coordinates (quote only, no booking)." },
+  { name: "Rideshare quotes", price: "0.01", description: "Ride price and pickup-time estimates between Australian coordinates (quote only, no booking)." },
 ];
 
 const ORG_JSONLD = {
