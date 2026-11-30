@@ -52,7 +52,7 @@ Package lives in [`cli/`](./cli).
 | `au-super` | Super Fund Lookup (ATO) | Live |
 | `au-weather` | Open-Meteo (BOM ACCESS-G), by address or coordinate | Live |
 | `au-postage` | Australia Post (PAC), parcel rates between postcodes | Live |
-| `au-company-report` | Official ASIC company extract (DSP) | Live |
+| `au-company-report` | Official Australian company extract | Live (A$18 current, A$30 historical) |
 | `au-bsb` | BSB directory (AusPayNet) | Live |
 | `au-abs` | ABS Data API (SDMX): dataflows, series, CPI | Live |
 | `au-energy` | AEMO NEM wholesale price and demand, market notices | Live |

@@ -29,7 +29,7 @@ export async function GET() {
         { method: "GET", path: "/au-asic-extract/extract/{extractId}?token=&pdf=1", price: "0 (buyer token)" },
       ],
       pricingNote:
-        "Test prices only. Production pricing will exceed Acceleon's A$12 (current) / A$23 (current + historical) per-extract cost.",
+        "Test prices only. Intended live prices: A$18 current, A$30 historical, A$38 person.",
     },
     { headers: { "Cache-Control": "public, max-age=300" } },
   );

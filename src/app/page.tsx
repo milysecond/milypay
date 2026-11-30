@@ -25,9 +25,9 @@ const SERVICES: {
   },
   {
     tag: "au-company-report",
-    title: "ASIC company report",
-    desc: "Official ASIC extract: directors, secretaries, shareholders, charges, registered office. Not in free open data; paid DSP only. Basic ACN/name lookups stay free-gov.",
-    price: "from $12 / extract",
+    title: "Australian company extract",
+    desc: "Official company extract: directors, secretaries, shareholders, charges, registered office. Not in free open data; paid product. Basic ACN/name lookups stay on the free government dataset.",
+    price: "from A$18 / extract",
   },
   {
     tag: "au-address",
@@ -199,7 +199,7 @@ const AGENT_SYSTEM_PROMPT = `You can use Milypay. Free demo (throttled): https:/
 - Business name search: /au-business/search?name={name}
 - Company (ASIC open data) by ACN: /au-company/acn/{acn}
 - Company name search: /au-company/search?name={name}
-- Official ASIC extract (paid; not free gov data): /au-company-report?acn={acn}
+- Official Australian company extract (paid; not free government data): /au-company-report?acn={acn} — A$18 current, A$30 historical
 - Super fund by ABN: /au-super/abn/{abn}
 - Validate or geocode an address: /au-address/validate?q={address}
 - Weather for an address: /au-weather?q={address}

@@ -13,7 +13,7 @@ const manifest = await res.json();
 
 // Free / token-gated routes that the paid-only manifest does not list.
 const FREE = [
-  { method: "GET", path: "/au-asic-extract", price: "0", description: "ASIC extract catalogue (Acceleon UAT test mode)." },
+  { method: "GET", path: "/au-asic-extract", price: "0", description: "Australian company extract catalogue (test mode)." },
   { method: "GET", path: "/au-asic-extract/status/{id}?token={token}", price: "0", description: "Extract status (buyer token from purchase)." },
   { method: "GET", path: "/au-asic-extract/extract/{id}?token={token}", price: "0", description: "Download extract JSON / PDF (buyer token from purchase)." },
   { method: "GET", path: "/ramp/moneygram", price: "0", description: "MoneyGram funding status (pre-x402 wallet top-up)." },

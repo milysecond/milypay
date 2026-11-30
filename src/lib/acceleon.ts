@@ -14,11 +14,11 @@ import { NextResponse } from "next/server";
 
 export const ACCELEON_ENV = "UAT" as const;
 export const UAT_NOTICE =
-  "TEST MODE: Acceleon UAT. Search and details reflect the ASIC register, but extract contents are dummy test data (e.g. 'SAMPLE ORGANISATION NAME'). Not a live ASIC extract.";
+  "TEST MODE. Search and details reflect the company register, but extract contents are dummy test data (e.g. 'SAMPLE ORGANISATION NAME'). Not a live official extract.";
 export const ATTRIBUTION = "Source: ASIC via Acceleon ASIC Web API (UAT test environment)";
 
 /** Test-mode x402 prices (USD-equivalent stables). Intended prod pricing must exceed
- * Acceleon's A$12 (current) / A$23 (current + historical) cost. */
+ * Intended live retail: A$18 current, A$30 historical, A$38 person. */
 export const PRICES = {
   search: "0.005",
   details: "0.005",
@@ -273,7 +273,7 @@ export function relayFail(e: unknown) {
     );
   }
   console.error("acceleon error", e instanceof Error ? e.message : "error");
-  return NextResponse.json({ error: "ASIC extract service error", environment: ACCELEON_ENV }, { status: 502 });
+  return NextResponse.json({ error: "Company extract service error", environment: ACCELEON_ENV }, { status: 502 });
 }
 
 export function okJson(body: Record<string, unknown>, extraHeaders?: Record<string, string>) {

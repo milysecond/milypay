@@ -30,7 +30,7 @@ npx milypay <command>
 | `milypay acn <acn>` | ABR business by ACN |
 | `milypay business search <name>` | ABN name search |
 | `milypay company <acn\|name>` | ASIC open-data company |
-| `milypay company-report <acn>` | Official ASIC extract |
+| `milypay company-report <acn>` | Official Australian company extract (A$18 current, A$30 historical on the paid API) |
 | `milypay plates <combo> [--state VIC\|WA\|ALL] [--vehicle car\|motorcycle\|trailer]` | Number plate availability |
 | `milypay address validate\|search\|geocode <q>` | G-NAF |
 | `milypay super <abn>` | Super fund (ATO) |
@@ -44,7 +44,7 @@ npx milypay <command>
 | `milypay nem [region]` · `milypay energy notices\|catalogue` | AEMO NEM |
 | `milypay phone <number>` | Phone line intel |
 | `milypay check <postcode\|reverse\|suburb\|activity\|company-name\|business-name\|sanctions\|director-id\|tfn\|email> <value>` | Checkify extras |
-| `milypay asic search <name>` | ASIC extract search (Acceleon, UAT test mode) |
+| `milypay asic search <name>` | Australian company extract search (test mode) |
 | `milypay asic company\|business <nni>` | Details + purchasable flags |
 | `milypay asic purchase <nni> [--type current\|historical]` | Buy extract (paid, POST) |
 | `milypay asic status\|extract <id> --token <t> [--out f.pdf]` | Status / download |

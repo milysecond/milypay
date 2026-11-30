@@ -290,12 +290,12 @@ export default function CompanyDemo({ initialAcn }: { initialAcn?: string | null
                   onClick={() => void orderExtract(company.acn)}
                   className="btn-primary disabled:opacity-40"
                 >
-                  {extractLoading ? "Ordering extract..." : "Get ASIC company extract (sandbox)"}
+                  {extractLoading ? "Ordering extract..." : "Get Australian company extract (sandbox)"}
                 </button>
                 <p className="text-xs text-muted">
                   Official extract via <code className="text-fg">/au-company-report</code>. This
                   site uses Business API <strong>test</strong> keys (free sandbox PDF). Live
-                  extracts: <code className="text-fg">api.milypay.xyz</code> · $12 · x402.
+                  extracts: <code className="text-fg">api.milypay.xyz</code> · A$18 current / A$30 historical · x402.
                 </p>
               </div>
               {extractError && (

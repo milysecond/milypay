@@ -115,7 +115,7 @@ endpoints:
             - price_usd: 0.002
   - method: GET
     path: "au-company-report"
-    description: "Official ASIC company extract (paid DSP)"
+    description: "Official Australian company extract (A$18 current, A$30 historical)"
     metering:
       dimensions:
         - direction: usage

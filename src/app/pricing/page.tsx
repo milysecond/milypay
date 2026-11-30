@@ -17,7 +17,7 @@ const ROWS: { name: string; demo: string; paid: string; href: string }[] = [
   { name: "BSB", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/bsb-api" },
   { name: "ABS CPI / series", demo: "Free (throttled)", paid: "0.002–0.005 AUDD", href: "/docs#abs" },
   { name: "Phone line intel", demo: "Free (throttled)", paid: "0.05 AUDD", href: "/docs#phone" },
-  { name: "ASIC extract", demo: "Sandbox on apex", paid: "Always paid", href: "/docs#company-report" },
+  { name: "Australian company extract", demo: "Sandbox on apex", paid: "A$18 current · A$30 historical", href: "/docs#company-report" },
 ];
 
 export default function PricingPage() {

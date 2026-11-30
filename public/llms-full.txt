@@ -73,15 +73,15 @@ GET /au-company/business-names/search?q={name}&status=all|registered|cancelled&l
 GET /au-business-names/{abn} - price 0.002
   Every business name held by an ABN, plus the holder company if there is one.
 
-### au-company-report - Official ASIC company extract
+### au-company-report - Official Australian company extract
 
-GET /au-company-report?acn={acn}&type=current|historical - price 12.00 (live). Returns pdfBase64. Demo host = sandbox free.
-POST /au-company-report - price 12.00 (JSON body: {"acn":"695484756"})
-  Official ASIC company extract (directors, office, share capital, charges where available).
+GET /au-company-report?acn={acn}&type=current|historical - price 18.00 current / 30.00 historical (live). Returns pdfBase64. Demo host = sandbox free.
+POST /au-company-report - price 18.00 current / 30.00 historical (JSON body: {"acn":"695484756"})
+  Official Australian company extract (directors, office, share capital, charges where available).
   Not available from free ASIC open data or ABR. Ordered via Business API DSP. Always paid.
   Example: GET https://api.milypay.xyz/au-company-report?acn=695484756
 
-### au-asic-extract - ASIC extracts via Acceleon (TEST MODE, UAT)
+### au-asic-extract - Australian company extracts (TEST MODE)
 
 All responses carry environment: "UAT", testMode: true. Search/details hit the real register; extract contents are dummy UAT data ("SAMPLE ORGANISATION NAME").
 GET /au-asic-extract - free catalogue
@@ -93,7 +93,7 @@ POST /au-asic-extract/purchase - price 0.10 (type=current) / 0.20 (type=historic
 GET /au-asic-extract/status/{extractId}?token= - free with buyer token. {"status":"Complete","complete":true}
 GET /au-asic-extract/extract/{extractId}?token=&pdf=1 - free with buyer token. JSON data + fullData (+ pdfBase64). &format=pdf returns application/pdf.
   Token also accepted as X-Extract-Token header or Authorization: Bearer. Tokens last 30 days.
-  Production pricing (later) will exceed Acceleon's A$12 current / A$23 current+historical cost.
+  Intended live prices: A$18 current, A$30 historical, A$38 person.
 
 ### au-address - Address (G-NAF, Geoscape, 16.9M addresses)
 
