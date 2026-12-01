@@ -6,7 +6,7 @@ Use for Australian pay-per-call data (ABN, company and business-name data, G-NAF
 
  - Full Reference
 
-> Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle  on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), listed on the Pay.sh catalog. No API keys, no signup. A Milysec company.
+> Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), listed on the Pay.sh catalog. No API keys, no signup. A Milysec company.
 
 This is the long-form reference for language models and agents. For the short version see https://milypay.xyz/llms.txt . For the human and agent guide see https://milypay.xyz/agents.md . Machine-readable discovery manifest: https://milypay.xyz/.well-known/x402 .
 
@@ -18,7 +18,6 @@ This is the long-form reference for language models and agents. For the short ve
 - Base mainnet (eip155:8453) settlement assets: USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, 6 decimals, EIP-3009) and AUDM (0xeDEd6ae915B129B67A4ad49901518F2736427063, 18 decimals, Permit2)
 - Solana pay-to: mi1ytDfgNFYgm54y4f3xzRQbfbyCz6TBmQcAL3brozA
 - Base pay-to: 0xCf7a926337018317F782916e82CAC1139d0dc3B5
-- Facilitator: https://facilitator.payai.network
 
 ## How payment works (x402)
 
@@ -143,7 +142,7 @@ GET /au-bsb/search?q={query}&limit={n} - price 0.004
   Search BSBs by bank name, branch name, or suburb. Returns up to limit (max 20) matching records.
   Example: GET https://api.milypay.xyz/au-bsb/search?q=westpac+sydney
 
-### au-postage - Australia Post (PAC)
+### au-postage - Postage
 
 GET /au-postage?from={postcode}&to={postcode}&weight={kg}&length={cm}&width={cm}&height={cm} - price 0.002
   Domestic parcel rates and service options between two postcodes. Length, width, and height are required for domestic parcels.

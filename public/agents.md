@@ -108,7 +108,7 @@ All services live under the `milysec/*` namespace on Pay.sh.
 | `GET /au-super/abn/{abn}` | Super fund name, status, type, complying status, USIs | $0.002 / call |
 | `GET /au-weather?q={address}` | Current conditions + multi-day forecast for an Australian address | $0.001 / call |
 | `GET /au-weather?lat={lat}&lng={lng}` | Same, by coordinate | $0.001 / call |
-| `GET /au-postage?from={pc}&to={pc}&weight={kg}` | Australia Post parcel rates + services between postcodes | $0.002 / call |
+| `GET /au-postage?from={pc}&to={pc}&weight={kg}` | Parcel rates and service options between postcodes | $0.002 / call |
 | `GET /au-postage?country={cc}&weight={kg}` | International parcel rates | $0.002 / call |
 | `GET /au-bsb/{bsb}` | BSB lookup: bank name, branch, address, state, postcode, services (P/E/H), merged/redirect flag | $0.002 / call |
 | `GET /au-bsb/search?q=` | Search BSBs by bank name, branch, or suburb | $0.004 / call |
@@ -374,7 +374,7 @@ Ride-hail price / ETA / products — **no booking**.
 | `/au-rides/eta?start_lat&start_lng` | $0.01 | Pickup ETAs |
 | `/au-rides/products?lat&lng` | $0.005 | Products at point |
 
-Requires Worker secrets `UBER_CLIENT_ID` + `UBER_CLIENT_SECRET` (OAuth scope `ride_request.estimate`).
+Requires configured ride-hail OAuth credentials.
 Example (Sydney CBD → airport):  
 `/au-rides/quote?start_lat=-33.8688&start_lng=151.2093&end_lat=-33.9399&end_lng=151.1753`
 
