@@ -237,7 +237,16 @@ function challenge(req: Request, price: string, description: string, feePayer: s
       ...bazaar,
       // Base AUDM pays via Permit2; this lets @x402/evm clients sign a gasless EIP-2612 permit.
       ...(baseNeedsPermit2Sponsoring() ? eip2612GasSponsoringExtension() : {}),
-      milypayFunding: funding,
+      milypayFunding: {
+        // x402 v2 extensions must have `info`; PayAI /verify rejects the payload otherwise
+        // ("Extension 'milypayFunding' missing required 'info' property").
+        info: {
+          description:
+            "How to fund a wallet before settling this 402. MoneyGram on-ramps USDC; it does not settle x402.",
+          version: "1",
+          ...funding,
+        },
+      },
     },
   };
 }

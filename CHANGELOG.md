@@ -18,6 +18,15 @@ This release publishes `milypay@0.3.0` (CLI + MCP) and `milypay-sdk@0.3.0` to np
 
 ## Unreleased
 
+### CLI / MCP (`milypay`)
+- Print `error.cause` (and undici syscall/hostname) instead of a bare `Error: fetch failed`.
+- After a paid 402, surface the API `paymentError` (facilitator verify/settle reason), not only "Payment Required".
+- Refuse a Base payment when the signer is the 402 `payTo` (the Milypay fee wallet).
+
+### API
+- Advertise `extensions.milypayFunding` with the required x402 v2 `info` object so PayAI `/verify` no longer rejects Base (and other) payments with "missing required 'info' property".
+
+
 ## 0.2.0 — 2026-08-02
 
 ### CLI / MCP (`milypay`)

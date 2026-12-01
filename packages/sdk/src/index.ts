@@ -9,7 +9,7 @@ import {
   type EvmWallet,
 } from "./evm.js";
 
-export { BASE_ASSETS, BASE_NETWORK, choosePayNetwork, selectBaseRequirement } from "./evm.js";
+export { BASE_ASSETS, BASE_NETWORK, PayerIsPayeeError, choosePayNetwork, evmAddressesEqual, selectBaseRequirement } from "./evm.js";
 
 export const DEMO_BASE = "https://milypay.xyz";
 export const API_BASE = "https://api.milypay.xyz";
