@@ -1,6 +1,6 @@
 # Project: Milypay — Australian data for AI agents over x402
 
-**One-liner:** Give any agent pay-per-call access to ABR, ASIC, G-NAF, super, weather, BSB, and postage — settled on Solana or Base, no API keys.
+**One-liner:** Give any agent pay-per-call access to ABN, Australian company and business-name data, G-NAF, super, weather, BSB, and postage — settled on Solana or Base, no API keys.
 
 ## Why
 
