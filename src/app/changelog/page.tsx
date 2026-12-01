@@ -13,7 +13,7 @@ const ENTRIES: { date: string; title: string; body: string }[] = [
   {
     date: "2026-08",
     title: "SEO landings + honest demo",
-    body: "Per-API pages for ABN, BSB, ASIC, G-NAF. Homepage demo curl uses milypay.xyz/api (200) and the ATO ABN sample that the API actually returns.",
+    body: "Per-API pages for ABN, BSB, company data, and G-NAF. Homepage demo curl uses milypay.xyz/api (200) and the ABN sample that the API actually returns.",
   },
   {
     date: "2026-08",

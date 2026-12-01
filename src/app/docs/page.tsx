@@ -7,7 +7,7 @@ import CodeBlock from "@/components/CodeBlock";
 export const metadata: Metadata = withSocial({
   title: "Docs | Milypay",
   description:
-    "Milypay API documentation: Australian business, company, address, super fund, weather, BSB, ABS statistics, and x402 (AUDD) payment details.",
+    "Milypay API documentation: Australian business, company and business-name data, address, super fund, weather, BSB, ABS statistics, and x402 payment on Solana and Base.",
   alternates: { canonical: "/docs" },
 });
 
@@ -15,7 +15,7 @@ const NAV = [
   { id: "overview", label: "Overview" },
   { id: "payments", label: "Payments (x402)" },
   { id: "business", label: "Business identity" },
-  { id: "company", label: "Company register" },
+  { id: "company", label: "Company & business names" },
   { id: "company-report", label: "Company extract" },
   { id: "asic-extract", label: "Company extract (test)" },
   { id: "address", label: "Address" },
@@ -26,7 +26,12 @@ const NAV = [
   { id: "transit", label: "Public transport" },
   { id: "energy", label: "Energy (NEM)" },
   { id: "phone", label: "Phone lookup" },
-  { id: "markets", label: "Market data" },
+  { id: "bsb", label: "BSB" },
+  { id: "check", label: "Verification checks" },
+  { id: "plates", label: "Number plates" },
+  { id: "rides", label: "Rides (quote only)" },
+  { id: "domains", label: "Domains" },
+  { id: "markets", label: "Coming soon" },
   { id: "data", label: "Data & attribution" },
 ];
 
@@ -38,7 +43,7 @@ const SECTIONS: Section[] = [
     id: "business",
     title: "Business identity",
     namespace: "milysec/au-business",
-    source: "Australian Business Register (ATO)",
+    source: "Australian business register",
     blurb: "Look up Australian businesses by ABN, ACN, or name.",
     endpoints: [
       {
@@ -76,16 +81,17 @@ const SECTIONS: Section[] = [
       },
     ],
   },
-  {
+    {
     id: "company",
-    title: "Company register",
+    title: "Australian company and business-name data",
     namespace: "milysec/au-company",
-    source: "ASIC Company Register (data.gov.au)",
-    blurb: "Company records: status, type, class, registration dates, and former names.",
+    source: "Australian company and business-name data",
+    blurb:
+      "Lookup by ACN or ABN ($0.002), search current and former names, deregistered companies, and business names ($0.004). Free catalogue at GET /au-company and sample shapes at GET /au-company/sample. CLI: npx milypay company <acn|abn|name>, npx milypay deregistered <name>, npx milypay business-names [registered|cancelled] <abn|name>. MCP tools: lookup_company, lookup_company_abn, search_company, search_deregistered_companies, search_business_names, business_names_by_abn. Licence and reuse: /terms#data-licences.",
     endpoints: [
       {
         path: "GET /au-company/acn/{acn}",
-        desc: "Company details for an ACN, including former names.",
+        desc: "Company by ACN ($0.002): status, type, class, registration and deregistration dates, former names, business names held, change history.",
         example: "curl https://api.milypay.xyz/au-company/acn/695484756",
         response: `{
   "acn": "695484756",
@@ -96,12 +102,19 @@ const SECTIONS: Section[] = [
   "class": "Limited by shares",
   "registrationDate": "2026-02-19",
   "deregistrationDate": null,
-  "formerNames": []
+  "formerNames": [],
+  "businessNames": []
 }`,
       },
       {
-        path: "GET /au-company/search?name={name}",
-        desc: "Companies matching a name, across current and former names (ASIC open data).",
+        path: "GET /au-company/abn/{abn}",
+        desc: "The same company record, resolved from an 11-digit ABN ($0.002).",
+        example: "curl https://api.milypay.xyz/au-company/abn/55695484756",
+        response: `{ "acn": "695484756", "abn": "55695484756", "name": "Milysec Pty Ltd", "status": "Registered" }`,
+      },
+      {
+        path: "GET /au-company/search?name={name}&status={all|registered|deregistered}",
+        desc: "Company name search across current and former names ($0.004).",
         example: 'curl "https://api.milypay.xyz/au-company/search?name=milysec"',
         response: `{
   "matches": [
@@ -109,6 +122,36 @@ const SECTIONS: Section[] = [
       "status": "Registered", "formerName": false }
   ]
 }`,
+      },
+      {
+        path: "GET /au-company/deregistered?q={name}",
+        desc: "Deregistered companies by name, with deregistration dates ($0.004). CLI: milypay deregistered.",
+        example: 'curl "https://api.milypay.xyz/au-company/deregistered?q=milysec"',
+        response: `{ "query": "milysec", "matches": [ { "acn": "…", "name": "…", "status": "Deregistered", "deregistrationDate": "2020-01-15" } ] }`,
+      },
+      {
+        path: "GET /au-company/business-names/search?q={name}&status={all|registered|cancelled}",
+        desc: "Business-name search ($0.004): status, registration and cancellation dates, holder ABN. CLI: milypay business-names.",
+        example: 'curl "https://api.milypay.xyz/au-company/business-names/search?q=milysec"',
+        response: `{ "query": "milysec", "matches": [ { "name": "…", "abn": "55695484756", "status": "Registered" } ] }`,
+      },
+      {
+        path: "GET /au-business-names/{abn}",
+        desc: "Every business name held by an ABN ($0.002), with status and dates.",
+        example: "curl https://api.milypay.xyz/au-business-names/55695484756",
+        response: `{ "abn": "55695484756", "businessNames": [ { "name": "…", "status": "Registered" } ] }`,
+      },
+      {
+        path: "GET /au-company",
+        desc: "Free catalogue: routes, prices, fields, data dates, and licence pointer.",
+        example: "curl https://api.milypay.xyz/au-company",
+        response: `{ "free": true, "routes": [ { "path": "/au-company/acn/{acn}", "price": "0.002" } ] }`,
+      },
+      {
+        path: "GET /au-company/sample",
+        desc: "Free sample responses for fixed records, so agents can see the exact shape before paying.",
+        example: "curl https://api.milypay.xyz/au-company/sample",
+        response: `{ "free": true, "note": "Fixed sample records.", "samples": { "GET /au-company/acn/004028077": { "acn": "004028077" } } }`,
       },
     ],
   },
@@ -256,7 +299,7 @@ const SECTIONS: Section[] = [
     id: "super",
     title: "Super funds",
     namespace: "milysec/au-super",
-    source: "Super Fund Lookup (ATO)",
+    source: "Australian super fund register",
     blurb: "Verify any Australian superannuation fund by ABN.",
     endpoints: [
       {
@@ -279,7 +322,7 @@ const SECTIONS: Section[] = [
     id: "weather",
     title: "Weather",
     namespace: "milysec/au-weather",
-    source: "Open-Meteo (BOM ACCESS-G)",
+    source: "Australian weather model",
     blurb: "Current conditions and forecast for any Australian address or coordinate.",
     endpoints: [
       {
@@ -299,8 +342,8 @@ const SECTIONS: Section[] = [
     id: "postage",
     title: "Postage",
     namespace: "milysec/au-postage",
-    source: "Australia Post (Postage Assessment Calculator)",
-    blurb: "Australia Post parcel rates and service options between postcodes, domestic or international.",
+    source: "Australian parcel rates",
+    blurb: "Parcel rates and service options between postcodes, domestic or international.",
     endpoints: [
       {
         path: "GET /au-postage?from={pc}&to={pc}&weight={kg}",
@@ -456,7 +499,7 @@ const SECTIONS: Section[] = [
     id: "phone",
     title: "Phone line lookup",
     namespace: "milysec/au-phone",
-    source: "Twilio Lookup v2 (line_type_intelligence)",
+    source: "Line intelligence",
     blurb:
       "Validity, country, line type (mobile/landline/voip), and carrier. Not personal identity or caller name — that tier needs permitted-use attestation and is intentionally out of scope for anonymous x402 wallets.",
     endpoints: [
@@ -476,36 +519,128 @@ const SECTIONS: Section[] = [
   },
 
   {
-    id: "markets",
-    title: "Market data (third-party)",
-    namespace: "milysec/markets",
-    source: "Birdeye (birdeye/data on pay.sh), resold by Milypay",
-    blurb:
-      "Solana and multi-chain DeFi data - token prices, overviews, security, holders, trending. You pay Milypay in AUDD; Milypay pays Birdeye in USDC. Paid-only (no free tier, since each call costs us upstream). Path maps to Birdeye's /x402/* endpoints (47 available).",
+    id: "bsb",
+    title: "BSB lookup",
+    namespace: "milysec/au-bsb",
+    source: "Australian BSB directory",
+    blurb: "Validate a BSB ($0.002) or search by bank or branch name ($0.004). Bank name, branch, address, and payment methods.",
     endpoints: [
       {
-        path: "GET /markets/defi/price?address={mint}&chain=solana",
-        desc: "Real-time token price.",
-        example:
-          'curl "https://api.milypay.xyz/markets/defi/price?address=So11111111111111111111111111111111111111112&chain=solana"',
-        response: `{ "success": true, "data": { "value": 67.94, "priceChange24h": -5.98, "updateUnixTime": 1780611789 } }`,
+        path: "GET /au-bsb/{bsb}",
+        desc: "Lookup a BSB number.",
+        example: "curl https://api.milypay.xyz/au-bsb/013-006",
+        response: `{ "bsb": "013-006", "bank": "ANZ", "branch": "…", "payments": { "electronic": true } }`,
       },
       {
-        path: "GET /markets/defi/token_overview?address={mint}&chain=solana",
-        desc: "Full token snapshot: price, volume, liquidity, market cap, metadata.",
-        example:
-          'curl "https://api.milypay.xyz/markets/defi/token_overview?address=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263&chain=solana"',
-        response: `{ "data": { "name": "Bonk", "price": 0.0000047, "liquidity": 2397911, "marketCap": 391882289 } }`,
-      },
-      {
-        path: "GET /markets/defi/token_security?address={mint}&chain=solana",
-        desc: "Security and rug-risk indicators for a token.",
-        example: 'curl "https://api.milypay.xyz/markets/defi/token_security?address={mint}&chain=solana"',
-        response: `{ "data": { "...": "security analysis" } }`,
+        path: "GET /au-bsb/search?q={q}",
+        desc: "Search BSBs by bank or branch text.",
+        example: 'curl "https://api.milypay.xyz/au-bsb/search?q=collins"',
+        response: `{ "matches": [ { "bsb": "013-006", "bank": "ANZ" } ] }`,
       },
     ],
   },
+  {
+    id: "check",
+    title: "Verification checks",
+    namespace: "milysec/au-check",
+    source: "Australian verification utilities",
+    blurb:
+      "Postcode and suburb lookup, reverse geocode, name checks, sanctions screening, and checksum tools. TFN and director ID are checksums only — not a live register lookup. Catalogue $0.001; other calls $0.005–$0.03.",
+    endpoints: [
+      {
+        path: "GET /au-check",
+        desc: "Catalogue of check routes and prices ($0.001).",
+        example: "curl https://api.milypay.xyz/au-check",
+        response: `{ "routes": [ { "path": "/au-check/postcode", "price": "0.01" } ] }`,
+      },
+      {
+        path: "GET /au-check/postcode?postcode={postcode}",
+        desc: "Suburbs in a postcode ($0.01).",
+        example: 'curl "https://api.milypay.xyz/au-check/postcode?postcode=3000"',
+        response: `{ "postcode": "3000", "suburbs": ["MELBOURNE"] }`,
+      },
+      {
+        path: "GET /au-check/sanctions?name={name}",
+        desc: "Sanctions screening ($0.03).",
+        example: 'curl "https://api.milypay.xyz/au-check/sanctions?name=example"',
+        response: `{ "name": "example", "hits": [] }`,
+      },
+    ],
+  },
+  {
+    id: "plates",
+    title: "Number plates",
+    namespace: "milysec/au-plates",
+    source: "Personalised plate availability",
+    blurb:
+      "Check whether a personalised combination is available in supported states (currently VIC and WA). Catalogue $0.001; one state $0.01; all states $0.05.",
+    endpoints: [
+      {
+        path: "GET /au-plates",
+        desc: "Catalogue of states, rules, and prices ($0.001).",
+        example: "curl https://api.milypay.xyz/au-plates",
+        response: `{ "states": ["VIC", "WA"], "prices": { "single": "0.01", "all": "0.05" } }`,
+      },
+      {
+        path: "GET /au-plates/check?combination={combination}&state={STATE}",
+        desc: "Availability for one state ($0.01) or state=ALL ($0.05).",
+        example: 'curl "https://api.milypay.xyz/au-plates/check?combination=MILYSEC&state=VIC"',
+        response: `{ "combination": "MILYSEC", "state": "VIC", "available": true }`,
+      },
+    ],
+  },
+  {
+    id: "rides",
+    title: "Rides (quote only)",
+    namespace: "milysec/au-rides",
+    source: "Ride-hail estimates",
+    blurb: "Price estimates, pickup ETAs, and products between lat/lng points. No booking — quotes only. Catalogue $0.001; products $0.005; quote and ETA $0.01.",
+    endpoints: [
+      {
+        path: "GET /au-rides/quote",
+        desc: "Price estimates between two points ($0.01).",
+        example: 'curl "https://api.milypay.xyz/au-rides/quote?start_lat=-37.81&start_lng=144.96&end_lat=-37.82&end_lng=144.97"',
+        response: `{ "quotes": [ { "product": "…", "estimate": "…" } ] }`,
+      },
+      {
+        path: "GET /au-rides/eta",
+        desc: "Pickup ETAs ($0.01).",
+        example: 'curl "https://api.milypay.xyz/au-rides/eta?start_lat=-37.81&start_lng=144.96"',
+        response: `{ "etas": [ { "product": "…", "seconds": 180 } ] }`,
+      },
+      {
+        path: "GET /au-rides/products",
+        desc: "Products at a point ($0.005).",
+        example: 'curl "https://api.milypay.xyz/au-rides/products?lat=-37.81&lng=144.96"',
+        response: `{ "products": [ { "id": "…", "name": "…" } ] }`,
+      },
+    ],
+  },
+  {
+    id: "domains",
+    title: "Domains",
+    namespace: "milysec/domains",
+    source: "Domain check, quote, and register",
+    blurb: "Check availability ($0.01), quote, and register a DNS name with x402. The agent pays; we register. Catalogue $0.001.",
+    endpoints: [
+      {
+        path: "GET /domains/check?name={name}",
+        desc: "Availability check ($0.01).",
+        example: 'curl "https://api.milypay.xyz/domains/check?name=example.com.au"',
+        response: `{ "name": "example.com.au", "available": true }`,
+      },
+    ],
+  },
+  {
+    id: "markets",
+    title: "Coming soon",
+    namespace: "milysec",
+    source: "Roadmap",
+    blurb: "More Australian data, including market data, is coming soon.",
+    endpoints: [],
+  },
 ];
+
 
 function H({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -538,10 +673,11 @@ export default function DocsPage() {
             <p className="section-label">Documentation</p>
             <H id="overview">Milypay API</H>
             <p className="leading-relaxed text-muted">
-              Pay-per-call Australian data for AI agents, settled on the x402 rail via PayAI —
+              Pay-per-call Australian data for AI agents, settled on the x402 rail
               on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base mainnet (USDC, AUDM). Business
-              identity, company register, address, super funds, weather, postage, BSB, ABS
-              statistics, and public transport. Responses are JSON. No API keys.
+              identity, Australian company and business-name data, address, super funds, weather,
+              postage, BSB, ABS statistics, public transport, verification checks, and number plates.
+              Responses are JSON. No API keys.
             </p>
             <div className="card p-5 text-sm">
               <p>
@@ -557,6 +693,15 @@ export default function DocsPage() {
                 Agent guide: <Link href="/agents.md" className="text-brand-green hover:underline">/agents.md</Link>{" "}
                 · Try it: <Link href="/demo" className="text-brand-green hover:underline">/demo</Link>
               </p>
+              <p className="mt-2 text-muted">
+                CLI: <code className="text-fg">npx milypay company 695484756</code>
+                {" · "}
+                <code className="text-fg">npx milypay deregistered Milysec</code>
+                {" · "}
+                <code className="text-fg">npx milypay business-names 55695484756</code>
+                {" · "}
+                MCP: <code className="text-fg">npx milypay mcp</code>
+              </p>
             </div>
           </section>
 
@@ -566,7 +711,7 @@ export default function DocsPage() {
             <p className="leading-relaxed text-muted">
               The API host charges per call over the{" "}
               <a href="https://x402.org" target="_blank" rel="noopener noreferrer" className="text-brand-green hover:underline">x402</a>{" "}
-              protocol, settled via the PayAI facilitator. Each 402 lists Solana assets (AUDD,
+              protocol. Each 402 lists Solana assets (AUDD,
               AUDM, dAUD, USDC, USDT) and Base mainnet <code className="text-fg">eip155:8453</code>{" "}
               assets (USDC, AUDM). An unpaid request returns <code className="text-fg">402</code> with a
               base64 <code className="text-fg">PAYMENT-REQUIRED</code> challenge (price, asset,
@@ -625,40 +770,17 @@ curl https://milypay.xyz/api/au-business/abn/55695484756`}
           <section className="space-y-4">
             <H id="data">Data & attribution</H>
             <ul className="space-y-2 text-sm leading-relaxed text-muted">
-              <li>Business and super: Australian Business Register and Super Fund Lookup, Australian Taxation Office.</li>
+              <li>Business identity and super fund lookup use official Australian registers.</li>
               <li>
-                Company: ASIC Company Register, published open on data.gov.au. Official search:{" "}
-                <a
-                  href="https://connectonline.asic.gov.au/RegistrySearch/faces/landing/SearchRegisters.jspx"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-brand-green hover:underline"
-                >
-                  ASIC company search
-                </a>
-                {" "}
-                (
-                <a
-                  href="https://www.asic.gov.au/online-services/search-asic-registers/company-and-organisation-registers/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline"
-                >
-                  about the registers
-                </a>
-                ). Official company extracts (directors / officeholders) are ordered via{" "}
-                <a
-                  href="https://businessapi.com.au"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-brand-green hover:underline"
-                >
-                  Business API
-                </a>{" "}
-                DSP at <code className="text-fg">/au-company-report</code> ($12 live).
+                Australian company and business-name data: licence and reuse terms are on{" "}
+                <Link href="/terms#data-licences" className="text-brand-green hover:underline">
+                  /terms#data-licences
+                </Link>
+                . Official company extracts (directors / officeholders) are at{" "}
+                <code className="text-fg">/au-company-report</code> ($12 live).
               </li>
               <li>Address: Incorporates G-NAF &copy; Geoscape Australia, open G-NAF licence. Per-call lookups only.</li>
-              <li>Weather: Open-Meteo.com (CC BY 4.0), Australian model BOM ACCESS-G.</li>
+              <li>Weather: Open-Meteo.com (CC BY 4.0).</li>
               <li>
                 Statistics: Australian Bureau of Statistics Data API (SDMX),{" "}
                 <a

@@ -28,7 +28,7 @@ export default function PayPage() {
           </h1>
           <p className="mt-5 leading-relaxed text-muted">
             Connect a Solana wallet and run the real x402 round-trip: the request returns a 402,
-            this demo pays in AUDD on Solana via the PayAI facilitator, and the data comes back in
+            this demo pays in AUDD on Solana, and the data comes back in
             the same call. This is the live paid API, not a simulation. The same API also accepts
             AUDM, dAUD, USDC and USDT on Solana, and USDC or AUDM on Base mainnet (eip155:8453).
           </p>

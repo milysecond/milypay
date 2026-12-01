@@ -2,11 +2,11 @@
 
 ## When to use
 
-Use for Australian pay-per-call data (ABN, ASIC, G-NAF, ABS, transit, NEM, etc.) via x402, CLI, SDK, or MCP. Not for non-AU bulk dumps or classic API-key SaaS.
+Use for Australian pay-per-call data (ABN, company and business-name data, G-NAF, ABS, transit, NEM, etc.) via x402, CLI, SDK, or MCP. Not for non-AU bulk dumps or classic API-key SaaS.
 
  - Full Reference
 
-> Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle via the PayAI facilitator on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), listed on the Pay.sh catalog. No API keys, no signup. A Milysec company.
+> Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle  on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), listed on the Pay.sh catalog. No API keys, no signup. A Milysec company.
 
 This is the long-form reference for language models and agents. For the short version see https://milypay.xyz/llms.txt . For the human and agent guide see https://milypay.xyz/agents.md . Machine-readable discovery manifest: https://milypay.xyz/.well-known/x402 .
 
@@ -112,7 +112,7 @@ GET /au-address/geocode?q={address} - price 0.004
   Example response:
   {"found":true,"query":"200 adelaide st brisbane","lat":-27.46692633,"lng":153.02635408,"address":"200 Adelaide Street, Brisbane City QLD 4000","gnafPid":"GAQLD163129955"}
 
-### au-super - Super Fund Lookup (ATO)
+### au-super - Super fund lookup
 
 GET /au-super/abn/{abn} - price 0.002
   Verify any Australian super fund by ABN. Returns fund name, status, type, complying status, suburb, state, postcode, and product USIs.
@@ -120,7 +120,7 @@ GET /au-super/abn/{abn} - price 0.002
   Example response:
   {"abn":"65714394898","abnStatus":"Active","fundName":"The Trustee for AUSTRALIANSUPER","fundType":"APRA Regulated Public Offer Fund","complyingStatus":"APRA Registered","suburb":"MELBOURNE","state":"VIC","postcode":"3000","products":[{"usi":"STA0002AU","productName":"AustralianSuper Pension"}]}
 
-### au-weather - Weather (BOM ACCESS-G via Open-Meteo)
+### au-weather - Weather
 
 GET /au-weather?q={address}&days={n} - price 0.001
   Current conditions and multi-day forecast for an Australian address (geocoded via G-NAF).
@@ -159,7 +159,7 @@ Every paid endpoint also accepts a confidential Helius Privacy Rings transfer. T
 
 ## Settlement currency
 
-Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD, AUDM, and dAUD for AUD-native settlement, plus USDC and USDT for pay.sh compatibility. On Base mainnet (`eip155:8453`) it accepts USDC (EIP-3009) and AUDM (Permit2, 18 decimals), settled through the same PayAI facilitator. Settling in AUD removes the USD foreign-exchange round-trip that USDC-only x402 services require. AUD stablecoin reference: https://milypay.xyz/stables .
+Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD, AUDM, and dAUD for AUD-native settlement, plus USDC and USDT for pay.sh compatibility. On Base mainnet (`eip155:8453`) it accepts USDC (EIP-3009) and AUDM (Permit2, 18 decimals), settled through the same x402 facilitator. Settling in AUD removes the USD foreign-exchange round-trip that USDC-only x402 services require. AUD stablecoin reference: https://milypay.xyz/stables .
 
 ## Ways to integrate
 
@@ -171,7 +171,7 @@ Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD, AUDM, and dAUD fo
 ## FAQ
 
 Q: What is Milypay?
-A: Milypay is the x402 service provider for the Australian market. It gives AI agents pay-per-call access to Australian data, settled via PayAI on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), with no API keys and no signup. A Milysec company.
+A: Milypay is the x402 service provider for the Australian market. It gives AI agents pay-per-call access to Australian data, settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), with no API keys and no signup. A Milysec company.
 
 Q: Do I need an API key or account?
 A: No. Milypay has no accounts, no API keys, and no signup. Any x402-aware client pays per call and receives the data back.
@@ -232,7 +232,7 @@ Prices: regions $0.001 · summary/alerts $0.002 · vehicles/trip-updates $0.003
 
 ## Rides (quote only)
 
-Uber price, ETA and product estimates. **No booking.**
+Ride-hail price, ETA and product estimates. **No booking.**
 
 | Path | Price | Params |
 |------|-------|--------|
@@ -287,7 +287,7 @@ Price: **$0.05** / call
 
 Does **not** return caller name or person identity for anonymous x402 wallets.
 
-## Rideshare quotes (Uber estimates, quote only)
+## Rideshare quotes (quote only)
 
 No booking. Coordinates are decimal degrees (WGS84).
 
@@ -311,7 +311,7 @@ POST /domains/register                pay the quoted amount via x402
 
 MCP: `domains_check`, `domains_quote`
 
-## Checks (via Checkify)
+## Verification checks
 
 ```
 GET /au-check                       catalogue                  $0.001

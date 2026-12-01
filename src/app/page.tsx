@@ -17,79 +17,79 @@ const SERVICES: {
   {
     tag: "au-business",
     title: "Business identity",
-    desc: "ABN / ACN lookup, company register data, director and entity verification — agent-grade KYB for Australian businesses.",
+    desc: "ABN and ACN lookup, plus name search — entity status, type, and registration details for Australian businesses.",
     price: "from $0.002 / call",
   },
   {
     tag: "au-company",
-    title: "Company register",
-    desc: "Company lookup by ACN or name — status, type, class, registration dates, and former names. 3.9M companies.",
-    price: "from $0.002 / call",
+    title: "Australian company and business-name data",
+    desc: "Lookup by ACN or ABN, search current and former names, find deregistered companies, and search business names. Free catalogue at /au-company and samples at /au-company/sample. CLI: milypay company, deregistered, business-names. MCP tools included.",
+    price: "0.002 / lookup, 0.004 / search",
   },
   {
     tag: "au-company-report",
-    title: "Australian company extract",
-    desc: "Official company extract: directors, secretaries, shareholders, charges, registered office. Not in free open data; paid DSP only. Basic ACN/name lookups stay free-gov.",
+    title: "Official company extract",
+    desc: "Official extract with directors, secretaries, shareholders, charges, and registered office. Not in the free open data. Basic ACN and name lookups stay on the company-data routes.",
     price: "from $12 / extract",
   },
   {
     tag: "au-address",
     title: "Property & address",
-    desc: "GNAF address validation, geocoding, and property data. Clean Australian addresses, resolved on demand.",
+    desc: "G-NAF address validation, geocoding, and property data. Clean Australian addresses, resolved on demand.",
     price: "from $0.004 / call",
   },
   {
     tag: "au-super",
-    title: "Super Fund Lookup",
-    desc: "Verify any Australian super fund by ABN — fund name, status, type, complying status, and USIs, from the ATO register.",
+    title: "Super fund lookup",
+    desc: "Verify any Australian super fund by ABN — fund name, status, type, complying status, and USIs.",
     price: "from $0.002 / call",
   },
   {
     tag: "au-weather",
     title: "Weather",
-    desc: "Current conditions and multi-day forecast for any Australian address or coordinate. BOM ACCESS-G model via Open-Meteo.",
+    desc: "Current conditions and a multi-day forecast for any Australian address or coordinate.",
     price: "from $0.001 / call",
   },
   {
     tag: "au-postage",
     title: "Postage",
-    desc: "Australia Post parcel rates and service options between any two postcodes, domestic or international. Powered by the AusPost PAC.",
+    desc: "Parcel rates and service options between any two postcodes, domestic or international.",
     price: "from $0.002 / call",
   },
   {
     tag: "au-bsb",
     title: "BSB lookup",
-    desc: "Validate any BSB and get bank name, branch, address, and payment methods. 17,000+ BSBs from AusPayNet.",
+    desc: "Validate any BSB and get bank name, branch, address, and payment methods. 17,000+ BSBs.",
     price: "from $0.002 / call",
   },
   {
     tag: "au-transit",
     title: "Public transport",
-    desc: "Live GTFS-Realtime vehicles, delays, and alerts — Translink SEQ, Adelaide Metro, Victoria, and NSW (buses/trains/metro/ferries/light rail).",
+    desc: "Live GTFS-Realtime vehicles, delays, and alerts — South East Queensland, Adelaide, Victoria, and NSW (buses, trains, metro, ferries, light rail).",
     price: "from $0.001 / call",
   },
   {
     tag: "au-phone",
     title: "Phone line lookup",
-    desc: "Validity, line type, and carrier for any number (E.164). Line intel only — not personal identity. Twilio-backed.",
+    desc: "Validity, line type, and carrier for any number (E.164). Line intel only — not personal identity.",
     price: "from $0.05 / call",
   },
   {
     tag: "domains",
     title: "Domains",
-    desc: "Check, quote, and register DNS names with x402. Dynadot DNS or Doma tokenized names. Agent pays x402; we register.",
+    desc: "Check, quote, and register DNS names with x402. The agent pays; we register.",
     price: "from $0.01 / check",
   },
   {
     tag: "au-rides",
     title: "Rides (quote only)",
-    desc: "Uber price estimates, pickup ETAs, and products between lat/lng points. No booking — quotes only.",
+    desc: "Ride-hail price estimates, pickup ETAs, and products between lat/lng points. No booking — quotes only.",
     price: "from $0.005 / call",
   },
   {
     tag: "au-energy",
     title: "Energy (NEM)",
-    desc: "Live wholesale electricity prices and demand across the National Electricity Market — NSW, QLD, SA, TAS, VIC. AEMO data, agent-ready JSON.",
+    desc: "Live wholesale electricity prices and demand across the National Electricity Market — NSW, QLD, SA, TAS, VIC.",
     price: "from $0.001 / call",
   },
   {
@@ -99,32 +99,30 @@ const SERVICES: {
     price: "from $0.002 / call",
   },
   {
+    tag: "au-check",
+    title: "Verification checks",
+    desc: "Postcode and suburb lookup, reverse geocode, name checks, sanctions screening, and checksum tools (TFN and director ID are checksums only).",
+    price: "from $0.001 / call",
+  },
+  {
+    tag: "au-plates",
+    title: "Number plates",
+    desc: "Personalised plate availability in supported states (currently VIC and WA). Catalogue is $0.001; one state is $0.01, all states $0.05.",
+    price: "from $0.001 / call",
+  },
+  {
     tag: "au-tracking",
     title: "Parcel tracking",
-    desc: "Track an Australia Post parcel by tracking number — status and full event history.",
+    desc: "Track an Australian parcel by tracking number — status and full event history.",
     price: "Coming soon",
     soon: true,
   },
   {
-    tag: "au-money",
-    title: "Money & FX",
-    desc: "AUD reference rates, RBA data, and AUD-denominated settlement — the currency layer agents need locally.",
-    price: "from $0.001 / call",
-    x402: false,
-  },
-  {
-    tag: "au-civic",
-    title: "Civic & gov",
-    desc: "data.gov.au, electoral and transport feeds (GTFS realtime). Australia's open data, agent-ready.",
-    price: "from $0.002 / call",
-    x402: false,
-  },
-  {
-    tag: "au-settle",
-    title: "AUD settlement",
-    desc: "x402 facilitation settled in AUD stablecoin. Every call authorised, metered, and paid per request.",
-    price: "0.5% of settled volume",
-    x402: false,
+    tag: "market-data",
+    title: "Market data",
+    desc: "More Australian data, including market data, is on the way.",
+    price: "Coming soon",
+    soon: true,
   },
 ];
 
@@ -170,7 +168,7 @@ const WHY_AUDD = [
 
 const ECOSYSTEM = [
   { stat: "72+", label: "services on Pay.sh" },
-  { stat: "1,000+", label: "companies in PayAI" },
+  { stat: "2", label: "settlement networks" },
   { stat: "~1s", label: "settlement finality" },
   { stat: "10 min", label: "to accept AUDD" },
 ];
@@ -179,8 +177,8 @@ const ACCESS = [
   {
     tag: "CLI",
     title: "Command line",
-    desc: "Hit any endpoint from your terminal. Free demo by default; paid API with MILYPAY_PRIVATE_KEY.",
-    code: "npx milypay abn 55695484756",
+    desc: "Hit any endpoint from your terminal, including company, deregistered, and business-names. Free demo by default; paid API with MILYPAY_PRIVATE_KEY.",
+    code: "npx milypay company 695484756",
   },
   {
     tag: "SDK",
@@ -191,7 +189,7 @@ const ACCESS = [
   {
     tag: "MCP",
     title: "Model Context Protocol",
-    desc: "First-party MCP server. Typed tools for ABN, company, address, weather, BSB, ABS CPI — drop into Claude or Cursor.",
+    desc: "First-party MCP server. Typed tools for ABN, company lookup, deregistered companies, business names, address, weather, BSB, and more — drop into Claude or Cursor.",
     code: '// claude / cursor mcp config\n{ "milypay": { "command": "npx", "args": ["-y", "milypay", "mcp"], "env": { "MILYPAY_HOST": "demo" } } }',
   },
   {
@@ -247,7 +245,7 @@ const AGENT_ONELINER = `Use Milypay for Australian business, address, super fund
 const FAQ: { q: string; a: string }[] = [
   {
     q: "What is Milypay?",
-    a: "Milypay is the x402 service provider for the Australian market. It gives AI agents pay-per-call access to Australian data — business identity, company register, addresses, super funds, weather, postage, BSB, ABS statistics, and public transport — with no API keys and no signup. Settlement is via the PayAI facilitator: AUDD, AUDM, dAUD, USDC or USDT on Solana, and USDC or AUDM on Base mainnet (eip155:8453). Milypay is a Milysec company.",
+    a: "Milypay is the x402 service provider for the Australian market. It gives AI agents pay-per-call access to Australian data — business identity, Australian company and business-name data, addresses, super funds, weather, postage, BSB, ABS statistics, public transport, verification checks, and number plates — with no API keys and no signup. Settlement is in AUDD, AUDM, dAUD, USDC or USDT on Solana, and USDC or AUDM on Base mainnet (eip155:8453). Milypay is a Milysec company.",
   },
   {
     q: "How do AI agents pay for Australian data on Milypay?",
@@ -255,7 +253,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What is x402?",
-    a: "x402 is an open protocol that turns the HTTP 402 Payment Required status code into a real payment rail, letting a client pay for an API call inline. Milypay uses x402 so AI agents can pay per request, settled via the PayAI facilitator on Solana and on Base mainnet (eip155:8453).",
+    a: "x402 is an open protocol that turns the HTTP 402 Payment Required status code into a real payment rail, letting a client pay for an API call inline. Milypay uses x402 so AI agents can pay per request, settled on Solana and on Base mainnet (eip155:8453).",
   },
   {
     q: "Do I need an API key or account to use Milypay?",
@@ -263,7 +261,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What can I settle a call in?",
-    a: "Each 402 offers the same human price in several assets. On Solana: AUDD (Novatti), AUDM (Macropod), dAUD (New Money), plus USDC and USDT. On Base mainnet (eip155:8453): USDC and AUDM. AUD settlement avoids the USD foreign-exchange round-trip that USDC-only x402 services require; USDC remains available for wallets that prefer it.",
+    a: "Each 402 offers the same human price in several assets. On Solana: AUDD, AUDM, dAUD, plus USDC and USDT. On Base mainnet (eip155:8453): USDC and AUDM. AUD settlement avoids the USD foreign-exchange round-trip that USDC-only x402 services require; USDC remains available for wallets that prefer it.",
   },
   {
     q: "How do I give my AI agent access to Australian data?",
@@ -271,7 +269,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What Australian data does Milypay provide?",
-    a: "Business identity (ABN and ACN lookup from the ABR), company register lookups, address validation and geocoding (G-NAF, 16.9M addresses), super fund lookup, weather (BOM ACCESS-G via Open-Meteo), Australia Post postage rates, BSB lookup (17,000+ BSBs from AusPayNet), ABS statistics (CPI, wages, population, census and 1,200+ SDMX dataflows), live public transport (QLD/SA/VIC/NSW GTFS-RT), and NEM wholesale electricity prices. More Australian services are on the roadmap.",
+    a: "Business identity (ABN and ACN lookup and name search), Australian company and business-name data (lookup, search, deregistered companies, business names; CLI: milypay company, deregistered, business-names; MCP tools too), official company extracts, address validation and geocoding (G-NAF), super fund lookup, weather, postage rates, BSB lookup, ABS statistics, live public transport, NEM wholesale electricity prices, verification checks, number-plate availability, domain check/quote, and ride-hail quotes. Parcel tracking and market data are coming soon.",
   },
   {
     q: "Which AI tools and agents work with Milypay?",
@@ -295,12 +293,10 @@ const FAQ_JSONLD = {
 
 const TRUST = [
   { name: "x402", chip: "Protocol" },
-  { name: "PayAI", chip: "Facilitator" },
   { name: "pay.sh", chip: "Catalog" },
   { name: "AUDD", chip: "Stablecoin" },
   { name: "Solana & Base", chip: "Settlement" },
   { name: "Milysec", chip: "Studio" },
-  { name: "ASIC open data", chip: "Source" },
   { name: "G-NAF", chip: "Source" },
 ];
 
@@ -334,7 +330,7 @@ function PaymentMock() {
             <span className="inline-flex h-5 w-5 items-center justify-center border border-brand-green/30 bg-brand-green/10 text-[10px] font-bold text-brand-green">
               ✓
             </span>
-            <span>wallet approves · PayAI settles</span>
+            <span>wallet approves · payment settles</span>
           </div>
           <div className="border border-brand-green/25 bg-brand-green/5 p-4">
             <div className="text-brand-green">HTTP/1.1 200 OK</div>
@@ -451,7 +447,7 @@ export default function Home() {
             </h2>
             <p className="mt-5 max-w-xl leading-relaxed text-muted">
               The pay.sh catalog is full of horizontal providers — crypto data, email, OCR,
-              search. None speak Australian. No ABN lookup, no GNAF addresses, no BOM weather,
+              search. None speak Australian. No ABN lookup, no G-NAF addresses, no local weather,
               no AUD rail. Milypay is the local layer for agents operating here.
             </p>
           </div>
@@ -481,7 +477,11 @@ export default function Home() {
             </h2>
             <p className="mt-4 leading-relaxed text-muted">
               Endpoints under the <code className="text-fg">milysec/*</code> namespace, listed
-              on Pay.sh. Metered, pay-as-you-go, settled via PayAI on Solana or Base.
+              on Pay.sh. Metered, pay-as-you-go, settled on Solana or Base. Use the HTTP API,
+              the CLI (<code className="text-fg">npx milypay company</code>,{" "}
+              <code className="text-fg">deregistered</code>,{" "}
+              <code className="text-fg">business-names</code>), or MCP ({" "}
+              <code className="text-fg">npx milypay mcp</code>).
             </p>
           </div>
 
@@ -587,7 +587,7 @@ export default function Home() {
           </div>
 
           <p className="mt-6 text-xs leading-relaxed text-muted">
-            Ecosystem figures via Pay.sh and the PayAI x402 facilitator. AUDD is issued 1:1
+            Ecosystem figures via Pay.sh. AUDD is issued 1:1
             and AUD-backed under an AFSL framework. Milypay provides settlement and data
             services only — nothing here is an investment offer.
           </p>
@@ -675,7 +675,7 @@ export default function Home() {
                 No API keys, no onboarding forms, no invoices. Point the Milypay CLI, SDK,
                 MCP (`npx milypay mcp`), or any x402-aware client at a Milypay endpoint.
                 Demo is free on milypay.xyz/api. Paid host returns 402 until the wallet
-                settles. Settlement via PayAI on Solana (AUDD, AUDM, dAUD, USDC, USDT) or Base (USDC, AUDM).
+                settles. Settlement on Solana (AUDD, AUDM, dAUD, USDC, USDT) or Base (USDC, AUDM).
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/docs" className="btn-mono-solid">

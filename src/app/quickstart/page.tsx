@@ -54,7 +54,7 @@ export default function QuickstartPage() {
         </h1>
         <p className="mt-4 max-w-2xl text-muted">
           Drop Milypay into any MCP client. Free demo host by default — no wallet, no signup.
-          Paid API settles via PayAI on Solana or Base when you add a wallet key.
+          Paid API settles on Solana or Base when you add a wallet key.
         </p>
 
         <section className="mt-12">

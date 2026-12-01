@@ -10,7 +10,7 @@ const props = {
   demoPath: "/au-business/abn/55695484756",
   paidPath: "/au-business/abn/55695484756",
   price: "0.002 AUDD (paid host)",
-  source: "Australian Business Register (ATO)",
+  source: "Australian business register",
   sample: `{
   "abn": "55695484756",
   "abnStatus": "Active",

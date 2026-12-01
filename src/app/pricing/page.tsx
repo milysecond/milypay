@@ -12,14 +12,25 @@ export const metadata: Metadata = withSocial({
 });
 
 const ROWS: { name: string; demo: string; paid: string; href: string }[] = [
-  { name: "ABN / ACN lookup", demo: "Free (throttled)", paid: "0.002 / call", href: "/abn-lookup-api" },
+  { name: "ABN / ACN lookup", demo: "Free (throttled)", paid: "0.002 / call (search 0.004)", href: "/abn-lookup-api" },
   { name: "Australian company and business-name data", demo: "Free (throttled)", paid: "0.002 / lookup, 0.004 / search", href: "/asic-company-api" },
+  { name: "Official company extract", demo: "Sandbox on apex", paid: "$12 / extract", href: "/docs#company-report" },
+  { name: "Company extract (test mode)", demo: "Test data", paid: "0.005 lookup, 0.10–0.20 extract", href: "/docs#asic-extract" },
   { name: "G-NAF address", demo: "Free (throttled)", paid: "0.004 / call", href: "/gnaf-address-api" },
-  { name: "BSB", demo: "Free (throttled)", paid: "0.002 / call", href: "/bsb-api" },
+  { name: "Super fund lookup", demo: "Free (throttled)", paid: "0.002 / call", href: "/docs#super" },
+  { name: "Weather", demo: "Free (throttled)", paid: "0.001 / call", href: "/docs#weather" },
+  { name: "Postage", demo: "Free (throttled)", paid: "0.002 / call", href: "/docs#postage" },
+  { name: "BSB", demo: "Free (throttled)", paid: "0.002 / call (search 0.004)", href: "/bsb-api" },
   { name: "ABS CPI / series", demo: "Free (throttled)", paid: "0.002–0.005 / call", href: "/docs#abs" },
+  { name: "Public transport", demo: "Free (throttled)", paid: "0.001–0.003 / call", href: "/docs#transit" },
+  { name: "Energy (NEM)", demo: "Free (throttled)", paid: "0.001–0.002 / call", href: "/docs#energy" },
   { name: "Phone line intel", demo: "Free (throttled)", paid: "0.05 / call", href: "/docs#phone" },
-  { name: "Official company extract", demo: "Sandbox on apex", paid: "Always paid", href: "/docs#company-report" },
+  { name: "Verification checks", demo: "Free (throttled)", paid: "0.001–0.03 / call", href: "/docs#check" },
+  { name: "Number plates", demo: "Free (throttled)", paid: "0.001 catalogue, 0.01 / 0.05 check", href: "/docs#plates" },
+  { name: "Rides (quote only)", demo: "Free (throttled)", paid: "0.005–0.01 / call", href: "/docs#rides" },
+  { name: "Domains", demo: "Free (throttled)", paid: "from 0.01 / check", href: "/docs#domains" },
 ];
+
 
 const BREAKDOWN: { label: string; body: string }[] = [
   {
@@ -27,8 +38,8 @@ const BREAKDOWN: { label: string; body: string }[] = [
     body: "The amount on the 402 challenge — for example 0.002 for an ABN lookup, 0.004 for G-NAF address validate. That human amount is the same on every accepted asset. You pay it in AUDD, AUDM, dAUD, USDC or USDT on Solana, or in USDC or AUDM on Base mainnet (eip155:8453).",
   },
   {
-    label: "PayAI facilitator",
-    body: "Settlement goes through the PayAI facilitator (facilitator.payai.network). Network gas is sponsored: Solana challenges include PayAI's current fee payer (extra.feePayer, read from /supported), and Base AUDM can use EIP-2612 gas sponsoring for the Permit2 path. PayAI may charge its own facilitator fee; that amount is set by PayAI, not by Milypay, and is not configured in this codebase, so we do not quote a dollar figure here.",
+    label: "Facilitator",
+    body: "Settlement goes through the x402 facilitator. Network gas is sponsored: Solana challenges include the current fee payer (extra.feePayer, read from /supported), and Base AUDM can use EIP-2612 gas sponsoring for the Permit2 path. The facilitator may charge its own fee; that amount is set by the facilitator, not by Milypay, and is not configured in this codebase, so we do not quote a dollar figure here.",
   },
   {
     label: "Chain choice",

@@ -7,7 +7,7 @@ import DemoTabs from "./DemoTabs";
 export const metadata: Metadata = withSocial({
   title: "Live demo - ABN Lookup | Milypay",
   description:
-    "Try the live Milypay au-business endpoint. Look up any Australian ABN, ACN, or company name and get real ATO data back. Agents pay per call on Solana or Base; here it is open to try.",
+    "Try the live Milypay au-business endpoint. Look up any Australian ABN, ACN, or company name and get real business-register data back. Agents pay per call on Solana or Base; here it is open to try.",
   alternates: { canonical: "/demo" },
 });
 

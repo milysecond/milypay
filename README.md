@@ -2,7 +2,7 @@
 
 Agent-native payments and Australian data on the [x402](https://x402.org) protocol, settled in AUD stablecoins. A [Milysec](https://milysec.com) company.
 
-Milypay is the x402 service provider built for Australia. AI agents get pay-per-call access to Australian government and commercial data, settled on Solana in AUDD (default), AUDM, dAUD, USDC or USDT (or on Base in USDC or AUDM) via the [PayAI](https://docs.payai.network/x402) facilitator, and listed on [Pay.sh](https://pay.sh). No API keys, no signup.
+Milypay is the x402 service provider built for Australia. AI agents get pay-per-call access to Australian government and commercial data, settled on Solana in AUDD (default), AUDM, dAUD, USDC or USDT (or on Base in USDC or AUDM), and listed on [Pay.sh](https://pay.sh). No API keys, no signup.
 
 - Site: https://milypay.xyz
 - API: https://api.milypay.xyz
@@ -30,6 +30,9 @@ await au.business.abn("55695484756");
 ```bash
 # free demo (rate-limited)
 npx milypay abn 55695484756
+npx milypay company 695484756
+npx milypay deregistered Milysec
+npx milypay business-names 55695484756
 npx milypay services
 
 # paid API
@@ -44,24 +47,26 @@ Package lives in [`cli/`](./cli).
 
 ## Services
 
-| Endpoint | Source | Status |
+| Endpoint | What it is | Status |
 | --- | --- | --- |
-| `au-business` | ABR ABN Lookup (ATO) | Live |
-| `au-company` | Australian company and business-name data (weekly snapshots; see scripts/company-data) | Live |
-| `au-address` | G-NAF (Geoscape, 16.9M addresses) | Live |
-| `au-super` | Super Fund Lookup (ATO) | Live |
-| `au-weather` | Open-Meteo (BOM ACCESS-G), by address or coordinate | Live |
-| `au-postage` | Australia Post (PAC), parcel rates between postcodes | Live |
-| `au-company-report` | Official Australian company extract (DSP) | Live |
-| `au-bsb` | BSB directory (AusPayNet) | Live |
-| `au-abs` | ABS Data API (SDMX): dataflows, series, CPI | Live |
-| `au-energy` | AEMO NEM wholesale price and demand, market notices | Live |
-| `au-transit` | GTFS-Realtime: SEQ, Adelaide, Victoria, NSW | Live |
-| `au-rides` | Uber price and ETA estimates (quote only) | Live |
-| `au-phone` | Phone line intelligence (not identity) | Live |
-| `au-check` | Checkify extras: postcode, reverse geo, names, sanctions, checksums | Live |
-| `domains` | Domain availability, quote, register (Dynadot) | Live |
-| ~~`au-tracking`~~ | Australia Post Shipping & Tracking | Hidden until merchant key |
+| `au-business` | ABN / ACN lookup and name search | Live · Solana and Base |
+| `au-company` | Australian company and business-name data: ACN/ABN lookup ($0.002), name / deregistered / business-name search ($0.004). Free catalogue `/au-company` and `/au-company/sample`. CLI: `company`, `deregistered`, `business-names`. MCP tools included. | Live · Solana and Base |
+| `au-company-report` | Official Australian company extract | Live · Solana and Base |
+| `au-address` | G-NAF address validate, search, geocode | Live · Solana and Base |
+| `au-super` | Super fund lookup by ABN | Live · Solana and Base |
+| `au-weather` | Current conditions and forecast by address or coordinate | Live · Solana and Base |
+| `au-postage` | Parcel rates between postcodes | Live · Solana and Base |
+| `au-bsb` | BSB lookup and search | Live · Solana and Base |
+| `au-abs` | ABS statistics: dataflows, series, CPI | Live · Solana and Base |
+| `au-energy` | NEM wholesale price and demand, market notices | Live · Solana and Base |
+| `au-transit` | GTFS-Realtime: SEQ, Adelaide, Victoria, NSW | Live · Solana and Base |
+| `au-rides` | Ride-hail price and ETA estimates (quote only) | Live · Solana and Base |
+| `au-phone` | Phone line intelligence (not identity) | Live · Solana and Base |
+| `au-check` | Verification checks: postcode, reverse geo, names, sanctions, checksums | Live · Solana and Base |
+| `au-plates` | Personalised plate availability (VIC, WA) | Live · Solana and Base |
+| `domains` | Domain availability, quote, register | Live · Solana and Base |
+| `au-tracking` | Parcel tracking | Coming soon |
+| Market data | More Australian data, including market data | Coming soon |
 
 ### Examples
 
@@ -78,17 +83,27 @@ curl "https://api.milypay.xyz/au-address/validate?q=1 bligh st sydney"
 curl "https://api.milypay.xyz/au-address/search?q=120 collins st melbourne"
 curl "https://api.milypay.xyz/au-address/geocode?q=200 adelaide st brisbane"
 
+# Australian company and business-name data
+curl https://api.milypay.xyz/au-company/acn/695484756
+curl "https://api.milypay.xyz/au-company/search?name=milysec"
+curl "https://api.milypay.xyz/au-company/deregistered?q=milysec"
+curl "https://api.milypay.xyz/au-company/business-names/search?q=milysec"
+curl https://api.milypay.xyz/au-business-names/55695484756
+# free catalogue and samples
+curl https://api.milypay.xyz/au-company
+curl https://api.milypay.xyz/au-company/sample
+
 # Super fund by ABN (fund name, status, type, USIs)
 curl https://api.milypay.xyz/au-super/abn/65714394898
 ```
 
-**Payments are live on the API host.** A request to `https://api.milypay.xyz/...` without payment returns `HTTP 402` with a `PAYMENT-REQUIRED` challenge (AUDD by default; AUDM, dAUD, USDC and USDT also accepted on Solana, and USDC and AUDM on Base mainnet `eip155:8453`, all via the PayAI facilitator); the agent pays and retries. The same endpoints on the website host (`https://milypay.xyz/api/...`) and the live demo remain free and per-IP rate limited.
+**Payments are live on the API host.** A request to `https://api.milypay.xyz/...` without payment returns `HTTP 402` with a `PAYMENT-REQUIRED` challenge (AUDD by default; AUDM, dAUD, USDC and USDT also accepted on Solana, and USDC and AUDM on Base mainnet `eip155:8453`); the agent pays and retries. The same endpoints on the website host (`https://milypay.xyz/api/...`) and the live demo remain free and per-IP rate limited.
 
 ## Stack
 
-- Next.js 16 (App Router) on Cloudflare Workers via [OpenNext](https://opennext.js.org/cloudflare)
+- Next.js 16 (App Router) on Workers via [OpenNext](https://opennext.js.org)
 - Turso (libSQL) for the G-NAF address index, queried over the HTTP pipeline API
-- PayAI x402 facilitator for settlement on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base mainnet (USDC, AUDM)
+- x402 settlement on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base mainnet (USDC, AUDM)
 - Resend for transactional email
 - Tailwind CSS v4
 
@@ -100,7 +115,7 @@ src/app/api/au-business/  ABN / ACN / name-search routes (ABR)
 src/app/api/au-address/   validate / search / geocode routes (G-NAF via Turso)
 src/lib/abr.ts            ABR ABN Lookup client
 src/lib/gnaf.ts           Turso/libSQL address client (FTS5)
-src/lib/x402.ts           PayAI x402 payment gate (+ per-IP throttle)
+src/lib/x402.ts           x402 payment gate (+ per-IP throttle)
 public/agents.md          agent-facing API guide
 public/llms.txt           llmstxt.org discovery file
 keepwarm/                 cron Worker that keeps the Turso DB hydrated
@@ -111,7 +126,7 @@ keepwarm/                 cron Worker that keeps the Turso DB hydrated
 ```bash
 pnpm install
 pnpm dev                  # Next dev server
-pnpm cf:build             # OpenNext build for Cloudflare
+pnpm cf:build             # OpenNext build for Workers
 pnpm cf:deploy            # build + deploy the Worker
 ```
 
@@ -224,7 +239,7 @@ Price: **$0.05** / call
 
 Does **not** return caller name or person identity for anonymous x402 wallets.
 
-## Rideshare quotes (Uber estimates, quote only)
+## Ride-hail quotes (quote only)
 
 No booking. Coordinates are decimal degrees (WGS84).
 
@@ -248,7 +263,7 @@ POST /domains/register                pay the quoted amount via x402
 
 MCP: `domains_check`, `domains_quote`
 
-## Checks (via Checkify)
+## Verification checks
 
 ```
 GET /au-check                       catalogue                  $0.001

@@ -25,7 +25,7 @@ Paid data lives on \`https://api.milypay.xyz\` and returns HTTP 402 (not 404) wh
 
 export const MD_HOME = `# Milypay
 
-Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data (ABN, ASIC, G-NAF, ABS, transit, energy, and more) settled via PayAI on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys, no signup. A Milysec company.
+Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data (ABN, company and business-name data, G-NAF, ABS, transit, energy, and more) settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys, no signup. A Milysec company.
 
 ## When to use Milypay
 
@@ -121,8 +121,8 @@ Every open protocol Milypay supports. HTML: https://milypay.xyz/protocols
 
 | Protocol | Status | How |
 | --- | --- | --- |
-| x402 v2 (Solana) | Live, default | Unpaid GET on https://api.milypay.xyz returns 402 + base64 \`PAYMENT-REQUIRED\`. Scheme \`exact\`, network \`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp\`. Retry with \`PAYMENT-SIGNATURE\` (v2) or \`X-PAYMENT\` (v1). PayAI facilitator verifies/settles; \`extra.feePayer\` = PayAI's sponsored fee payer (from /supported). |
-| x402 v2 (Base) | Live | Same 402 also lists USDC and AUDM on Base mainnet \`eip155:8453\`, same human price, same PayAI facilitator. |
+| x402 v2 (Solana) | Live, default | Unpaid GET on https://api.milypay.xyz returns 402 + base64 \`PAYMENT-REQUIRED\`. Scheme \`exact\`, network \`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp\`. Retry with \`PAYMENT-SIGNATURE\` (v2) or \`X-PAYMENT\` (v1). x402 facilitator verifies/settles; \`extra.feePayer\` = the facilitator's sponsored fee payer (from /supported). |
+| x402 v2 (Base) | Live | Same 402 also lists USDC and AUDM on Base mainnet \`eip155:8453\`, same human price. |
 | Settlement assets | Live | Same human price offered in AUDD, AUDM, dAUD, USDC and USDT on Solana, and USDC and AUDM on Base; wallet picks. |
 | MPP (Tempo) | Live, opt-in | \`?rail=mpp\` or \`X-Payment-Rail: mpp\` or \`Authorization: Payment\` -> \`WWW-Authenticate: Payment\` method=tempo intent=charge, pathUSD on eip155:4217. x402-on-Tempo not enabled. |
 | MCP | Live (stdio) | \`npx -y milypay mcp\` (MILYPAY_HOST=demo, or api + MILYPAY_PRIVATE_KEY) |
@@ -134,7 +134,7 @@ Every open protocol Milypay supports. HTML: https://milypay.xyz/protocols
 
 ## Solana.ai
 
-Solana.ai (https://solana.ai) is the Solana Foundation's site for AI on Solana: Confidential Compute, pay.sh, Payment Channels, the Developer Platform and the Solana AI Toolkit. Milypay uses the pay-per-call x402 pattern it describes, settled via PayAI on Solana (and also on Base). Milypay is independent and is not listed on or endorsed by solana.ai.
+Solana.ai (https://solana.ai) is the Solana Foundation's site for AI on Solana: Confidential Compute, pay.sh, Payment Channels, the Developer Platform and the Solana AI Toolkit. Milypay uses the pay-per-call x402 pattern it describes, settled on Solana (and also on Base). Milypay is independent and is not listed on or endorsed by solana.ai.
 `;
 
 export const MD_LAZORKIT = `# LazorKit and Milypay
@@ -143,7 +143,7 @@ HTML: https://milypay.xyz/lazorkit
 
 **Milypay settles what LazorKit authorizes.** Biometrics in, scoped spend out, auditable on-chain. LazorKit is the authentication and permission layer Milypay sits on top of. Once a payment is authorized, Milypay settles it for Australian data over x402.
 
-This is architecture and positioning, not a claim that milypay.xyz already ships a LazorKit wallet integration. The live app settles via PayAI. A LazorKit wallet is not wired into production today.
+This is architecture and positioning, not a claim that milypay.xyz already ships a LazorKit wallet integration. The live app settles on Solana or Base. A LazorKit wallet is not wired into production today.
 
 ## What LazorKit is
 
