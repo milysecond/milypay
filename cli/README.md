@@ -33,21 +33,21 @@ npx milypay <command>
 | `milypay abn <abn>` | ABR business by ABN |
 | `milypay acn <acn>` | ABR business by ACN |
 | `milypay business search <name>` | ABN name search |
-| `milypay company <acn\|name>` | ASIC open-data company |
+| `milypay company <acn\|abn|name>` | Australian company lookup or search |
 | `milypay company-report <acn>` | Official Australian company extract |
 | `milypay plates <combo> [--state VIC\|WA\|ALL] [--vehicle car\|motorcycle\|trailer]` | Number plate availability |
 | `milypay address validate\|search\|geocode <q>` | G-NAF |
-| `milypay super <abn>` | Super fund (ATO) |
-| `milypay weather <address>` | BOM forecast |
+| `milypay super <abn>` | Super fund |
+| `milypay weather <address>` | Weather forecast |
 | `milypay bsb <bsb>` | BSB lookup |
 | `milypay bsb search <q>` | BSB search |
-| `milypay postage --from 3000 --to 2000 --weight 1` | AusPost rates |
+| `milypay postage --from 3000 --to 2000 --weight 1` | Postage rates |
 | `milypay abs dataflows\|dataflow\|data …` | ABS (`abs data CPI --key 1.10001.10.50.Q --start 2024`) |
 | `milypay cpi [start]` | Headline CPI |
 | `milypay transit regions` · `milypay transit <seq\|sa\|vic\|nsw> [vehicles\|trips\|alerts\|summary]` | GTFS-RT feeds |
 | `milypay nem [region]` · `milypay energy notices\|catalogue` | AEMO NEM |
 | `milypay phone <number>` | Phone line intel |
-| `milypay check <postcode\|reverse\|suburb\|activity\|company-name\|business-name\|sanctions\|director-id\|tfn\|email> <value>` | Checkify extras |
+| `milypay check <postcode\|reverse\|suburb\|activity\|company-name\|business-name\|sanctions\|director-id\|tfn\|email> <value>` | Verification checks |
 | `milypay asic search <name>` | Company extract search (test mode) |
 | `milypay asic company\|business <nni>` | Details + purchasable flags |
 | `milypay asic purchase <nni> [--type current\|historical]` | Buy extract (paid, POST) |
@@ -55,7 +55,7 @@ npx milypay <command>
 | `milypay status` · `milypay stats` | Health / usage |
 | `milypay fund status\|session` | MoneyGram pre-fund (sandbox) |
 | `milypay domains check\|quote <name>` | DNS check/quote |
-| `milypay rides quote -33.87 151.21 -33.90 151.20` | Uber estimates (no booking) |
+| `milypay rides quote -33.87 151.21 -33.90 151.20` | Ride-hail estimates (no booking) |
 | `milypay call /path` | Raw path |
 | `milypay whoami` | Configured wallet |
 

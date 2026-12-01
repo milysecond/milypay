@@ -18,14 +18,14 @@ const SERVICE_OFFERS: { name: string; price: string; description: string }[] = [
   { name: "Australian business identity (ABN/ACN lookup)", price: "0.002", description: "ABN and ACN lookup and name search from the Australian Business Register." },
   { name: "Australian company register lookup", price: "0.002", description: "Company lookup by ACN or name: status, type, class, registration dates, former names." },
   { name: "Australian address validation and geocoding", price: "0.004", description: "Validate, search, and geocode any Australian address from G-NAF (16.9M addresses)." },
-  { name: "Super fund lookup", price: "0.002", description: "Verify any Australian super fund by ABN: name, status, type, USIs, from the ATO register." },
-  { name: "Australian weather forecast", price: "0.001", description: "Current conditions and forecast for any Australian address or coordinate (BOM ACCESS-G via Open-Meteo)." },
+  { name: "Super fund lookup", price: "0.002", description: "Verify any Australian super fund by ABN: name, status, type, and USIs." },
+  { name: "Australian weather forecast", price: "0.001", description: "Current conditions and forecast for any Australian address or coordinate." },
   { name: "Australia Post postage rates", price: "0.002", description: "Australia Post parcel rates and service options between postcodes, domestic or international." },
   { name: "BSB lookup", price: "0.002", description: "BSB lookup: bank, branch, address and payment methods for 17,000+ BSBs (AusPayNet)." },
   { name: "ABS statistics", price: "0.002", description: "Australian Bureau of Statistics dataflows, series and headline CPI (ABS Data API)." },
   { name: "AEMO NEM electricity", price: "0.002", description: "Live wholesale electricity price and demand for NSW1, QLD1, SA1, TAS1 and VIC1 (AEMO)." },
   { name: "Australian public transport (GTFS-Realtime)", price: "0.003", description: "Live vehicle positions, trip updates, alerts and feed summaries for SEQ, Adelaide, Victoria and NSW." },
-  { name: "Rideshare quotes", price: "0.01", description: "Uber price and pickup-time estimates between Australian coordinates (quote only, no booking)." },
+  { name: "Rideshare quotes", price: "0.01", description: "Ride-hail price and pickup-time estimates between Australian coordinates (quote only, no booking)." },
 ];
 
 const ORG_JSONLD = {
@@ -54,7 +54,7 @@ const ORG_JSONLD = {
       url: "https://milypay.xyz",
       name: "Milypay",
       description:
-        "Agentic payments and Australian data on the x402 protocol, settled on Solana in AUD stablecoins (AUDD, AUDM, dAUD) or USDC/USDT. No API keys, no signup.",
+        "Agentic payments and Australian data on the x402 protocol, settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys, no signup.",
       publisher: { "@id": "https://milypay.xyz/#organization" },
       inLanguage: "en-AU",
     },
@@ -67,7 +67,7 @@ const ORG_JSONLD = {
       areaServed: { "@type": "Country", name: "Australia" },
       audience: { "@type": "Audience", audienceType: "AI agents and autonomous software" },
       description:
-        "Pay-per-call access to Australian government and commercial data for AI agents over the x402 protocol, settled in AUDD (regulated AUD stablecoin) on Solana, discoverable on Pay.sh. No API keys, no accounts.",
+        "Pay-per-call access to Australian government and commercial data for AI agents over the x402 protocol, settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), discoverable on Pay.sh. No API keys, no accounts.",
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Milypay Australian data services",
@@ -119,7 +119,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data - business, company, address, super, weather, postage - settled in AUDD, the regulated AUD-native stablecoin, via the PayAI facilitator and Pay.sh. No API keys, no signup. A Milysec company.",
+    "Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data - business, company, address, super, weather, postage - settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys, no signup. A Milysec company.",
   keywords: [
     "x402",
     "agent payments",

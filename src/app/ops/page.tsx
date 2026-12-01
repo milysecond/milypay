@@ -171,7 +171,7 @@ export default function OpsPage() {
                 ok={data.x402Enabled}
               />
               <Stat
-                label="PayAI auth"
+                label="Facilitator auth"
                 value={data.payaiAuth ? "keyed" : "free tier"}
                 ok={data.payaiAuth}
               />
@@ -282,7 +282,7 @@ export default function OpsPage() {
                 rel="noreferrer"
                 className="text-brand-green hover:underline"
               >
-                PayAI merchant
+                Facilitator merchant
               </a>
               <a
                 href={data.links.payToSolscan}

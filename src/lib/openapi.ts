@@ -97,7 +97,7 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-address/validate", price: "0.004", description: "Validate Australian address (G-NAF)." },
   { method: "GET", path: "/au-address/search", price: "0.004", description: "Address autocomplete (G-NAF)." },
   { method: "GET", path: "/au-address/geocode", price: "0.004", description: "Geocode Australian address." },
-  { method: "GET", path: "/au-super/abn/{abn}", price: "0.002", description: "Super fund by ABN (ATO)." },
+  { method: "GET", path: "/au-super/abn/{abn}", price: "0.002", description: "Super fund by ABN." },
   { method: "GET", path: "/au-weather", price: "0.001", description: "Weather for AU address or lat/lng." },
   { method: "GET", path: "/au-postage", price: "0.002", description: "Australia Post parcel rates." },
   { method: "GET", path: "/au-bsb/{bsb}", price: "0.002", description: "BSB lookup (AusPayNet)." },
@@ -115,7 +115,7 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-transit/{region}/trip-updates", price: "0.003", description: "Trip updates GTFS-RT.", params: [TRANSIT_REGION, TRANSIT_MODE, TRANSIT_ROUTE, TRANSIT_STOP, transitLimit(40, 150)] },
   { method: "GET", path: "/au-transit/{region}/alerts", price: "0.002", description: "Service alerts.", params: [TRANSIT_REGION, TRANSIT_MODE, TRANSIT_ROUTE, transitLimit(30, 100)] },
   { method: "GET", path: "/au-transit/{region}/summary", price: "0.002", description: "Region feed summary.", params: [TRANSIT_REGION, TRANSIT_SUMMARY_MODE] },
-  { method: "GET", path: "/au-check", price: "0.001", description: "Checkify extras catalogue." },
+  { method: "GET", path: "/au-check", price: "0.001", description: "Verification-checks catalogue." },
   { method: "GET", path: "/au-check/postcode", price: "0.01", description: "Suburbs in a postcode." },
   { method: "GET", path: "/au-check/reverse", price: "0.01", description: "Reverse geocode." },
   { method: "GET", path: "/au-check/suburb", price: "0.005", description: "Suburb autocomplete." },
@@ -129,9 +129,9 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-phone", price: "0.05", description: "Phone line intel." },
   { method: "GET", path: "/au-phone/{e164}", price: "0.05", description: "Phone line intel by path." },
   { method: "GET", path: "/au-rides", price: "0.001", description: "Rides catalogue (quote-only)." },
-  { method: "GET", path: "/au-rides/quote", price: "0.01", description: "Uber price estimates.", params: [coord("start_lat"), coord("start_lng"), coord("end_lat"), coord("end_lng"), { name: "seat_count", in: "query", required: false, schema: { type: "integer", minimum: 1 }, description: "Number of seats (passed to Uber)." }] },
-  { method: "GET", path: "/au-rides/eta", price: "0.01", description: "Uber pickup ETAs.", params: [coord("start_lat"), coord("start_lng"), { name: "product_id", in: "query", required: false, schema: { type: "string" }, description: "Limit to one Uber product id (from /au-rides/products)." }] },
-  { method: "GET", path: "/au-rides/products", price: "0.005", description: "Uber products at point.", params: [coord("lat"), coord("lng")] },
+  { method: "GET", path: "/au-rides/quote", price: "0.01", description: "Ride-hail price estimates.", params: [coord("start_lat"), coord("start_lng"), coord("end_lat"), coord("end_lng"), { name: "seat_count", in: "query", required: false, schema: { type: "integer", minimum: 1 }, description: "Number of seats (passed to Uber)." }] },
+  { method: "GET", path: "/au-rides/eta", price: "0.01", description: "Ride-hail pickup ETAs.", params: [coord("start_lat"), coord("start_lng"), { name: "product_id", in: "query", required: false, schema: { type: "string" }, description: "Limit to one product id (from /au-rides/products)." }] },
+  { method: "GET", path: "/au-rides/products", price: "0.005", description: "Ride-hail products at a point.", params: [coord("lat"), coord("lng")] },
   { method: "GET", path: "/domains", price: "0.001", description: "Domain catalogue." },
   { method: "GET", path: "/domains/check", price: "0.01", description: "Domain availability." },
   { method: "GET", path: "/domains/quote", price: "0.01", description: "Domain register quote." },
@@ -276,7 +276,7 @@ export function buildOpenApi() {
     if (!paths[pathKey]) paths[pathKey] = {};
     paths[pathKey][method] = {
       summary: ep.description,
-      description: `${ep.description} x402 price ≈ $${ep.price} (USDC/USDT/AUD stables on Solana). Unpaid calls return HTTP 402 with PAYMENT-REQUIRED.`,
+      description: `${ep.description} x402 price ≈ $${ep.price} (same human amount on Solana and Base). Unpaid calls return HTTP 402 with PAYMENT-REQUIRED.`,
       operationId: `${method}_${pathKey.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")}`,
       tags: ["Milypay"],
       parameters: parameters.length ? parameters : undefined,
@@ -318,7 +318,7 @@ export function buildOpenApi() {
       version: "1.0.0",
       summary: "Australian data for AI agents over x402",
       description:
-        "Milypay is the x402 service provider for the Australian market. Pay-per-call ABR, ASIC, G-NAF, ABS, transit, energy, and more. Settled in USDC/USDT/AUD stables on Solana. No API keys. Docs: https://milypay.xyz/agents.md",
+        "Milypay is the x402 service provider for the Australian market. Pay-per-call Australian business, company and business-name data, G-NAF, ABS, transit, energy, and more. Settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys. Docs: https://milypay.xyz/agents.md",
       contact: {
         name: "Milysec",
         url: "https://milysec.com",
@@ -357,7 +357,7 @@ export function buildOpenApi() {
           in: "header",
           name: "PAYMENT-SIGNATURE",
           description:
-            "x402 v2 payment proof (PAYMENT-SIGNATURE) after HTTP 402. v1 clients may send the same base64 payload in X-PAYMENT. Scheme exact (PayAI) or private-exact (Helius Rings, beta; https://milypay.xyz/docs/ring). See https://x402.org and https://milypay.xyz/.well-known/x402",
+            "x402 v2 payment proof (PAYMENT-SIGNATURE) after HTTP 402. v1 clients may send the same base64 payload in X-PAYMENT. Scheme exact or private-exact (Helius Rings, beta; https://milypay.xyz/docs/ring). See https://x402.org and https://milypay.xyz/.well-known/x402",
         },
       },
     },

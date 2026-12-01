@@ -6,7 +6,7 @@ import CodeBlock from "@/components/CodeBlock";
 
 const TITLE = "Protocols - x402, MCP, MPP, OpenAPI and more | Milypay";
 const DESCRIPTION =
-  "Every open protocol Milypay speaks: x402 v2 on Solana via PayAI, MPP on Tempo, MCP, the milypay CLI and SDK, plain HTTP 402 with OpenAPI 3.1, agents.md, llms.txt and the x402 Bazaar extension.";
+  "Every open protocol Milypay speaks: x402 v2 on Solana and Base, MPP on Tempo, MCP, the milypay CLI and SDK, plain HTTP 402 with OpenAPI 3.1, agents.md, llms.txt and the x402 Bazaar extension.";
 
 export const metadata: Metadata = withSocial({
   title: TITLE,
@@ -160,7 +160,7 @@ AUDM  0xeDEd6ae915B129B67A4ad49901518F2736427063    amount 2000000000000000  (18
 # Your wallet picks whichever it holds. Live list:
 curl https://milypay.xyz/api/status   # payments.solana.assets, payments.base.assets`;
 
-const BASE_CODE = `# Base entries in accepts[] (x402 v2, scheme exact, PayAI facilitator)
+const BASE_CODE = `# Base entries in accepts[] (x402 v2, scheme exact, x402 facilitator)
 {
   "scheme": "exact",
   "network": "eip155:8453",
@@ -341,16 +341,16 @@ export default function ProtocolsPage() {
           <Protocol
             id="x402"
             kicker="Default rail"
-            title="x402 v2 on Solana, via PayAI"
+            title="x402 v2 on Solana, "
             status={{ s: "live", label: "Live · default" }}
             why="Payment is the authentication. An agent can call a Milypay endpoint it has never seen before, read the price from the 402, pay a fraction of a cent and get the data in the same request. No signup, no key to store or rotate."
             code={X402_CODE}
             codeLabel="Request → 402 → pay → data"
             links={[
               { href: "https://x402.org", label: "x402.org" },
-              { href: "https://github.com/coinbase/x402/blob/main/specs/x402-specification-v2.md", label: "x402 v2 spec" },
+              { href: "https://x402.org", label: "x402 v2 spec" },
               { href: "https://www.rfc-editor.org/rfc/rfc9110#name-402-payment-required", label: "RFC 9110 · 402" },
-              { href: "https://docs.payai.network/x402", label: "PayAI facilitator docs" },
+              { href: "https://x402.org", label: "x402 specification" },
             ]}
           >
             <p>
@@ -364,12 +364,12 @@ export default function ProtocolsPage() {
               Your wallet signs the transfer and retries with <code>PAYMENT-SIGNATURE</code>{" "}
               (x402 v2). The older v1 <code>X-PAYMENT</code> header is accepted too. Milypay
               verifies the payment with the{" "}
-              <a href="https://payai.network" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">PayAI</a>{" "}
+              the x402 facilitator{" "}
               facilitator, serves the data, then settles on-chain and returns the receipt in{" "}
               <code>PAYMENT-RESPONSE</code> and <code>X-Milypay-Tx</code>.
             </p>
             <p>
-              Network fees are sponsored. The challenge&rsquo;s <code>extra.feePayer</code> is PayAI&rsquo;s
+              Network fees are sponsored. The challenge&rsquo;s <code>extra.feePayer</code> is the facilitator's
               current fee payer, read live from the facilitator&rsquo;s <code>/supported</code>{" "}
               endpoint, so the agent never needs SOL for gas, only the stablecoin it pays with.
             </p>
@@ -393,7 +393,9 @@ export default function ProtocolsPage() {
               <strong className="text-fg">AUDD</strong>, <strong className="text-fg">AUDM</strong> and{" "}
               <strong className="text-fg">dAUD</strong> for AUD-native settlement, plus{" "}
               <strong className="text-fg">USDC</strong> and <strong className="text-fg">USDT</strong> for
-              compatibility with USD x402 wallets. The wallet chooses which one to pay with, and
+              compatibility with USD x402 wallets. The same challenge also lists{" "}
+              <strong className="text-fg">USDC</strong> and <strong className="text-fg">AUDM</strong> on
+              Base mainnet (eip155:8453). The wallet chooses which entry to pay with, and
               Milypay matches the payment on both asset and network.
             </p>
             <p>
@@ -407,19 +409,19 @@ export default function ProtocolsPage() {
             kicker="Second network"
             title="x402 on Base: USDC and AUDM"
             status={{ s: "live", label: "Live · second network" }}
-            why="EVM agents already hold USDC on Base, and Macropod's AUDM lives there too. Listing Base next to Solana lets those agents pay Milypay without bridging, in USD or in AUD."
+            why="EVM agents already hold USDC on Base, and AUDM lives there too. Listing Base next to Solana lets those agents pay Milypay without bridging, in USD or in AUD."
             code={BASE_CODE}
             codeLabel="Base accepts[] for a 0.002 call"
             links={[
-              { href: "https://docs.payai.network/x402/supported-networks", label: "PayAI supported networks" },
-              { href: "https://www.macropod.com/resources/audm-hops-onto-base/", label: "AUDM on Base" },
+              { href: "https://x402.org", label: "Supported networks" },
+              { href: "/stables", label: "AUDM on Base" },
               { href: "https://developers.circle.com/stablecoins/usdc-contract-addresses", label: "USDC contract addresses" },
             ]}
           >
             <p>
               Every 402 also lists two entries on Base mainnet (<code>eip155:8453</code>), verified and
-              settled by the same PayAI facilitator. <strong className="text-fg">USDC</strong> uses
-              EIP-3009 <code>transferWithAuthorization</code>: the agent signs, PayAI pays the gas.
+              settled by the same facilitator. <strong className="text-fg">USDC</strong> uses
+              EIP-3009 <code>transferWithAuthorization</code>: the agent signs, the facilitator pays the gas.
             </p>
             <p>
               <strong className="text-fg">AUDM</strong> has no EIP-3009, so its entry sets{" "}
@@ -478,7 +480,7 @@ export default function ProtocolsPage() {
           kicker="Model Context Protocol"
           title="MCP server: npx milypay mcp"
           status={{ s: "live", label: "Live · stdio" }}
-          why="An assistant like Claude or Cursor gets 30+ typed Milypay tools (ABN, ASIC, addresses, ABS, transit, energy, phone and more) without anyone writing glue code. Add a wallet key and the same tools pay for themselves."
+          why="An assistant like Claude or Cursor gets 30+ typed Milypay tools (ABN, company data, addresses, ABS, transit, energy, phone and more) without anyone writing glue code. Add a wallet key and the same tools pay for themselves."
           code={MCP_CODE}
           codeLabel="MCP client config"
           links={[
@@ -513,8 +515,8 @@ export default function ProtocolsPage() {
           ]}
         >
           <p>
-            <code>npx milypay</code> covers every dataset: ABN and ASIC, ABS statistics, live
-            transit, NEM electricity prices, phone line checks, Uber quotes, domains and MoneyGram
+            <code>npx milypay</code> covers every dataset: ABN and company data, ABS statistics, live
+            transit, NEM electricity prices, phone line checks, ride-hail quotes, domains and MoneyGram
             wallet funding. It prints JSON to stdout.
           </p>
           <p>
@@ -661,7 +663,7 @@ export default function ProtocolsPage() {
               </p>
               <p>
                 Milypay is that pattern applied to Australian data. Every call is an x402 payment
-                on Solana, settled through PayAI, which appears among the ecosystem teams on
+                on Solana, settled on Solana and Base, in the ecosystem described on
                 solana.ai. If your agent already pays per call on Solana, it can call Milypay with
                 no extra setup.
               </p>

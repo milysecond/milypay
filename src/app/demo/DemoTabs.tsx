@@ -99,23 +99,23 @@ function DemoTabsInner() {
           {tab("transit", "Transit")}
         </div>
         <p className="mt-3 text-sm text-muted">
-          {service === "business" && "Live milysec/au-business — real ATO data."}
+          {service === "business" && "Live milysec/au-business — real business-register data."}
           {service === "company" && (
             <>
               Live milysec/au-company open data, plus a sandbox company extract.{" "}
               <a
-                href="https://connectonline.asic.gov.au/RegistrySearch/faces/landing/SearchRegisters.jspx"
+                href="/asic-company-api"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-brand-green hover:underline"
               >
-                Official ASIC search
+                Official company search
               </a>
               .
             </>
           )}
           {service === "address" && "Live milysec/au-address — 16.9M G-NAF addresses."}
-          {service === "super" && "Live milysec/au-super — ATO Super Fund Lookup."}
+          {service === "super" && "Live milysec/au-super — super fund lookup."}
           {service === "weather" && "Live milysec/au-weather — Australian forecast."}
           {service === "postage" && "Live milysec/au-postage — Australia Post rates."}
           {service === "bsb" && "Live milysec/au-bsb — AusPayNet BSB directory."}

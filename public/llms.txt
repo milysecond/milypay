@@ -1,8 +1,8 @@
 # Milypay
 
-> Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle in AUD stablecoins (AUDD and others) via the PayAI facilitator. A Milysec company.
+> Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). A Milysec company.
 
-Milypay turns any Australian API into something an AI agent can discover, pay for, and call autonomously over the x402 protocol, with no API keys and no signup. Settlement is in regulated, AUD-denominated stablecoins on Solana, with USDC and AUDM also accepted on Base. Agents and crawlers are welcome here.
+Milypay turns any Australian API into something an AI agent can discover, pay for, and call autonomously over the x402 protocol, with no API keys and no signup. Settlement: AUDD, AUDM, dAUD, USDC and USDT on Solana, and USDC and AUDM on Base mainnet (`eip155:8453`). Agents and crawlers are welcome here.
 
 
 
@@ -10,14 +10,14 @@ Milypay turns any Australian API into something an AI agent can discover, pay fo
 
 Use Milypay when an agent needs **Australian** structured data and can pay per call:
 
-- ABN / ACN / company / company extracts
+- ABN / ACN, Australian company and business-name data, official company extracts
 - Address validate / search / geocode (G-NAF)
 - Super fund, weather, postage, BSB
 - ABS statistics, live transit (GTFS-RT), NEM electricity prices
-- Domain check/quote or Uber **quote-only** estimates
+- Domain check/quote or ride-hail **quote-only** estimates
 - Personalised number plate availability (VIC, WA)
 
-**How to call:** HTTP to `https://api.milypay.xyz` (x402 402 → pay → retry), or `npx milypay`, or `npx milypay mcp`, or `milypay-sdk`.
+**How to call:** HTTP to `https://api.milypay.xyz` (x402 402 → pay → retry), or `npx milypay` (including `company`, `deregistered`, `business-names`), or `npx milypay mcp` (tools: `lookup_company`, `lookup_company_abn`, `search_company`, `search_deregistered_companies`, `search_business_names`, `business_names_by_abn`), or `milypay-sdk`.
 
 **Do not use Milypay** for non-AU data, free bulk dumps, or when you need a traditional long-lived API key SaaS.
 
@@ -31,31 +31,41 @@ Machine-readable x402 discovery manifest: https://milypay.xyz/.well-known/x402
 
 Services live under the `milysec/*` namespace on Pay.sh:
 
-- Business identity (`milysec/au-business`): ABN/ACN lookup and name search, from the ABR. Live.
-- Company and business-name data (`milysec/au-company`): Australian company lookup by ACN or ABN, name search, deregistered companies, business-name search and business names by ABN - status, registration, deregistration and cancellation dates, former names, change history. Free catalogue at /au-company and sample at /au-company/sample. Reuse terms: https://milypay.xyz/terms#data-licences. Live.
-- Company extract (`milysec/au-company-report`): Official Australian company extract (directors, office, share capital). Paid DSP only; not in free gov APIs. Live.
+- Business identity (`milysec/au-business`): ABN/ACN lookup ($0.002) and name search ($0.004). Live on Solana and Base.
+- Company and business-name data (`milysec/au-company`): lookup by ACN or ABN ($0.002), name search, deregistered companies, business-name search ($0.004), and business names by ABN. Free catalogue at /au-company and sample at /au-company/sample. CLI: `npx milypay company`, `deregistered`, `business-names`. MCP: `lookup_company`, `lookup_company_abn`, `search_company`, `search_deregistered_companies`, `search_business_names`, `business_names_by_abn`. Reuse terms: https://milypay.xyz/terms#data-licences. Live on Solana and Base.
+- Official company extract (`milysec/au-company-report`): directors, office, share capital. $12 on the paid API. Live on Solana and Base.
 - Company extracts (`/au-asic-extract`): search, details, buy and download company/business extracts (JSON + PDF). TEST MODE: extract content is dummy data. Test prices $0.005 lookups, $0.10/$0.20 extracts.
-- Address (`milysec/au-address`): validate, search, and geocode any Australian address from G-NAF (16.9M). Live.
-- Super funds (`milysec/au-super`): verify any super fund by ABN - name, status, type, USIs. Live.
-- Weather (`milysec/au-weather`): current conditions and forecast for any Australian address or coordinate (BOM ACCESS-G via Open-Meteo). Live.
-- Postage (`milysec/au-postage`): Australia Post parcel rates and service options between postcodes, domestic or international. Live.
-- BSB lookup (`milysec/au-bsb`): Validate any BSB number - bank name, branch, address, and supported payment methods (paper, electronic, high-value). 17,000+ BSBs from the AusPayNet directory. Live.
+- Address (`milysec/au-address`): validate, search, and geocode any Australian address from G-NAF (16.9M). Live on Solana and Base.
+- Super funds (`milysec/au-super`): verify any super fund by ABN - name, status, type, USIs. Live on Solana and Base.
+- Weather (`milysec/au-weather`): current conditions and forecast for any Australian address or coordinate. Live on Solana and Base.
+- Postage (`milysec/au-postage`): parcel rates and service options between postcodes, domestic or international. Live on Solana and Base.
+- BSB lookup (`milysec/au-bsb`): validate any BSB ($0.002) or search ($0.004). Live on Solana and Base.
+- ABS statistics (`milysec/au-abs`): dataflows, series, headline CPI. Live on Solana and Base.
+- Public transport (`milysec/au-transit`): live GTFS-RT for SEQ, Adelaide, Victoria, NSW. Live on Solana and Base.
+- Energy (`milysec/au-energy`): NEM wholesale prices, demand, and notices. Live on Solana and Base.
+- Phone (`milysec/au-phone`): line type and carrier (not identity). Live on Solana and Base.
+- Verification checks (`milysec/au-check`): postcode, reverse geocode, names, sanctions, checksums. Live on Solana and Base.
+- Number plates (`milysec/au-plates`): personalised plate availability (VIC, WA). Live on Solana and Base.
+- Rides (`milysec/au-rides`): ride-hail quotes and ETAs only — no booking. Live on Solana and Base.
+- Domains (`milysec/domains`): check, quote, and register. Live on Solana and Base.
+- Parcel tracking (`au-tracking`): coming soon.
+- Market data: coming soon.
 
-Base URL: https://api.milypay.xyz . More Australian services are on the roadmap.
+Base URL: https://api.milypay.xyz
 
 ## How to pay (x402)
 
 1. Request an endpoint, for example: `GET https://api.milypay.xyz/au-business/abn/{abn}`
-2. Receive `HTTP 402 Payment Required` with the price, asset (AUDD), network (solana), and pay-to address.
+2. Receive `HTTP 402 Payment Required` with the price, accepted assets, networks (Solana and Base `eip155:8453`), and pay-to addresses.
 3. Approve the micropayment from an x402-aware wallet or client. The data returns in the same round-trip.
 
-x402 v2 details: `PAYMENT-REQUIRED` challenge (scheme `exact`, network `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`), retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` also accepted), PayAI facilitator with sponsored network fees. Each 402 offers AUDD, AUDM, dAUD, USDC and USDT on Solana, plus USDC (EIP-3009) and AUDM (Permit2, 18 decimals) on Base mainnet `eip155:8453` (payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`); MPP on Tempo is available opt-in with `?rail=mpp`. Private payments (beta): every 402 also lists `private-exact` entries (rail `helius-rings`, USDC or AUDD) for a Helius Privacy Rings transfer that is confidential, not anonymous (amount and asset hidden; sender and recipient public). Guide: https://milypay.xyz/docs/ring Every protocol explained: https://milypay.xyz/protocols
+x402 v2 details: `PAYMENT-REQUIRED` challenge (scheme `exact`, network `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`), retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` also accepted), with sponsored network fees. Each 402 offers AUDD, AUDM, dAUD, USDC and USDT on Solana, plus USDC (EIP-3009) and AUDM (Permit2, 18 decimals) on Base mainnet `eip155:8453` (payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`); MPP on Tempo is available opt-in with `?rail=mpp`. Private payments (beta): every 402 also lists `private-exact` entries (rail `helius-rings`, USDC or AUDD) for a Helius Privacy Rings transfer that is confidential, not anonymous (amount and asset hidden; sender and recipient public). Guide: https://milypay.xyz/docs/ring Every protocol explained: https://milypay.xyz/protocols
 
 No accounts, no keys. Any x402-aware client, the Milypay CLI, SDK, or Milypay MCP server (`npx milypay mcp`) can transact.
 
 ## Settlement currency
 
-Milypay is AUD-stablecoin-agnostic. AUDD (live on Solana, AFSL-regulated) is the default today; AUDM and other regulated AUD stablecoins are added as they reach Solana.
+Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD (AFSL-regulated), AUDM, and dAUD, plus USDC and USDT. On Base mainnet (`eip155:8453`) it accepts USDC and AUDM. AUDD remains a common default for AUD-native wallets; the 402 lists every live option at the same human price.
 
 - AUD stablecoin reference: https://milypay.xyz/stables
 
@@ -81,16 +91,16 @@ Milypay is AUD-stablecoin-agnostic. AUDD (live on Solana, AFSL-regulated) is the
 ## FAQ
 
 Q: What is Milypay?
-A: Milypay is the x402 service provider for the Australian market. It gives AI agents pay-per-call access to Australian data - business identity, company register, addresses, super funds, weather, and postage - settled in AUDD, the regulated AUD-native stablecoin, with no API keys and no signup. A Milysec company.
+A: Milypay is the x402 service provider for the Australian market. It gives AI agents pay-per-call access to Australian data - business identity, company register, addresses, super funds, weather, and postage - with no API keys and no signup. Settlement is on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). A Milysec company.
 
 Q: How do AI agents pay for Australian data on Milypay?
-A: Agents use the x402 protocol. An agent requests an endpoint, receives HTTP 402 Payment Required with the price in AUDD, approves the micropayment from an x402-aware wallet, and the data returns in the same round-trip. Works via the Milypay CLI, SDK, Milypay MCP, or raw HTTP.
+A: Agents use the x402 protocol. An agent requests an endpoint, receives HTTP 402 Payment Required with the price and accepted assets on Solana and Base, approves the micropayment from an x402-aware wallet, and the data returns in the same round-trip. Works via the Milypay CLI, SDK, Milypay MCP, or raw HTTP.
 
 Q: Do I need an API key or account?
 A: No. Milypay has no accounts, no API keys, and no signup. Any x402-aware client pays per call and receives the data back.
 
 Q: What is AUDD and why does Milypay settle in it?
-A: AUDD is a 1:1 AUD-backed, AFSL-regulated stablecoin live on Solana. Milypay settles in AUDD so Australian agents avoid the USD foreign-exchange round-trip that USDC-based x402 services require.
+A: AUDD is a 1:1 AUD-backed, AFSL-regulated stablecoin live on Solana. Milypay also accepts AUDM and dAUD on Solana, USDC and USDT on Solana, and USDC and AUDM on Base, so wallets can pick an AUD-native asset or USDC. AUD settlement avoids the USD foreign-exchange round-trip that USDC-only x402 services require.
 
 Q: How do I give my AI agent access to Australian data?
 A: Point your agent at https://milypay.xyz/agents.md, or add the Milypay MCP server (`npx milypay mcp`) to Claude, ChatGPT, Cursor, or any MCP-compatible client. The agent can then discover, price, and call every Milypay service.
@@ -153,7 +163,7 @@ Prices: regions $0.001 · summary/alerts $0.002 · vehicles/trip-updates $0.003
 
 ## Rides (quote only)
 
-Uber price, ETA and product estimates. **No booking.**
+Ride-hail price, ETA and product estimates. **No booking.**
 
 | Path | Price | Params |
 |------|-------|--------|

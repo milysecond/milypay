@@ -6,7 +6,7 @@ import { SiteHeader, SiteFooter } from "@/components/site";
 export const metadata: Metadata = withSocial({
   title: "x402 vs API key | Milypay",
   description:
-    "Why Milypay uses HTTP 402 (x402) instead of API keys for Australian data. Pay per call, no signup, AUD settlement on Solana.",
+    "Why Milypay uses HTTP 402 (x402) instead of API keys for Australian data. Pay per call, no signup, settlement on Solana or Base.",
   alternates: { canonical: "/x402-vs-api-key" },
 });
 
@@ -17,7 +17,7 @@ export default function Page() {
       <article className="mx-auto max-w-3xl px-6 py-16">
         <h1 className="font-display text-4xl tracking-tight md:text-5xl">x402 vs API key</h1>
         <p className="mt-5 text-muted leading-relaxed">
-          ABR, ASIC, and most AU data vendors still want an account and a key. Agents do not want
+          Most Australian data vendors still want an account and a key. Agents do not want
           that. x402 returns HTTP 402 with a price; the wallet pays; the body comes back. No key
           to leak, rotate, or provision.
         </p>

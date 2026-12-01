@@ -7,7 +7,7 @@ import { MD_ABOUT } from "@/lib/agent-markdown";
 export const metadata: Metadata = withSocial({
   title: "About Milypay",
   description:
-    "Milypay by Milysec — Australian data APIs for AI agents over x402 on Solana. No API keys, pay per call.",
+    "Milypay by Milysec — Australian data APIs for AI agents over x402 on Solana and Base. No API keys, pay per call.",
   alternates: { canonical: "/about" },
 });
 
