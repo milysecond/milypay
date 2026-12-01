@@ -16,8 +16,8 @@ const NAV = [
   { id: "payments", label: "Payments (x402)" },
   { id: "business", label: "Business identity" },
   { id: "company", label: "Company register" },
-  { id: "company-report", label: "ASIC extract" },
-  { id: "asic-extract", label: "ASIC extract (Acceleon, test)" },
+  { id: "company-report", label: "Company extract" },
+  { id: "asic-extract", label: "Company extract (test)" },
   { id: "address", label: "Address" },
   { id: "super", label: "Super funds" },
   { id: "weather", label: "Weather" },
@@ -81,7 +81,7 @@ const SECTIONS: Section[] = [
     title: "Company register",
     namespace: "milysec/au-company",
     source: "ASIC Company Register (data.gov.au)",
-    blurb: "ASIC company records: status, type, class, registration dates, and former names.",
+    blurb: "Company records: status, type, class, registration dates, and former names.",
     endpoints: [
       {
         path: "GET /au-company/acn/{acn}",
@@ -114,15 +114,15 @@ const SECTIONS: Section[] = [
   },
   {
     id: "company-report",
-    title: "ASIC company extract",
+    title: "Australian company extract",
     namespace: "milysec/au-company-report",
-    source: "ASIC via Business API (DSP)",
+    source: "Official company extract (DSP)",
     blurb:
       "Official company extract PDF (directors, officeholders, share capital, registered office). Free gov open data does not include officeholders — this is the paid DSP product. Demo host = Business API sandbox (free, watermarked). api.milypay.xyz = live extract, always $12 via x402.",
     endpoints: [
       {
         path: "GET /au-company-report?acn={acn}&type=current|historical",
-        desc: "Order an ASIC company extract by ACN. Returns JSON metadata + pdfBase64. Live host always charged $12; website demos use sandbox.",
+        desc: "Order an official Australian company extract by ACN. Returns JSON metadata + pdfBase64. Live host always charged $12; website demos use sandbox.",
         example: 'curl "https://api.milypay.xyz/au-company-report?acn=695484756&type=current"',
         response: `{
   "acn": "695484756",
@@ -133,7 +133,7 @@ const SECTIONS: Section[] = [
   "demo": false,
   "pdfBase64": "JVBERi0xLjcK...",
   "pdfBytes": 48210,
-  "attribution": "Source: ASIC company extract ordered via Business API (DSP)"
+  "attribution": "Source: official company extract ordered via DSP"
 }`,
       },
       {
@@ -147,11 +147,11 @@ const SECTIONS: Section[] = [
   },
   {
     id: "asic-extract",
-    title: "ASIC extracts via Acceleon (test mode)",
+    title: "Company extracts (test mode)",
     namespace: "au-asic-extract",
-    source: "ASIC via Acceleon ASIC Web API (UAT test environment)",
+    source: "Company extract supplier (test environment)",
     blurb:
-      "TEST MODE on Acceleon UAT. Search and details reflect the ASIC register, but extract contents are dummy test data (e.g. SAMPLE ORGANISATION NAME). Flow: search by name, read details, buy an extract via x402 (returns an extract ID and a buyer token), poll status, then download JSON or PDF with the token. Test prices: $0.005 lookups, $0.10 current / $0.20 current+historical extracts. Production pricing will exceed Acceleon's A$12 / A$23 cost.",
+      "TEST MODE. Search and details reflect the company register, but extract contents are dummy test data (e.g. SAMPLE ORGANISATION NAME). Flow: search by name, read details, buy an extract via x402 (returns an extract ID and a buyer token), poll status, then download JSON or PDF with the token. Test prices: $0.005 lookups, $0.10 current / $0.20 current+historical extracts. Production pricing will exceed the supplier's A$12 / A$23 cost.",
     endpoints: [
       {
         path: "GET /au-asic-extract/search?name={name}",

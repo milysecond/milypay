@@ -12,12 +12,12 @@ export const metadata: Metadata = withSocial({
 
 const ROWS: { name: string; demo: string; paid: string; href: string }[] = [
   { name: "ABN / ACN lookup", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/abn-lookup-api" },
-  { name: "ASIC company search", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/asic-company-api" },
+  { name: "Company search", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/asic-company-api" },
   { name: "G-NAF address", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/gnaf-address-api" },
   { name: "BSB", demo: "Free (throttled)", paid: "0.002 AUDD", href: "/bsb-api" },
   { name: "ABS CPI / series", demo: "Free (throttled)", paid: "0.002–0.005 AUDD", href: "/docs#abs" },
   { name: "Phone line intel", demo: "Free (throttled)", paid: "0.05 AUDD", href: "/docs#phone" },
-  { name: "ASIC extract", demo: "Sandbox on apex", paid: "Always paid", href: "/docs#company-report" },
+  { name: "Company extract", demo: "Sandbox on apex", paid: "Always paid", href: "/docs#company-report" },
 ];
 
 export default function PricingPage() {

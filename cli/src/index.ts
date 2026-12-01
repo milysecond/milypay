@@ -10,6 +10,7 @@ import { ringBalance, ringShield, ringStatus, ringUnshield } from "./ring.js";
 import { platesPath, splitPlateArgs } from "./plates.js";
 import { formatCliError } from "./errors.js";
 import { businessNamesPath, companyPath, deregisteredPath } from "./company-data.js";
+import { resolveHelp, usage } from "./help.js";
 
 type Args = {
   _: string[];
@@ -74,98 +75,6 @@ function print(data: unknown, asJson: boolean) {
   } else {
     process.stdout.write(data + "\n");
   }
-}
-
-function usage(): string {
-  return `
-milypay v${VERSION} — Australian data CLI (x402)
-
-Usage:
-  milypay <command> [args] [flags]
-
-Commands:
-  mcp                              Start MCP server (stdio) for Claude/Cursor
-  services                         List endpoints + prices
-  call <path>                      Raw path, e.g. /au-business/abn/55695484756
-  abn <abn>                        Business by ABN
-  acn <acn>                        Business by ACN
-  business search <name>           ABN name search
-  company <acn|abn|name>           Company lookup (9 digits → ACN, 11 → ABN, else name search)
-  deregistered <name>              Deregistered companies by name
-  business-names [registered|cancelled] <abn|name>
-                                   Business names held by an ABN, or name search
-  company-report <acn>             Official ASIC extract ($12 on paid API)
-  address validate|search|geocode <q>
-  super <abn>                      Super fund by ABN
-  weather <address>                Forecast for an Australian address
-  weather --lat <n> --lng <n>
-  bsb <bsb>                        BSB lookup (012-002 or 012002)
-  bsb search <query>               Search BSBs
-  plates <combo> [--state VIC|WA|ALL] [--vehicle car|motorcycle|trailer]
-                                   Number plate availability ($0.01, ALL $0.05)
-  postage --from <pc> --to <pc> --weight <kg> [--length --width --height]
-  postage --country <cc> --weight <kg>
-  abs dataflows [q] | abs dataflow <id> | abs data <flow> --key <k> [--start p] [--max-series n]
-  cpi [startPeriod]                Headline CPI (ABS)
-  transit regions | transit <region> vehicles|trips|alerts|summary [--limit n --route r --stop s]
-  nem [region] | energy notices [n] | energy catalogue
-  phone <number>                   Phone line intel
-  check <postcode|reverse|suburb|activity|company-name|business-name|sanctions|director-id|tfn|email> <value>
-  asic                             ASIC extract catalogue (Acceleon, UAT test mode)
-  asic search <name>               Organisation search (returns NNIs)
-  asic company|business <nni>      Details + purchasable flags
-  asic purchase <nni> [--kind company|business] [--type current|historical]   (paid, POST)
-  asic status <id> --token <t>     Extract status (buyer token from purchase)
-  asic extract <id> --token <t> [--pdf] [--out file.pdf]
-  status | stats                   Service health / usage
-  fund|moneygram [status|session]  MoneyGram wallet funding (pre-x402)
-  domains check|quote <name>       DNS availability / quote
-  rides quote|eta|products …       Uber estimates (quote-only)
-  whoami                           Show configured wallet
-  ring address                     Your Helius Rings identity + shielded address (beta)
-  ring balance [--asset USDC]      Private ring balances + public SOL
-  ring shield <amount> [--asset USDC|AUDD] [--simulate]   Public -> private (spends funds unless --simulate)
-  ring unshield <amount> [--asset USDC|AUDD] [--to <addr>] Private -> public
-  ring init-asset AUDD             Simulate the first AUDD deposit (creates the AUDD interface; nothing sent)
-  help                             This help
-
-MCP (Claude / Cursor):
-  {
-    "mcpServers": {
-      "milypay": {
-        "command": "npx",
-        "args": ["-y", "milypay", "mcp"],
-        "env": { "MILYPAY_HOST": "demo" }
-      }
-    }
-  }
-  Paid: set MILYPAY_PRIVATE_KEY and MILYPAY_HOST=api
-
-Flags:
-  --demo          Force free host (${DEMO_BASE})
-  --api           Force paid host (${API_BASE}) — needs wallet
-  --base <url>    Custom API base
-  --rpc <url>     Solana RPC for x402 payments
-  --network base  Pay on Base mainnet (eip155:8453) with MILYPAY_EVM_PRIVATE_KEY
-  --asset AUDM    Base asset: USDC (default, EIP-3009) or AUDM (Permit2, gasless permit)
-  --rail ring     Pay privately with Helius Rings (beta; confidential, not anonymous;
-                  Node >= 22.12 + optional @milypay/ring). --ring-asset USDC|AUDD
-  --json, -j      Pretty JSON (default for data commands)
-  --quiet, -q     Suppress stderr progress
-  -h, --help
-  -V, --version
-
-Wallet (paid API):
-  export MILYPAY_PRIVATE_KEY=<base58 secret>
-  # aliases: MILYPAY_SECRET, SOLANA_PAYER_SECRET, SOLANA_PRIVATE_KEY
-  export MILYPAY_EVM_PRIVATE_KEY=0x<64 hex>   # Base (USDC / AUDM); MILYPAY_NETWORK=base if both keys
-
-Defaults:
-  • Wallet set  → ${API_BASE} (pay per call in AUDD/USDC/…)
-  • No wallet   → ${DEMO_BASE} (free, rate-limited)
-
-Docs: ${DOCS}
-`.trim();
 }
 
 function digitsOnly(s: string): string {
@@ -425,17 +334,15 @@ async function main() {
     print(VERSION, false);
     return;
   }
-  if (args.help || args._.length === 0) {
-    process.stdout.write(usage() + "\n");
+  const helpText = resolveHelp(args, VERSION);
+  if (helpText !== null) {
+    process.stdout.write(helpText + "\n");
     return;
   }
 
   const [cmd, ...rest] = args._;
 
   switch (cmd) {
-    case "help":
-      process.stdout.write(usage() + "\n");
-      break;
     case "services":
     case "ls":
     case "list":
@@ -824,7 +731,7 @@ async function main() {
     }
 
         default:
-      throw new Error(`Unknown command: ${cmd}\n\n${usage()}`);
+      throw new Error(`Unknown command: ${cmd}\n\n${usage(VERSION)}`);
   }
 }
 

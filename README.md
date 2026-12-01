@@ -52,7 +52,7 @@ Package lives in [`cli/`](./cli).
 | `au-super` | Super Fund Lookup (ATO) | Live |
 | `au-weather` | Open-Meteo (BOM ACCESS-G), by address or coordinate | Live |
 | `au-postage` | Australia Post (PAC), parcel rates between postcodes | Live |
-| `au-company-report` | Official ASIC company extract (DSP) | Live |
+| `au-company-report` | Official Australian company extract (DSP) | Live |
 | `au-bsb` | BSB directory (AusPayNet) | Live |
 | `au-abs` | ABS Data API (SDMX): dataflows, series, CPI | Live |
 | `au-energy` | AEMO NEM wholesale price and demand, market notices | Live |
@@ -256,7 +256,7 @@ GET /au-check/postcode?postcode=    suburbs in a postcode      $0.01
 GET /au-check/reverse?lat=&lng=     reverse geocode            $0.01
 GET /au-check/suburb?q=             suburb autocomplete        $0.005
 GET /au-check/activity?q=           ANZSIC activity search     $0.005
-GET /au-check/company-name?name=    ASIC company name avail.   $0.01
+GET /au-check/company-name?name=    Company name availability  $0.01
 GET /au-check/business-name?name=   business name avail.       $0.01
 GET /au-check/sanctions?name=       sanctions (11 lists)       $0.03
 GET /au-check/director-id?id=       Director ID checksum       $0.01

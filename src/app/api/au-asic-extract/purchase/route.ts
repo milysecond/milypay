@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 type Body = { nni?: string; acn?: string; kind?: string; type?: string; notes?: string };
 
 /**
- * Buy an ASIC extract (Acceleon UAT test mode). Always paid via x402.
+ * Buy a company extract (test mode). Always paid via x402.
  * Body: { nni, kind: "company"|"business", type: "current"|"historical", notes? }
  * Returns the extract ID plus a signed buyer token for status + download.
  * The handler runs after x402 /verify; if the upstream purchase fails the
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     req,
     {
       price,
-      description: `ASIC ${kind} extract ${type} (UAT test) ${nni}`,
+      description: `Company extract ${kind} ${type} (test) ${nni}`,
       alwaysPaid: true,
     },
     async () => {

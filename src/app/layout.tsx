@@ -16,7 +16,7 @@ export const viewport: Viewport = {
 
 const SERVICE_OFFERS: { name: string; price: string; description: string }[] = [
   { name: "Australian business identity (ABN/ACN lookup)", price: "0.002", description: "ABN and ACN lookup and name search from the Australian Business Register." },
-  { name: "ASIC company register lookup", price: "0.002", description: "ASIC company lookup by ACN or name: status, type, class, registration dates, former names." },
+  { name: "Australian company register lookup", price: "0.002", description: "Company lookup by ACN or name: status, type, class, registration dates, former names." },
   { name: "Australian address validation and geocoding", price: "0.004", description: "Validate, search, and geocode any Australian address from G-NAF (16.9M addresses)." },
   { name: "Super fund lookup", price: "0.002", description: "Verify any Australian super fund by ABN: name, status, type, USIs, from the ATO register." },
   { name: "Australian weather forecast", price: "0.001", description: "Current conditions and forecast for any Australian address or coordinate (BOM ACCESS-G via Open-Meteo)." },

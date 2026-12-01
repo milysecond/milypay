@@ -1,24 +1,24 @@
-// Acceleon ASIC Web API v4.4 (V2) — UAT test mode.
+// Company extract supplier Web API v4.4 (V2) — UAT test mode.
 //
-// Acceleon whitelists source IPs, so the Worker never calls Acceleon directly.
+// The supplier whitelists source IPs, so the Worker never calls it directly.
 // Calls go to a small relay (Sal's Mac, whitelisted) exposed through a Cloudflare
-// named tunnel. The relay holds the Acceleon login, forwards an allowlist of V2
-// calls, and talks to UAT ONLY. Worker secrets:
+// named tunnel. The relay holds the supplier login, forwards an allowlist of V2
+// calls, and talks to UAT ONLY. Worker secrets (names kept for the live deploy):
 //   ACCELEON_RELAY_URL    e.g. https://acceleon-relay.milypay.xyz
 //   ACCELEON_RELAY_KEY    shared secret sent as X-Relay-Key
 //   ACCELEON_TOKEN_SECRET HMAC key for buyer download tokens (falls back to relay key)
 //
-// UAT returns dummy extract content ("SAMPLE ORGANISATION NAME"). Not real ASIC data.
+// UAT returns dummy extract content ("SAMPLE ORGANISATION NAME"). Not a live extract.
 
 import { NextResponse } from "next/server";
 
 export const ACCELEON_ENV = "UAT" as const;
 export const UAT_NOTICE =
-  "TEST MODE: Acceleon UAT. Search and details reflect the ASIC register, but extract contents are dummy test data (e.g. 'SAMPLE ORGANISATION NAME'). Not a live ASIC extract.";
-export const ATTRIBUTION = "Source: ASIC via Acceleon ASIC Web API (UAT test environment)";
+  "TEST MODE: Search and details reflect the company register, but extract contents are dummy test data (e.g. 'SAMPLE ORGANISATION NAME'). Not a live company extract.";
+export const ATTRIBUTION = "Source: company extract supplier (test environment)";
 
 /** Test-mode x402 prices (USD-equivalent stables). Intended prod pricing must exceed
- * Acceleon's A$12 (current) / A$23 (current + historical) cost. */
+ * the supplier's A$12 (current) / A$23 (current + historical) cost. */
 export const PRICES = {
   search: "0.005",
   details: "0.005",
@@ -43,7 +43,7 @@ export class RelayError extends Error {
 function relayConfig() {
   const url = (process.env.ACCELEON_RELAY_URL || "").replace(/\/$/, "");
   const key = process.env.ACCELEON_RELAY_KEY || "";
-  if (!url || !key) throw new RelayError("ACCELEON_RELAY_URL / ACCELEON_RELAY_KEY not configured", 503);
+  if (!url || !key) throw new RelayError("Company extract relay is not configured", 503);
   return { url, key };
 }
 
@@ -87,7 +87,7 @@ async function relay(method: "GET" | "POST", path: string, body?: unknown): Prom
   }
   // Cloudflare tunnel down / relay offline
   if ([502, 503, 504, 530].includes(res.status) && json === null) {
-    throw new RelayError("ASIC relay is offline (test environment). Try again later.", 503);
+    throw new RelayError("Company extract relay is offline (test environment). Try again later.", 503);
   }
   if (res.status === 401 && json && typeof json === "object" && (json as { error?: string }).error === "unauthorized") {
     throw new RelayError("Relay authentication failed", 503);
@@ -154,7 +154,7 @@ export async function purchaseExtract(kind: OrgKind, nni: string, isCurrent: boo
     IsCurrent: isCurrent,
   });
   if (r.status === 402) {
-    throw new RelayError("Upstream Acceleon account cannot fund this extract", 503, r.json);
+    throw new RelayError("Upstream supplier account cannot fund this extract", 503, r.json);
   }
   ensureOk(r, "Purchase");
   const id = parseExtractId(r.text, r.json);
@@ -272,8 +272,8 @@ export function relayFail(e: unknown) {
       { status, headers: { "Cache-Control": "no-store" } },
     );
   }
-  console.error("acceleon error", e instanceof Error ? e.message : "error");
-  return NextResponse.json({ error: "ASIC extract service error", environment: ACCELEON_ENV }, { status: 502 });
+  console.error("company extract error", e instanceof Error ? e.message : "error");
+  return NextResponse.json({ error: "Company extract service error", environment: ACCELEON_ENV }, { status: 502 });
 }
 
 export function okJson(body: Record<string, unknown>, extraHeaders?: Record<string, string>) {
@@ -283,7 +283,7 @@ export function okJson(body: Record<string, unknown>, extraHeaders?: Record<stri
       headers: {
         "Cache-Control": "private, no-store",
         "x-data-source": ATTRIBUTION,
-        "x-acceleon-environment": ACCELEON_ENV,
+        "x-extract-environment": ACCELEON_ENV,
         ...extraHeaders,
       },
     },

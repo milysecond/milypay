@@ -2,15 +2,19 @@
 
 Terminal client for [Milypay](https://milypay.xyz) — Australian data over [x402](https://x402.org).
 
-`milypay@0.3.0` on npm adds Base mainnet payments (`--network base`), number plates, and Helius Rings (`milypay ring`).
+`milypay@0.3.1` adds an Examples section to `milypay --help` and per-command help (`milypay help asic`, `milypay asic --help`). Base payments, plates, and Helius Rings shipped in 0.3.0.
 
 ```bash
 # free demo host (rate-limited, no wallet)
-npx milypay abn 55695484756
+npx milypay --demo abn 55695484756
 
-# paid API (AUDD/USDC/… on Solana)
+# paid API on Solana (AUDD/USDC/…)
 export MILYPAY_PRIVATE_KEY=<base58-secret>
 npx milypay --api abn 55695484756
+
+# paid API on Base (AUDM)
+export MILYPAY_EVM_PRIVATE_KEY=0x...
+npx milypay --api --network base --asset AUDM bsb 062-000
 ```
 
 ## Install
@@ -30,7 +34,7 @@ npx milypay <command>
 | `milypay acn <acn>` | ABR business by ACN |
 | `milypay business search <name>` | ABN name search |
 | `milypay company <acn\|name>` | ASIC open-data company |
-| `milypay company-report <acn>` | Official ASIC extract |
+| `milypay company-report <acn>` | Official Australian company extract |
 | `milypay plates <combo> [--state VIC\|WA\|ALL] [--vehicle car\|motorcycle\|trailer]` | Number plate availability |
 | `milypay address validate\|search\|geocode <q>` | G-NAF |
 | `milypay super <abn>` | Super fund (ATO) |
@@ -44,7 +48,7 @@ npx milypay <command>
 | `milypay nem [region]` · `milypay energy notices\|catalogue` | AEMO NEM |
 | `milypay phone <number>` | Phone line intel |
 | `milypay check <postcode\|reverse\|suburb\|activity\|company-name\|business-name\|sanctions\|director-id\|tfn\|email> <value>` | Checkify extras |
-| `milypay asic search <name>` | ASIC extract search (Acceleon, UAT test mode) |
+| `milypay asic search <name>` | Company extract search (test mode) |
 | `milypay asic company\|business <nni>` | Details + purchasable flags |
 | `milypay asic purchase <nni> [--type current\|historical]` | Buy extract (paid, POST) |
 | `milypay asic status\|extract <id> --token <t> [--out f.pdf]` | Status / download |
@@ -54,6 +58,44 @@ npx milypay <command>
 | `milypay rides quote -33.87 151.21 -33.90 151.20` | Uber estimates (no booking) |
 | `milypay call /path` | Raw path |
 | `milypay whoami` | Configured wallet |
+
+## Examples
+
+Verified against the free demo host (`--demo`). Purchase and `--api` lines are paid — do not run those unless you mean to pay.
+
+```bash
+milypay --demo abn 55695484756
+milypay acn 695484756
+milypay company 695484756
+milypay company Milysec
+milypay business search Milysec
+
+# company extract by name: search → NNI (ACN) → details → purchase
+milypay asic search Milysec
+milypay asic company 695484756
+milypay --api asic purchase 695484756 --type current    # paid
+
+milypay bsb 062-000
+milypay weather "1 Collins St, Melbourne VIC 3000"
+milypay plates ONESOL --state WA
+milypay postage --from 3000 --to 2000 --weight 1 --length 20 --width 15 --height 10
+milypay cpi
+milypay transit vic alerts
+milypay check postcode 3000
+
+# force the free demo host
+milypay --demo bsb 062-000
+
+# paid API on Base (AUDM)
+export MILYPAY_EVM_PRIVATE_KEY=0x...
+milypay --api --network base --asset AUDM bsb 062-000
+
+# paid API on Solana
+export MILYPAY_PRIVATE_KEY=<base58 secret>
+milypay --api bsb 062-000
+
+milypay help asic          # also: milypay asic --help
+```
 
 ## Transit
 
@@ -96,13 +138,13 @@ Subcommand flags (`--from`, `--limit`, `--token` …) and negative numbers (`-33
 ## Number plates
 
 ```bash
-npx milypay plates ONESOL --state VIC        # $0.01 on the paid API
-npx milypay plates ONESOL --state WA
+npx milypay plates ONESOL --state WA         # $0.01 on the paid API
 npx milypay plates ONESOL --state ALL        # every state, $0.05
-npx milypay plates 1SOL --state VIC --vehicle motorcycle
+npx milypay plates 1SOL --state WA --vehicle motorcycle
 ```
 
-Live states: VIC (VPlates) and WA (Department of Transport). NSW, QLD, SA, TAS, ACT and NT return
+Live states: WA (Department of Transport) and VIC (VPlates). Prefer WA; VIC may fail if the
+state's site shows a bot check (you are not charged). NSW, QLD, SA, TAS, ACT and NT return
 `501 state_not_supported` before any payment. Invalid combinations return `400` before payment.
 If the state's checker is down or blocks the lookup you get `502`/`503` and are not charged.
 MCP tool: `plates_check`.

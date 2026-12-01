@@ -13,7 +13,7 @@ export async function GET(req: Request) {
       { status: 400 },
     );
   }
-  return withX402(req, { price: PRICES.search, description: `ASIC org search (UAT) ${name.slice(0, 24)}` }, async () => {
+  return withX402(req, { price: PRICES.search, description: `Organisation search (test) ${name.slice(0, 24)}` }, async () => {
     try {
       const raw = (await searchOrganisations(name)) as Record<string, unknown> | null;
       const company = Array.isArray(raw?.CompanyResults) ? raw!.CompanyResults : [];
