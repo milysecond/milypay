@@ -8,13 +8,13 @@ import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
 
-const ATTRIBUTION = "Source: ASIC company extract ordered via Business API (DSP)";
+const ATTRIBUTION = "Source: official company extract ordered via DSP";
 
 // Live retail price on api.milypay.xyz. Website demos use sandbox (free, throttled).
 const PRICE = "12.00";
 
 /**
- * Official ASIC company extract.
+ * Official Australian company extract.
  *
  * Host routing:
  *   milypay.xyz / www / demo  -> Business API test keys (sandbox), free + throttled
@@ -31,7 +31,7 @@ async function handle(req: Request, acn: string, extractType?: string) {
     req,
     {
       price: PRICE,
-      description: `ASIC company extract for ACN ${acn}${isDemo ? " (sandbox demo)" : ""}`,
+      description: `Australian company extract for ACN ${acn}${isDemo ? " (sandbox demo)" : ""}`,
       // Only charge on the API host / live path. Website demos use free sandbox.
       alwaysPaid: !isDemo,
     },
@@ -50,7 +50,7 @@ async function handle(req: Request, acn: string, extractType?: string) {
           {
             ...extract,
             attribution: isDemo
-              ? `${ATTRIBUTION} [sandbox demo - not a live ASIC extract]`
+              ? `${ATTRIBUTION} [sandbox demo - not a live company extract]`
               : ATTRIBUTION,
           },
           {

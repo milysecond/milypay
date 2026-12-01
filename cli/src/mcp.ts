@@ -275,9 +275,9 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "company_report",
     {
-      title: "Official ASIC company extract",
+      title: "Official Australian company extract",
       description:
-        "Paid DSP ASIC extract (directors, office, share capital). ~$12 AUD on paid API. Demo host may return sandbox.",
+        "Paid official Australian company extract (directors, office, share capital). ~$12 AUD on paid API. Demo host may return sandbox.",
       inputSchema: {
         acn: z.string().describe("9-digit ACN"),
       },
@@ -790,7 +790,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_company_name",
     {
-      description: "ASIC company name availability.",
+      description: "Company name availability.",
       inputSchema: { name: z.string() },
     },
     async ({ name }) => runJson(`/au-check/company-name?name=${encodeURIComponent(name)}`),
@@ -852,7 +852,7 @@ export async function startMcpServer(): Promise<void> {
   );
   server.registerTool(
     "check_business_name",
-    { description: "ASIC business name availability.", inputSchema: { name: z.string() } },
+    { description: "Business name availability.", inputSchema: { name: z.string() } },
     async ({ name }) => runJson(`/au-check/business-name?${new URLSearchParams({ name })}`),
   );
   server.registerTool(
@@ -872,16 +872,16 @@ export async function startMcpServer(): Promise<void> {
     async ({ tfn }) => runJson(`/au-check/tfn?${new URLSearchParams({ tfn })}`),
   );
 
-  // --- ASIC extracts (Acceleon, UAT test mode) ---
+  // --- Company extracts (test mode) ---
   server.registerTool(
     "asic_extract_catalogue",
-    { description: "ASIC extract catalogue and prices (Acceleon UAT test mode).", inputSchema: {} },
+    { description: "Company extract catalogue and prices (test mode).", inputSchema: {} },
     async () => runJson(`/au-asic-extract`),
   );
   server.registerTool(
     "asic_extract_search",
     {
-      description: "ASIC organisation name search via Acceleon (UAT test mode). Returns NNIs for details/purchase.",
+      description: "Organisation name search (test mode). Returns NNIs for details/purchase.",
       inputSchema: { name: z.string().describe("Organisation name, e.g. milysec") },
     },
     async ({ name }) => runJson(`/au-asic-extract/search?${new URLSearchParams({ name })}`),
@@ -889,7 +889,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "asic_extract_company",
     {
-      description: "ASIC company details + canPurchase flags by NNI (ACN for companies).",
+      description: "Company details + canPurchase flags by NNI (ACN for companies).",
       inputSchema: { nni: z.string().describe("NNI / ACN, e.g. 695484756") },
     },
     async ({ nni }) => runJson(`/au-asic-extract/company/${digits(nni)}`),
@@ -897,7 +897,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "asic_extract_business",
     {
-      description: "ASIC business name details by NNI.",
+      description: "Business name details by NNI.",
       inputSchema: { nni: z.string() },
     },
     async ({ nni }) => runJson(`/au-asic-extract/business/${digits(nni)}`),
@@ -906,7 +906,7 @@ export async function startMcpServer(): Promise<void> {
     "asic_extract_purchase",
     {
       description:
-        "Buy an ASIC extract (POST, always paid via x402: 0.10 current / 0.20 historical in UAT test mode). Returns extractId + buyer token. Needs a wallet (MILYPAY_PRIVATE_KEY).",
+        "Buy a company extract (POST, always paid via x402: 0.10 current / 0.20 historical in test mode). Returns extractId + buyer token. Needs a wallet (MILYPAY_PRIVATE_KEY).",
       inputSchema: {
         nni: z.string(),
         kind: z.enum(["company", "business"]).optional(),

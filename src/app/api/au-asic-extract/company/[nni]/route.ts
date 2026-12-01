@@ -9,7 +9,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ nni: str
   if (!isSafeNni(nni)) {
     return NextResponse.json({ error: "Invalid NNI (alphanumeric, up to 32 chars)" }, { status: 400 });
   }
-  return withX402(req, { price: PRICES.details, description: `ASIC company details (UAT) ${nni}` }, async () => {
+  return withX402(req, { price: PRICES.details, description: `Company details (test) ${nni}` }, async () => {
     try {
       const raw = (await organisationDetails("company", nni)) as Record<string, unknown> | null;
       return okJson({

@@ -102,7 +102,7 @@ function DemoTabsInner() {
           {service === "business" && "Live milysec/au-business — real ATO data."}
           {service === "company" && (
             <>
-              Live milysec/au-company open data, plus sandbox ASIC extract.{" "}
+              Live milysec/au-company open data, plus a sandbox company extract.{" "}
               <a
                 href="https://connectonline.asic.gov.au/RegistrySearch/faces/landing/SearchRegisters.jspx"
                 target="_blank"

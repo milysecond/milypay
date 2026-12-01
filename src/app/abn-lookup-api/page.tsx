@@ -21,7 +21,7 @@ const props = {
   "postcode": "3000"
 }`,
   related: [
-    { href: "/asic-company-api", label: "ASIC company API" },
+    { href: "/asic-company-api", label: "Australian company API" },
     { href: "/bsb-api", label: "BSB API" },
   ],
 };

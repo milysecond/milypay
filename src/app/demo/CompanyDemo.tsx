@@ -290,7 +290,7 @@ export default function CompanyDemo({ initialAcn }: { initialAcn?: string | null
                   onClick={() => void orderExtract(company.acn)}
                   className="btn-primary disabled:opacity-40"
                 >
-                  {extractLoading ? "Ordering extract..." : "Get ASIC company extract (sandbox)"}
+                  {extractLoading ? "Ordering extract..." : "Get Australian company extract (sandbox)"}
                 </button>
                 <p className="text-xs text-muted">
                   Official extract via <code className="text-fg">/au-company-report</code>. This

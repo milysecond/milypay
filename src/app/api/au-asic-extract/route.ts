@@ -8,7 +8,7 @@ export async function GET() {
     {
       brand: "Milypay",
       service: "au-asic-extract",
-      title: "ASIC company & business extracts (Acceleon)",
+      title: "Australian company and business extracts",
       environment: ACCELEON_ENV,
       testMode: true,
       notice: UAT_NOTICE,
@@ -29,7 +29,7 @@ export async function GET() {
         { method: "GET", path: "/au-asic-extract/extract/{extractId}?token=&pdf=1", price: "0 (buyer token)" },
       ],
       pricingNote:
-        "Test prices only. Production pricing will exceed Acceleon's A$12 (current) / A$23 (current + historical) per-extract cost.",
+        "Test prices only. Production pricing will exceed the supplier's A$12 (current) / A$23 (current + historical) per-extract cost.",
     },
     { headers: { "Cache-Control": "public, max-age=300" } },
   );

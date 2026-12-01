@@ -2,11 +2,11 @@ import { ApiLanding, apiMetadata } from "@/components/ApiLanding";
 import { attributionFor } from "@/lib/company-attribution";
 
 const props = {
-  title: "ASIC company API | Milypay",
+  title: "Australian company API | Milypay",
   description:
     "Australian company and business-name API: lookup by ACN or ABN, name search, deregistered companies, business names and change history. x402, no API key.",
   canonical: "/asic-company-api",
-  h1: "ASIC company API",
+  h1: "Australian company API",
   lede: "Australian company and business-name data by ACN, ABN or name: status, deregistration dates, former names, business names held and change history. Pay per call on x402. Free sample at /au-company/sample. Official extracts are a separate always-paid route.",
   demoPath: "/au-company/acn/004028077",
   paidPath: "/au-company/acn/004028077",
@@ -24,7 +24,7 @@ const props = {
 }`,
   related: [
     { href: "/abn-lookup-api", label: "ABN lookup API" },
-    { href: "/docs#company-report", label: "ASIC extract docs" },
+    { href: "/docs#company-report", label: "Company extract docs" },
     { href: "/terms#data-licences", label: "Data licence and reuse terms" },
   ],
 };

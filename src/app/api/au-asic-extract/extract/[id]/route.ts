@@ -30,9 +30,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       return new NextResponse(bytes, {
         headers: {
           "Content-Type": "application/pdf",
-          "Content-Disposition": `inline; filename="asic-extract-${id}-UAT.pdf"`,
+          "Content-Disposition": `inline; filename="company-extract-${id}-UAT.pdf"`,
           "Cache-Control": "private, no-store",
-          "x-acceleon-environment": "UAT",
+          "x-extract-environment": "UAT",
         },
       });
     }

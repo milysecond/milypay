@@ -51,7 +51,7 @@ export const MD_ABOUT = `# About Milypay
 
 Milypay is built by **Milysec** for AI agents that need Australian public and commercial data without signing up for traditional API keys.
 
-We expose ABR business identity, ASIC company data, G-NAF addresses, ATO super funds, BOM weather, Australia Post rates, AusPayNet BSBs, ABS statistics, GTFS-RT transit, and AEMO NEM electricity over the open **x402** payment protocol on Solana.
+We expose ABR business identity, company register data, G-NAF addresses, ATO super funds, BOM weather, Australia Post rates, AusPayNet BSBs, ABS statistics, GTFS-RT transit, and AEMO NEM electricity over the open **x402** payment protocol on Solana.
 
 ## Who it is for
 

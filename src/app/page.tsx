@@ -14,19 +14,19 @@ const SERVICES: {
   {
     tag: "au-business",
     title: "Business identity",
-    desc: "ABN / ACN lookup, ASIC company data, director and entity verification — agent-grade KYB for Australian businesses.",
+    desc: "ABN / ACN lookup, company register data, director and entity verification — agent-grade KYB for Australian businesses.",
     price: "from $0.002 / call",
   },
   {
     tag: "au-company",
     title: "Company register",
-    desc: "ASIC company lookup by ACN or name — status, type, class, registration dates, and former names. 3.9M companies.",
+    desc: "Company lookup by ACN or name — status, type, class, registration dates, and former names. 3.9M companies.",
     price: "from $0.002 / call",
   },
   {
     tag: "au-company-report",
-    title: "ASIC company report",
-    desc: "Official ASIC extract: directors, secretaries, shareholders, charges, registered office. Not in free open data; paid DSP only. Basic ACN/name lookups stay free-gov.",
+    title: "Australian company extract",
+    desc: "Official company extract: directors, secretaries, shareholders, charges, registered office. Not in free open data; paid DSP only. Basic ACN/name lookups stay free-gov.",
     price: "from $12 / extract",
   },
   {
@@ -164,7 +164,7 @@ const ACCESS = [
   {
     tag: "MCP",
     title: "Model Context Protocol",
-    desc: "First-party MCP server. Typed tools for ABN, ASIC, address, weather, BSB, ABS CPI — drop into Claude or Cursor.",
+    desc: "First-party MCP server. Typed tools for ABN, company, address, weather, BSB, ABS CPI — drop into Claude or Cursor.",
     code: '// claude / cursor mcp config\n{ "milypay": { "command": "npx", "args": ["-y", "milypay", "mcp"], "env": { "MILYPAY_HOST": "demo" } } }',
   },
   {
@@ -197,9 +197,9 @@ const AGENT_SYSTEM_PROMPT = `You can use Milypay. Free demo (throttled): https:/
 - Australian business by ABN: /au-business/abn/{abn}
 - Business by ACN: /au-business/acn/{acn}
 - Business name search: /au-business/search?name={name}
-- Company (ASIC open data) by ACN: /au-company/acn/{acn}
+- Company (open data) by ACN: /au-company/acn/{acn}
 - Company name search: /au-company/search?name={name}
-- Official ASIC extract (paid; not free gov data): /au-company-report?acn={acn}
+- Official Australian company extract (paid; not free gov data): /au-company-report?acn={acn}
 - Super fund by ABN: /au-super/abn/{abn}
 - Validate or geocode an address: /au-address/validate?q={address}
 - Weather for an address: /au-weather?q={address}
@@ -244,7 +244,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What Australian data does Milypay provide?",
-    a: "Business identity (ABN and ACN lookup from the ABR), ASIC company register lookups, address validation and geocoding (G-NAF, 16.9M addresses), super fund lookup, weather (BOM ACCESS-G via Open-Meteo), Australia Post postage rates, BSB lookup (17,000+ BSBs from AusPayNet), ABS statistics (CPI, wages, population, census and 1,200+ SDMX dataflows), live public transport (QLD/SA/VIC/NSW GTFS-RT), and NEM wholesale electricity prices. More Australian services are on the roadmap.",
+    a: "Business identity (ABN and ACN lookup from the ABR), company register lookups, address validation and geocoding (G-NAF, 16.9M addresses), super fund lookup, weather (BOM ACCESS-G via Open-Meteo), Australia Post postage rates, BSB lookup (17,000+ BSBs from AusPayNet), ABS statistics (CPI, wages, population, census and 1,200+ SDMX dataflows), live public transport (QLD/SA/VIC/NSW GTFS-RT), and NEM wholesale electricity prices. More Australian services are on the roadmap.",
   },
   {
     q: "Which AI tools and agents work with Milypay?",
@@ -339,7 +339,7 @@ export default function Home() {
             <p className="section-label mb-5">x402 · Australia · AUDD</p>
 
             <h1 className="font-display text-4xl leading-[1.08] tracking-tight text-fg sm:text-5xl md:text-[3.5rem]">
-              Australian ABN, ASIC, BSB, and G-NAF APIs for agents
+              Australian ABN, company, BSB, and G-NAF APIs for agents
             </h1>
 
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
@@ -361,7 +361,7 @@ export default function Home() {
                 BSB API
               </Link>
               <Link href="/asic-company-api" className="hover:text-brand-green">
-                ASIC company API
+                Australian company API
               </Link>
               <Link href="/gnaf-address-api" className="hover:text-brand-green">
                 G-NAF address API
