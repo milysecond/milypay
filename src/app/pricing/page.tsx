@@ -13,9 +13,9 @@ export const metadata: Metadata = withSocial({
 
 const ROWS: { name: string; demo: string; paid: string; href: string }[] = [
   { name: "ABN / ACN lookup", demo: "Free (throttled)", paid: "0.002 / call (search 0.004)", href: "/abn-lookup-api" },
-  { name: "Australian company and business-name data", demo: "Free (throttled)", paid: "0.002 / lookup, 0.004 / search", href: "/asic-company-api" },
+  { name: "Australian company and business-name data", demo: "Free (throttled)", paid: "0.002 / lookup, 0.004 / search", href: "/company-data-api" },
   { name: "Official company extract", demo: "Sandbox on apex", paid: "$12 / extract", href: "/docs#company-report" },
-  { name: "Company extract (test mode)", demo: "Test data", paid: "0.005 lookup, 0.10–0.20 extract", href: "/docs#asic-extract" },
+  { name: "Company extract (test mode)", demo: "Test data", paid: "0.005 lookup, 0.10–0.20 extract", href: "/docs#company-extract" },
   { name: "G-NAF address", demo: "Free (throttled)", paid: "0.004 / call", href: "/gnaf-address-api" },
   { name: "Super fund lookup", demo: "Free (throttled)", paid: "0.002 / call", href: "/docs#super" },
   { name: "Weather", demo: "Free (throttled)", paid: "0.001 / call", href: "/docs#weather" },

@@ -21,6 +21,7 @@ const CORS: Record<string, string> = {
 const KNOWN_SITE = new Set([
   "/",
   "/about",
+  "/company-data-api",
   "/privacy",
   "/terms",
   "/contact",
@@ -46,6 +47,16 @@ const KNOWN_SITE = new Set([
   "/robots.txt",
   "/manifest.webmanifest",
 ]);
+
+
+/** Old vendor-named slugs; keep existing links working. */
+function renamedSlug(pathname: string): string | null {
+  const clean = pathname.replace(/\/+$/, "") || "/";
+  if (clean === "/asic-company-api") return "/company-data-api";
+  const m = clean.match(/^(\/api)?\/au-asic-extract(\/.*)?$/);
+  if (m) return `${m[1] || ""}/au-company-extract${m[2] || ""}`;
+  return null;
+}
 
 function isPreviewHost(host: string) {
   return (
@@ -107,6 +118,22 @@ export function middleware(req: NextRequest) {
     "https";
   const accept = req.headers.get("accept");
   const method = req.method.toUpperCase();
+
+  const renamed = renamedSlug(pathname);
+  if (renamed) {
+    const dest = new URL(`${proto}://${host}${renamed}${search}`);
+    const redirect = NextResponse.redirect(dest, 301);
+    const apiish =
+      host === `api.${CANONICAL_HOST}` ||
+      host.startsWith("api.") ||
+      pathname.startsWith("/api/") ||
+      renamed.startsWith("/api/") ||
+      renamed.startsWith("/au-company-extract");
+    if (apiish) {
+      for (const [k, v] of Object.entries(CORS)) redirect.headers.set(k, v);
+    }
+    return withVary(redirect);
+  }
 
   // Preview / workers.dev
   if (isPreviewHost(host) && !host.includes("localhost") && !host.startsWith("127.")) {

@@ -17,7 +17,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ nni: str
         nni,
         canPurchaseCurrent: raw?.CanPurchaseCurrentExtract ?? null,
         canPurchaseHistorical: raw?.CanPurchaseCurrentAndHistoricalExtract ?? null,
-        purchase: { method: "POST", path: "/au-asic-extract/purchase", body: { nni, kind: "company", type: "current" } },
+        purchase: { method: "POST", path: "/au-company-extract/purchase", body: { nni, kind: "company", type: "current" } },
         details: raw?.Details ?? null,
         formerNames: raw?.FormerNames ?? [],
         raw,

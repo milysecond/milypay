@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   return withX402(req, { price: "0.005", description: `Suburb search ${q.slice(0, 24)}` }, async () => {
     try {
       const data = await suburbSearch(q, url.searchParams.get("country") || "au");
-      return NextResponse.json({ brand: "Milypay", source: "Checkify", q, data });
+      return NextResponse.json({ brand: "Milypay", source: "Milypay", q, data });
     } catch (e) {
       return checkifyFail(e);
     }

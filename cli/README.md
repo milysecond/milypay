@@ -2,7 +2,7 @@
 
 Terminal client for [Milypay](https://milypay.xyz) — Australian data over [x402](https://x402.org).
 
-`milypay@0.3.1` adds an Examples section to `milypay --help` and per-command help (`milypay help asic`, `milypay asic --help`). Base payments, plates, and Helius Rings shipped in 0.3.0.
+`milypay@0.3.1` adds an Examples section to `milypay --help` and per-command help (`milypay help company-extract`, `milypay company-extract --help`). Base payments, plates, and Helius Rings shipped in 0.3.0.
 
 ```bash
 # free demo host (rate-limited, no wallet)
@@ -48,10 +48,10 @@ npx milypay <command>
 | `milypay nem [region]` · `milypay energy notices\|catalogue` | AEMO NEM |
 | `milypay phone <number>` | Phone line intel |
 | `milypay check <postcode\|reverse\|suburb\|activity\|company-name\|business-name\|sanctions\|director-id\|tfn\|email> <value>` | Verification checks |
-| `milypay asic search <name>` | Company extract search (test mode) |
-| `milypay asic company\|business <nni>` | Details + purchasable flags |
-| `milypay asic purchase <nni> [--type current\|historical]` | Buy extract (paid, POST) |
-| `milypay asic status\|extract <id> --token <t> [--out f.pdf]` | Status / download |
+| `milypay company-extract search <name>` | Company extract search (test mode) |
+| `milypay company-extract company\|business <nni>` | Details + purchasable flags |
+| `milypay company-extract purchase <nni> [--type current\|historical]` | Buy extract (paid, POST) |
+| `milypay company-extract status\|extract <id> --token <t> [--out f.pdf]` | Status / download |
 | `milypay status` · `milypay stats` | Health / usage |
 | `milypay fund status\|session` | MoneyGram pre-fund (sandbox) |
 | `milypay domains check\|quote <name>` | DNS check/quote |
@@ -71,9 +71,9 @@ milypay company Milysec
 milypay business search Milysec
 
 # company extract by name: search → NNI (ACN) → details → purchase
-milypay asic search Milysec
-milypay asic company 695484756
-milypay --api asic purchase 695484756 --type current    # paid
+milypay company-extract search Milysec
+milypay company-extract company 695484756
+milypay --api company-extract purchase 695484756 --type current    # paid
 
 milypay bsb 062-000
 milypay weather "1 Collins St, Melbourne VIC 3000"
@@ -94,7 +94,7 @@ milypay --api --network base --asset AUDM bsb 062-000
 export MILYPAY_PRIVATE_KEY=<base58 secret>
 milypay --api bsb 062-000
 
-milypay help asic          # also: milypay asic --help
+milypay help company-extract  # also: milypay company-extract --help
 ```
 
 ## Transit

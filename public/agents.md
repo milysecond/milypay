@@ -101,7 +101,7 @@ All services live under the `milysec/*` namespace on Pay.sh.
 | `GET /au-business-names/{abn}` | Every business name held by an ABN | $0.002 / call |
 | `GET /au-company` · `GET /au-company/sample` | Catalogue and sample responses | Free |
 | `GET /au-company-report?acn=` | Official Australian company extract (directors, office, share capital). Paid DSP only | $12 / extract |
-| `POST /au-asic-extract/purchase` | **Test mode**: buy a company extract, returns extractId + buyer token. Search/details $0.005 | $0.10 current / $0.20 historical |
+| `POST /au-company-extract/purchase` | **Test mode**: buy a company extract, returns extractId + buyer token. Search/details $0.005 | $0.10 current / $0.20 historical |
 | `GET /au-address/validate?q=` | Canonical address, GNAF PID, geocode | $0.004 / call |
 | `GET /au-address/search?q=` | Ranked address matches (autocomplete) | $0.004 / call |
 | `GET /au-address/geocode?q=` | Latitude / longitude for an address | $0.004 / call |
@@ -200,30 +200,30 @@ npx milypay --api company-report 695484756
 Response includes `pdfBase64`, `pdfBytes`, `requestId`, `status`.
 MCP tool: `company_report`.
 
-### Company extracts (`/au-asic-extract`) — TEST MODE
+### Company extracts (`/au-company-extract`) — TEST MODE
 
 Test environment. Search and details reflect the company register; extract contents are dummy test data
 (`SAMPLE ORGANISATION NAME`). Every response includes `"environment": "UAT"` and `"testMode": true`.
 
 | Endpoint | Price (test) | Notes |
 | --- | --- | --- |
-| `GET /au-asic-extract/search?name=` | $0.005 | Name search only. Use `NNINumber` (ACN for companies) |
-| `GET /au-asic-extract/company/{nni}` | $0.005 | Details + `canPurchaseCurrent` / `canPurchaseHistorical` |
-| `GET /au-asic-extract/business/{nni}` | $0.005 | Business name details |
-| `POST /au-asic-extract/purchase` | $0.10 current / $0.20 historical | Body `{"nni","kind":"company","type":"current"}`. Always paid. Returns `extractId` + `token` |
-| `GET /au-asic-extract/status/{id}?token=` | free (token) | Poll every 5-10s until `Complete` |
-| `GET /au-asic-extract/extract/{id}?token=&pdf=1` | free (token) | JSON + optional `pdfBase64`; `&format=pdf` streams the PDF |
+| `GET /au-company-extract/search?name=` | $0.005 | Name search only. Use `NNINumber` (ACN for companies) |
+| `GET /au-company-extract/company/{nni}` | $0.005 | Details + `canPurchaseCurrent` / `canPurchaseHistorical` |
+| `GET /au-company-extract/business/{nni}` | $0.005 | Business name details |
+| `POST /au-company-extract/purchase` | $0.10 current / $0.20 historical | Body `{"nni","kind":"company","type":"current"}`. Always paid. Returns `extractId` + `token` |
+| `GET /au-company-extract/status/{id}?token=` | free (token) | Poll every 5-10s until `Complete` |
+| `GET /au-company-extract/extract/{id}?token=&pdf=1` | free (token) | JSON + optional `pdfBase64`; `&format=pdf` streams the PDF |
 
 ```bash
-curl "https://milypay.xyz/api/au-asic-extract/search?name=milysec"
-curl "https://milypay.xyz/api/au-asic-extract/company/695484756"
+curl "https://milypay.xyz/api/au-company-extract/search?name=milysec"
+curl "https://milypay.xyz/api/au-company-extract/company/695484756"
 # paid purchase (x402) — sign the 402 challenge and retry with PAYMENT-SIGNATURE
-curl -i -X POST https://api.milypay.xyz/au-asic-extract/purchase \
+curl -i -X POST https://api.milypay.xyz/au-company-extract/purchase \
   -H 'content-type: application/json' -d '{"nni":"695484756","kind":"company","type":"current"}'
 ```
 
-CLI: `npx milypay asic search milysec` · `npx milypay asic company 695484756` · `npx milypay asic purchase 695484756 --type current` · `npx milypay asic status <id> --token <t>` · `npx milypay asic extract <id> --token <t> --out extract.pdf`
-MCP: `asic_extract_catalogue`, `asic_extract_search`, `asic_extract_company`, `asic_extract_business`, `asic_extract_purchase`, `asic_extract_status`, `asic_extract_download`
+CLI: `npx milypay company-extract search milysec` · `npx milypay company-extract company 695484756` · `npx milypay company-extract purchase 695484756 --type current` · `npx milypay company-extract status <id> --token <t>` · `npx milypay company-extract extract <id> --token <t> --out extract.pdf`
+MCP: `company_extract_catalogue`, `company_extract_search`, `company_extract_company`, `company_extract_business`, `company_extract_purchase`, `company_extract_status`, `company_extract_download`
 
 The buyer token is the only way to read status/download. Payment is settled only if the upstream purchase succeeds.
 Production pricing will exceed the supplier's A$12 (current) / A$23 (current + historical) cost.

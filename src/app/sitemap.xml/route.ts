@@ -27,7 +27,7 @@ const URLS: Array<{ path: string; changefreq: string; priority: string }> = [
   { path: "/fund", changefreq: "weekly", priority: "0.6" },
   { path: "/abn-lookup-api", changefreq: "weekly", priority: "0.9" },
   { path: "/bsb-api", changefreq: "weekly", priority: "0.8" },
-  { path: "/asic-company-api", changefreq: "weekly", priority: "0.8" },
+  { path: "/company-data-api", changefreq: "weekly", priority: "0.8" },
   { path: "/gnaf-address-api", changefreq: "weekly", priority: "0.8" },
   { path: "/pricing", changefreq: "weekly", priority: "0.8" },
   { path: "/changelog", changefreq: "weekly", priority: "0.6" },

@@ -10,8 +10,8 @@ Examples:
   milypay company 695484756
   milypay company Milysec
   milypay business search Milysec
-  milypay asic search Milysec
-  milypay asic company 695484756
+  milypay company-extract search Milysec
+  milypay company-extract company 695484756
   milypay bsb 062-000
   milypay weather "1 Collins St, Melbourne VIC 3000"
   milypay plates ONESOL --state WA
@@ -21,8 +21,8 @@ Examples:
   milypay check postcode 3000
 
   # company extract by name: search → NNI (ACN) → details → purchase
-  milypay asic search Milysec
-  milypay asic company 695484756
+  milypay company-extract search Milysec
+  milypay company-extract company 695484756
   milypay --api asic purchase 695484756 --type current    # paid
 
   # force the free demo host (no wallet)
@@ -36,7 +36,7 @@ Examples:
   export MILYPAY_PRIVATE_KEY=<base58 secret>
   milypay --api bsb 062-000
 
-  milypay help asic                 # per-command help (also: milypay asic --help)
+  milypay help company-extract     # per-command help (also: milypay company-extract --help)
 `.trim();
 
 export function usage(version: string): string {
@@ -74,16 +74,16 @@ Commands:
   nem [region] | energy notices [n] | energy catalogue
   phone <number>                   Phone line intel
   check <postcode|reverse|suburb|activity|company-name|business-name|sanctions|director-id|tfn|email> <value>
-  asic                             Company extract catalogue (test mode)
-  asic search <name>               Organisation search (returns NNIs)
-  asic company|business <nni>      Details + purchasable flags
-  asic purchase <nni> [--kind company|business] [--type current|historical]   (paid, POST)
-  asic status <id> --token <t>     Extract status (buyer token from purchase)
-  asic extract <id> --token <t> [--pdf] [--out file.pdf]
+  company-extract                  Company extract catalogue (test mode)
+  company-extract search <name>    Organisation search (returns NNIs)
+  company-extract company|business <nni>  Details + purchasable flags
+  company-extract purchase <nni> [--kind company|business] [--type current|historical]   (paid, POST)
+  company-extract status <id> --token <t>  Extract status (buyer token from purchase)
+  company-extract extract <id> --token <t> [--pdf] [--out file.pdf]
   status | stats                   Service health / usage
   fund|moneygram [status|session]  MoneyGram wallet funding (pre-x402)
   domains check|quote <name>       DNS availability / quote
-  rides quote|eta|products …       Uber estimates (quote-only)
+  rides quote|eta|products …       Ride-hail estimates (quote-only)
   whoami                           Show configured wallet
   ring address                     Your Helius Rings identity + shielded address (beta)
   ring balance [--asset USDC]      Private ring balances + public SOL
@@ -135,7 +135,8 @@ Docs: ${DOCS}
 
 const ALIASES: Record<string, string> = {
   plate: "plates",
-  "asic-extract": "asic",
+  asic: "company-extract",
+  "asic-extract": "company-extract",
   bn: "business-names",
   extract: "company-report",
   ls: "services",
@@ -191,24 +192,24 @@ Examples:
   milypay company 55 695 484 756
   milypay company Milysec`,
   ),
-  asic: block(
-    "milypay asic — Australian company extract (test mode)",
+  "company-extract": block(
+    "milypay company-extract — Australian company extract (test mode)",
     `Usage:
-  milypay asic
-  milypay asic search <name>
-  milypay asic company <nni>
-  milypay asic business <nni>
-  milypay asic purchase <nni> [--kind company|business] [--type current|historical]
-  milypay asic status <id> --token <t>
-  milypay asic extract <id> --token <t> [--pdf] [--out file.pdf]
+  milypay company-extract
+  milypay company-extract search <name>
+  milypay company-extract company <nni>
+  milypay company-extract business <nni>
+  milypay company-extract purchase <nni> [--kind company|business] [--type current|historical]
+  milypay company-extract status <id> --token <t>
+  milypay company-extract extract <id> --token <t> [--pdf] [--out file.pdf]
 
 Look up a company by name, take the NNI (the ACN for companies), then inspect or buy:
 
-  milypay --demo asic search Milysec
-  milypay --demo asic company 695484756
-  milypay --api asic purchase 695484756 --type current    # paid
-  milypay asic status <id> --token <t>
-  milypay asic extract <id> --token <t> --out extract.pdf
+  milypay --demo company-extract search Milysec
+  milypay --demo company-extract company 695484756
+  milypay --api company-extract purchase 695484756 --type current    # paid
+  milypay company-extract status <id> --token <t>
+  milypay company-extract extract <id> --token <t> --out extract.pdf
 
 Search and details work on the free demo host. Purchase is always paid.
 Test-mode extract contents are dummy data.`,
@@ -257,7 +258,7 @@ WA is the reliable live checker. VIC may fail if the state's site shows a bot ch
 (you are not charged when the lookup is blocked). Other states return 501 before payment.`,
   ),
   postage: block(
-    "milypay postage — Australia Post parcel rates",
+    "milypay postage — parcel rates and service options",
     `Usage:
   milypay postage --from <postcode> --to <postcode> --weight <kg> [--length --width --height]
   milypay postage --country <cc> --weight <kg> [--length --width --height]
@@ -290,7 +291,7 @@ Examples:
   milypay transit vic summary --mode tram`,
   ),
   check: block(
-    "milypay check — Checkify extras",
+    "milypay check — verification checks",
     `Usage:
   milypay check <postcode|reverse|suburb|activity|company-name|business-name|sanctions|director-id|tfn|email> <value>
   milypay check reverse <lat> <lng>
@@ -397,7 +398,7 @@ Examples:
   milypay --demo domains check example.com`,
   ),
   rides: block(
-    "milypay rides — Uber estimates (quote-only, no booking)",
+    "milypay rides — ride-hail estimates (quote-only, no booking)",
     `Usage:
   milypay rides products <lat> <lng>
   milypay rides eta <start_lat> <start_lng>

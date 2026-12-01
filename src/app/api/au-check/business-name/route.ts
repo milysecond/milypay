@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   return withX402(req, { price: "0.01", description: `Business name ${name.slice(0, 32)}` }, async () => {
     try {
       const data = await businessNameCheck(name);
-      return NextResponse.json({ brand: "Milypay", source: "Checkify", data });
+      return NextResponse.json({ brand: "Milypay", source: "Milypay", data });
     } catch (e) {
       return checkifyFail(e);
     }

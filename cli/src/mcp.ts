@@ -71,6 +71,24 @@ async function runJson(path: string) {
   }
 }
 
+
+/** Public tool plus hidden aliases. Aliases stay callable; `enabled: false` hides them from tools/list when the SDK supports it. */
+function registerToolWithAliases(
+  server: McpServer,
+  name: string,
+  aliases: string[],
+  config: Parameters<McpServer["registerTool"]>[1],
+  handler: Parameters<McpServer["registerTool"]>[2],
+) {
+  server.registerTool(name, config, handler);
+  const tools = (server as unknown as { _registeredTools?: Record<string, { enabled?: boolean }> })
+    ._registeredTools;
+  for (const alias of aliases) {
+    server.registerTool(alias, config, handler);
+    if (tools?.[alias]) tools[alias].enabled = false;
+  }
+}
+
 export async function startMcpServer(): Promise<void> {
   const server = new McpServer({
     name: "milypay",
@@ -335,7 +353,7 @@ export async function startMcpServer(): Promise<void> {
     "lookup_super",
     {
       title: "Lookup super fund",
-      description: "ATO Super Fund Lookup by ABN: fund name, status, type, USIs.",
+      description: "Australian super fund lookup by ABN: fund name, status, type, USIs.",
       inputSchema: {
         abn: z.string().describe("11-digit fund ABN"),
       },
@@ -411,7 +429,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "postage",
     {
-      title: "Australia Post rates",
+      title: "Postage rates",
       description:
         "Domestic parcel rates (--from/--to/--weight + dimensions) or international (--country/--weight).",
       inputSchema: {
@@ -703,7 +721,7 @@ export async function startMcpServer(): Promise<void> {
     server.registerTool(
       "domains_check",
     {
-      description: "Check DNS domain availability via Dynadot (x402 catalogue).",
+      description: "Check DNS domain availability (x402 catalogue).",
       inputSchema: { name: z.string() },
     },
     async ({ name }: { name: string }) => runJson(`/domains/check?name=${encodeURIComponent(name)}`),
@@ -723,7 +741,7 @@ export async function startMcpServer(): Promise<void> {
     "rides_quote",
       {
         description:
-          "Uber ride PRICE estimates only (no booking). start/end lat/lng. Returns product prices and surge.",
+          "Ride-hail price estimates only (no booking). start/end lat/lng. Returns product prices and surge.",
         inputSchema: {
           start_lat: z.number(),
           start_lng: z.number(),
@@ -747,7 +765,7 @@ export async function startMcpServer(): Promise<void> {
     server.registerTool(
       "rides_eta",
       {
-        description: "Uber pickup ETA estimates only (no booking).",
+        description: "Ride-hail pickup ETA estimates only (no booking).",
         inputSchema: {
           start_lat: z.number(),
           start_lng: z.number(),
@@ -767,7 +785,7 @@ export async function startMcpServer(): Promise<void> {
     server.registerTool(
       "rides_products",
       {
-        description: "Uber products available at a lat/lng (no booking).",
+        description: "Ride-hail products available at a lat/lng (no booking).",
         inputSchema: { lat: z.number(), lng: z.number() },
       },
       async ({ lat, lng }) =>
@@ -777,7 +795,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_postcode",
     {
-      description: "Suburbs in an AU/NZ postcode (Checkify).",
+      description: "Suburbs in an AU/NZ postcode.",
       inputSchema: { postcode: z.string(), country: z.string().optional() },
     },
     async ({ postcode, country }) => {
@@ -819,22 +837,22 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_email",
     {
-      description: "Email format/MX/deliverability (Checkify).",
+      description: "Email format/MX/deliverability.",
       inputSchema: { email: z.string() },
     },
     async ({ email }) => runJson(`/au-check/email?email=${encodeURIComponent(email)}`),
   );
 
-  // --- Checkify extras (all /au-check routes) ---
+  // --- Verification checks (all /au-check routes) ---
   server.registerTool(
     "check_catalogue",
-    { description: "Checkify extras catalogue (postcode, reverse geo, names, sanctions, checksums).", inputSchema: {} },
+    { description: "Verification-checks catalogue (postcode, reverse geo, names, sanctions, checksums).", inputSchema: {} },
     async () => runJson(`/au-check`),
   );
   server.registerTool(
     "check_reverse",
     {
-      description: "Reverse geocode a lat/lng to the nearest Australian address (Checkify).",
+      description: "Reverse geocode a lat/lng to the nearest Australian address.",
       inputSchema: { lat: z.number(), lng: z.number() },
     },
     async ({ lat, lng }) =>
@@ -842,12 +860,12 @@ export async function startMcpServer(): Promise<void> {
   );
   server.registerTool(
     "check_suburb",
-    { description: "Suburb / locality autocomplete (Checkify).", inputSchema: { q: z.string() } },
+    { description: "Suburb / locality autocomplete.", inputSchema: { q: z.string() } },
     async ({ q }) => runJson(`/au-check/suburb?${new URLSearchParams({ q })}`),
   );
   server.registerTool(
     "check_activity",
-    { description: "ANZSIC / business activity search (Checkify).", inputSchema: { q: z.string() } },
+    { description: "ANZSIC / business activity search.", inputSchema: { q: z.string() } },
     async ({ q }) => runJson(`/au-check/activity?${new URLSearchParams({ q })}`),
   );
   server.registerTool(
@@ -858,7 +876,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_director_id",
     {
-      description: "Director ID checksum (15 digits). Structural validity only, not a live ABRS lookup.",
+      description: "Director ID checksum (15 digits). Structural validity only, not a live registry lookup.",
       inputSchema: { id: z.string() },
     },
     async ({ id }) => runJson(`/au-check/director-id?${new URLSearchParams({ id })}`),
@@ -866,44 +884,54 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_tfn",
     {
-      description: "TFN checksum. Structural validity only, not a live ATO lookup.",
+      description: "TFN checksum. Structural validity only, not a live registry lookup.",
       inputSchema: { tfn: z.string() },
     },
     async ({ tfn }) => runJson(`/au-check/tfn?${new URLSearchParams({ tfn })}`),
   );
 
   // --- Company extracts (test mode) ---
-  server.registerTool(
-    "asic_extract_catalogue",
+  registerToolWithAliases(
+    server,
+    "company_extract_catalogue",
+    ["asic_extract_catalogue"],
     { description: "Company extract catalogue and prices (test mode).", inputSchema: {} },
-    async () => runJson(`/au-asic-extract`),
+    async () => runJson(`/au-company-extract`),
   );
-  server.registerTool(
-    "asic_extract_search",
+  registerToolWithAliases(
+    server,
+    "company_extract_search",
+    ["asic_extract_search"],
     {
       description: "Organisation name search (test mode). Returns NNIs for details/purchase.",
       inputSchema: { name: z.string().describe("Organisation name, e.g. milysec") },
     },
-    async ({ name }) => runJson(`/au-asic-extract/search?${new URLSearchParams({ name })}`),
+    async ({ name }) => runJson(`/au-company-extract/search?${new URLSearchParams({ name })}`),
   );
-  server.registerTool(
-    "asic_extract_company",
+  registerToolWithAliases(
+    server,
+    "company_extract_company",
+    ["asic_extract_company"],
     {
       description: "Company details + canPurchase flags by NNI (ACN for companies).",
       inputSchema: { nni: z.string().describe("NNI / ACN, e.g. 695484756") },
     },
-    async ({ nni }) => runJson(`/au-asic-extract/company/${digits(nni)}`),
+    async ({ nni }) => runJson(`/au-company-extract/company/${digits(nni)}`),
   );
-  server.registerTool(
-    "asic_extract_business",
+  registerToolWithAliases(
+    server,
+    "company_extract_business",
+    ["asic_extract_business"],
     {
       description: "Business name details by NNI.",
       inputSchema: { nni: z.string() },
     },
-    async ({ nni }) => runJson(`/au-asic-extract/business/${digits(nni)}`),
+    async ({ nni }) => runJson(`/au-company-extract/business/${digits(nni)}`),
   );
-  server.registerTool(
-    "asic_extract_purchase",
+  registerToolWithAliases(
+    server,
+    "company_extract_purchase",
+    ["asic_extract_purchase"],
     {
       description:
         "Buy a company extract (POST, always paid via x402: 0.10 current / 0.20 historical in test mode). Returns extractId + buyer token. Needs a wallet (MILYPAY_PRIVATE_KEY).",
@@ -917,7 +945,7 @@ export async function startMcpServer(): Promise<void> {
       try {
         return ok(
           await postJson(
-            `/au-asic-extract/purchase`,
+            `/au-company-extract/purchase`,
             { nni: digits(nni), kind: kind || "company", type: type || "current" },
             opts(),
           ),
@@ -927,16 +955,20 @@ export async function startMcpServer(): Promise<void> {
       }
     },
   );
-  server.registerTool(
-    "asic_extract_status",
+  registerToolWithAliases(
+    server,
+    "company_extract_status",
+    ["asic_extract_status"],
     {
       description: "Extract status by extractId (buyer token from the purchase response required).",
       inputSchema: { id: z.string(), token: z.string() },
     },
-    async ({ id, token }) => runJson(`/au-asic-extract/status/${digits(id)}?${new URLSearchParams({ token })}`),
+    async ({ id, token }) => runJson(`/au-company-extract/status/${digits(id)}?${new URLSearchParams({ token })}`),
   );
-  server.registerTool(
-    "asic_extract_download",
+  registerToolWithAliases(
+    server,
+    "company_extract_download",
+    ["asic_extract_download"],
     {
       description: "Download a purchased extract as JSON (pdf=true adds pdfBase64). Buyer token required.",
       inputSchema: { id: z.string(), token: z.string(), pdf: z.boolean().optional() },
@@ -944,7 +976,7 @@ export async function startMcpServer(): Promise<void> {
     async ({ id, token, pdf }) => {
       const qs = new URLSearchParams({ token });
       if (pdf) qs.set("pdf", "1");
-      return runJson(`/au-asic-extract/extract/${digits(id)}?${qs}`);
+      return runJson(`/au-company-extract/extract/${digits(id)}?${qs}`);
     },
   );
 
@@ -956,12 +988,12 @@ export async function startMcpServer(): Promise<void> {
   );
   server.registerTool(
     "rides_catalogue",
-    { description: "Rides catalogue (Uber quote-only, no booking).", inputSchema: {} },
+    { description: "Rides catalogue (quote-only, no booking).", inputSchema: {} },
     async () => runJson(`/au-rides`),
   );
   server.registerTool(
     "domains_catalogue",
-    { description: "Domain catalogue (Dynadot x402 register proxy).", inputSchema: {} },
+    { description: "Domain catalogue (x402 register proxy).", inputSchema: {} },
     async () => runJson(`/domains`),
   );
   server.registerTool(

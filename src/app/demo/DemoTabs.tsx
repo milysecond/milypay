@@ -104,7 +104,7 @@ function DemoTabsInner() {
             <>
               Live milysec/au-company open data, plus a sandbox company extract.{" "}
               <a
-                href="/asic-company-api"
+                href="/company-data-api"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-brand-green hover:underline"

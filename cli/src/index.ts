@@ -223,49 +223,49 @@ function positionals(rest: string[], valueFlags: string[]): string[] {
   return out;
 }
 
-async function cmdAsic(rest: string[], args: Args) {
+async function cmdCompanyExtract(rest: string[], args: Args) {
   const sub = String(rest[0] || "catalogue").toLowerCase();
   const tail = rest.slice(1);
   const pos = positionals(tail, ["--token", "--kind", "--type", "--out"]);
   const o = clientOpts(args);
   if (sub === "catalogue" || sub === "catalog") {
-    print(await getJson(`/au-asic-extract`, o), true);
+    print(await getJson(`/au-company-extract`, o), true);
     return;
   }
   if (sub === "search") {
     const name = pos.join(" ");
-    if (!name) throw new Error("Usage: milypay asic search <name>");
-    print(await getJson(`/au-asic-extract/search?${new URLSearchParams({ name })}`, o), true);
+    if (!name) throw new Error("Usage: milypay company-extract search <name>");
+    print(await getJson(`/au-company-extract/search?${new URLSearchParams({ name })}`, o), true);
     return;
   }
   if (sub === "company" || sub === "business") {
     const nni = digitsOnly(pos[0] || "");
-    if (!nni) throw new Error(`Usage: milypay asic ${sub} <nni>`);
-    print(await getJson(`/au-asic-extract/${sub}/${nni}`, o), true);
+    if (!nni) throw new Error(`Usage: milypay company-extract ${sub} <nni>`);
+    print(await getJson(`/au-company-extract/${sub}/${nni}`, o), true);
     return;
   }
   if (sub === "purchase" || sub === "buy") {
     const nni = digitsOnly(pos[0] || "");
-    if (!nni) throw new Error("Usage: milypay asic purchase <nni> [--kind company|business] [--type current|historical]");
+    if (!nni) throw new Error("Usage: milypay company-extract purchase <nni> [--kind company|business] [--type current|historical]");
     const kind = (flagValue(tail, "--kind") || "company").toLowerCase();
     const type = (flagValue(tail, "--type") || "current").toLowerCase();
-    print(await postJson(`/au-asic-extract/purchase`, { nni, kind, type }, o), true);
+    print(await postJson(`/au-company-extract/purchase`, { nni, kind, type }, o), true);
     return;
   }
   if (sub === "status" || sub === "extract" || sub === "download") {
     const id = digitsOnly(pos[0] || "");
     const token = flagValue(tail, "--token") || process.env.MILYPAY_EXTRACT_TOKEN;
     if (!id || !token) {
-      throw new Error(`Usage: milypay asic ${sub} <extractId> --token <buyer token from purchase>`);
+      throw new Error(`Usage: milypay company-extract ${sub} <extractId> --token <buyer token from purchase>`);
     }
     const qs = new URLSearchParams({ token });
     if (sub === "status") {
-      print(await getJson(`/au-asic-extract/status/${id}?${qs}`, o), true);
+      print(await getJson(`/au-company-extract/status/${id}?${qs}`, o), true);
       return;
     }
     const out = flagValue(tail, "--out");
     if (tail.includes("--pdf") || out) qs.set("pdf", "1");
-    const data = (await getJson(`/au-asic-extract/extract/${id}?${qs}`, o)) as Record<string, unknown>;
+    const data = (await getJson(`/au-company-extract/extract/${id}?${qs}`, o)) as Record<string, unknown>;
     if (out && typeof data.pdfBase64 === "string") {
       writeFileSync(out, Buffer.from(data.pdfBase64, "base64"));
       delete data.pdfBase64;
@@ -274,7 +274,7 @@ async function cmdAsic(rest: string[], args: Args) {
     print(data, true);
     return;
   }
-  throw new Error("Usage: milypay asic [search|company|business|purchase|status|extract] …");
+  throw new Error("Usage: milypay company-extract [search|company|business|purchase|status|extract] …");
 }
 
 async function cmdRing(rest: string[], args: Args) {
@@ -667,9 +667,10 @@ async function main() {
       print(await getJson(`/stats`, clientOpts(args)), true);
       break;
 
+    case "company-extract":
     case "asic":
     case "asic-extract": {
-      await cmdAsic(args._.slice(1), args);
+      await cmdCompanyExtract(args._.slice(1), args);
       break;
     }
 

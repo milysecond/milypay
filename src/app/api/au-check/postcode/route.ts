@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   return withX402(req, { price: "0.01", description: `Postcode ${postcode}` }, async () => {
     try {
       const data = await postcodeLookup(postcode, country);
-      return NextResponse.json({ brand: "Milypay", source: "Checkify", postcode, country, data });
+      return NextResponse.json({ brand: "Milypay", source: "Milypay", postcode, country, data });
     } catch (e) {
       return checkifyFail(e);
     }
