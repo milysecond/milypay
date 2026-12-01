@@ -21,7 +21,8 @@ function lineFor(err: unknown, depth: number): string {
   const prefix = depth === 0 ? "Error" : "  cause";
   if (err instanceof Error) {
     const extra = "code" in err && (err as CauseLike).code != null ? ` [${String((err as CauseLike).code)}]` : "";
-    return `${prefix}: ${err.name}: ${err.message}${extra}`;
+    const label = err.name && err.name !== "Error" ? `${err.name}: ` : "";
+    return `${prefix}: ${label}${err.message}${extra}`;
   }
   if (typeof err === "string") return `${prefix}: ${err}`;
   try {

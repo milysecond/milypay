@@ -19,7 +19,7 @@ describe("formatCliError", () => {
     const err = new TypeError("fetch failed", { cause });
     const out = formatCliError(err);
     assert.match(out, /Error: TypeError: fetch failed/);
-    assert.match(out, /cause: Error: getaddrinfo ENOTFOUND mainnet.base.org \[ENOTFOUND\]/);
+    assert.match(out, /cause: getaddrinfo ENOTFOUND mainnet.base.org \[ENOTFOUND\]/);
     assert.match(out, /syscall=getaddrinfo/);
     assert.match(out, /hostname=mainnet.base.org/);
     assert.match(out, /MILYPAY_BASE_RPC_URL/);
