@@ -383,7 +383,7 @@ export default function Home() {
               <Link href="/bsb-api" className="hover:text-brand-green">
                 BSB API
               </Link>
-              <Link href="/asic-company-api" className="hover:text-brand-green">
+              <Link href="/company-data-api" className="hover:text-brand-green">
                 Australian company API
               </Link>
               <Link href="/gnaf-address-api" className="hover:text-brand-green">

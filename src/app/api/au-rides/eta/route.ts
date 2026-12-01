@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   return withX402(
     req,
-    { price: "0.01", description: "Uber pickup ETA estimate quote only" },
+    { price: "0.01", description: "Ride-hail pickup ETA estimate, quote only" },
     async () => {
       try {
         const q = parseEtaQuery(new URL(req.url));

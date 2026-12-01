@@ -17,8 +17,8 @@ describe("milypay help", () => {
       "milypay company 695484756",
       "milypay company Milysec",
       "milypay business search Milysec",
-      "milypay asic search Milysec",
-      "milypay asic company 695484756",
+      "milypay company-extract search Milysec",
+      "milypay company-extract company 695484756",
       "milypay bsb 062-000",
       'milypay weather "1 Collins St, Melbourne VIC 3000"',
       "milypay plates ONESOL --state WA",
@@ -31,7 +31,7 @@ describe("milypay help", () => {
       "milypay --api --network base --asset AUDM bsb 062-000",
       "export MILYPAY_PRIVATE_KEY=<base58 secret>",
       "milypay --api bsb 062-000",
-      "milypay help asic",
+      "milypay help company-extract",
     ]) {
       assert.ok(examples.includes(snippet), `missing example: ${snippet}`);
     }
@@ -39,11 +39,12 @@ describe("milypay help", () => {
     assert.doesNotMatch(text, /Official ASIC extract/i);
   });
 
-  it("documents the asic name → NNI → purchase flow", () => {
-    const text = commandHelp("asic", VERSION);
-    assert.match(text, /asic search Milysec/);
-    assert.match(text, /asic company 695484756/);
-    assert.match(text, /asic purchase 695484756 --type current/);
+  it("documents the company-extract name → NNI → purchase flow", () => {
+    const text = commandHelp("company-extract", VERSION);
+    assert.match(text, /company-extract search Milysec/);
+    assert.match(text, /company-extract company 695484756/);
+    assert.match(text, /company-extract purchase 695484756 --type current/);
+    assert.doesNotMatch(text, /milypay asic/);
     assert.doesNotMatch(text, /acceleon/i);
   });
 
@@ -56,10 +57,13 @@ describe("milypay help", () => {
     assert.equal(resolveHelp({ help: true, _: [] }, VERSION), usage(VERSION));
     assert.equal(resolveHelp({ help: false, _: [] }, VERSION), usage(VERSION));
     assert.equal(resolveHelp({ help: false, _: ["help"] }, VERSION), usage(VERSION));
-    assert.equal(resolveHelp({ help: false, _: ["help", "asic"] }, VERSION), commandHelp("asic", VERSION));
-    assert.equal(resolveHelp({ help: true, _: ["asic"] }, VERSION), commandHelp("asic", VERSION));
+    assert.equal(resolveHelp({ help: false, _: ["help", "company-extract"] }, VERSION), commandHelp("company-extract", VERSION));
+    assert.equal(resolveHelp({ help: true, _: ["company-extract"] }, VERSION), commandHelp("company-extract", VERSION));
     assert.equal(resolveHelp({ help: true, _: ["plate"] }, VERSION), commandHelp("plates", VERSION));
-    assert.equal(resolveHelp({ help: true, _: ["asic-extract"] }, VERSION), commandHelp("asic", VERSION));
+    // hidden aliases still resolve to the new help text
+    assert.equal(resolveHelp({ help: false, _: ["help", "asic"] }, VERSION), commandHelp("company-extract", VERSION));
+    assert.equal(resolveHelp({ help: true, _: ["asic"] }, VERSION), commandHelp("company-extract", VERSION));
+    assert.equal(resolveHelp({ help: true, _: ["asic-extract"] }, VERSION), commandHelp("company-extract", VERSION));
     assert.equal(resolveHelp({ help: false, _: ["abn", "55695484756"] }, VERSION), null);
   });
 

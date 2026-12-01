@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 type Mode = "acn" | "name";
 
 const COMPANY_SEARCH =
-  "/asic-company-api";
+  "/company-data-api";
 const LICENCE_TERMS =
   "/terms#data-licences";
 
@@ -147,7 +147,7 @@ export default function CompanyDemo({ initialAcn }: { initialAcn?: string | null
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `asic-extract-${acn}-current.pdf`;
+        a.download = `company-extract-${acn}-current.pdf`;
         a.click();
         URL.revokeObjectURL(url);
       }

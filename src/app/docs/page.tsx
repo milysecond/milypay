@@ -17,7 +17,7 @@ const NAV = [
   { id: "business", label: "Business identity" },
   { id: "company", label: "Company & business names" },
   { id: "company-report", label: "Company extract" },
-  { id: "asic-extract", label: "Company extract (test)" },
+  { id: "company-extract", label: "Company extract (test)" },
   { id: "address", label: "Address" },
   { id: "super", label: "Super funds" },
   { id: "weather", label: "Weather" },
@@ -189,17 +189,17 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    id: "asic-extract",
+    id: "company-extract",
     title: "Company extracts (test mode)",
-    namespace: "au-asic-extract",
+    namespace: "au-company-extract",
     source: "Company extract supplier (test environment)",
     blurb:
       "TEST MODE. Search and details reflect the company register, but extract contents are dummy test data (e.g. SAMPLE ORGANISATION NAME). Flow: search by name, read details, buy an extract via x402 (returns an extract ID and a buyer token), poll status, then download JSON or PDF with the token. Test prices: $0.005 lookups, $0.10 current / $0.20 current+historical extracts. Production pricing will exceed the supplier's A$12 / A$23 cost.",
     endpoints: [
       {
-        path: "GET /au-asic-extract/search?name={name}",
+        path: "GET /au-company-extract/search?name={name}",
         desc: "Organisation name search (companies and business names). Search is by name only. Use NNINumber in later calls.",
-        example: 'curl "https://api.milypay.xyz/au-asic-extract/search?name=milysec"',
+        example: 'curl "https://api.milypay.xyz/au-company-extract/search?name=milysec"',
         response: `{
   "query": "milysec",
   "companyResults": [
@@ -211,9 +211,9 @@ const SECTIONS: Section[] = [
 }`,
       },
       {
-        path: "GET /au-asic-extract/company/{nni}",
+        path: "GET /au-company-extract/company/{nni}",
         desc: "Company details plus canPurchaseCurrent / canPurchaseHistorical. NNI is the ACN for companies. /business/{nni} for business names.",
-        example: 'curl "https://api.milypay.xyz/au-asic-extract/company/695484756"',
+        example: 'curl "https://api.milypay.xyz/au-company-extract/company/695484756"',
         response: `{
   "kind": "company",
   "nni": "695484756",
@@ -224,29 +224,29 @@ const SECTIONS: Section[] = [
 }`,
       },
       {
-        path: "POST /au-asic-extract/purchase",
+        path: "POST /au-company-extract/purchase",
         desc: "Buy an extract (always x402-paid). Body { nni, kind: company|business, type: current|historical }. Returns the extract ID and a 30-day buyer token. Payment settles only if the upstream purchase succeeds.",
         example:
-          `curl -X POST https://api.milypay.xyz/au-asic-extract/purchase -H 'content-type: application/json' -d '{"nni":"695484756","kind":"company","type":"current"}'`,
+          `curl -X POST https://api.milypay.xyz/au-company-extract/purchase -H 'content-type: application/json' -d '{"nni":"695484756","kind":"company","type":"current"}'`,
         response: `{
   "extractId": "000000001",
   "token": "eyJ4IjoiOTcxMjgi...",
-  "statusUrl": "/au-asic-extract/status/000000001?token=...",
-  "downloadUrl": "/au-asic-extract/extract/000000001?token=...",
-  "pdfUrl": "/au-asic-extract/extract/000000001?token=...&format=pdf",
+  "statusUrl": "/au-company-extract/status/000000001?token=...",
+  "downloadUrl": "/au-company-extract/extract/000000001?token=...",
+  "pdfUrl": "/au-company-extract/extract/000000001?token=...&format=pdf",
   "environment": "UAT"
 }`,
       },
       {
-        path: "GET /au-asic-extract/status/{extractId}?token={token}",
+        path: "GET /au-company-extract/status/{extractId}?token={token}",
         desc: "Extract status (Complete, Pending, Error, Unknown). Free with the buyer token; poll every 5-10s.",
-        example: 'curl "https://api.milypay.xyz/au-asic-extract/status/000000001?token=$TOKEN"',
+        example: 'curl "https://api.milypay.xyz/au-company-extract/status/000000001?token=$TOKEN"',
         response: `{ "extractId": "000000001", "status": "Complete", "complete": true }`,
       },
       {
-        path: "GET /au-asic-extract/extract/{extractId}?token={token}&pdf=1",
+        path: "GET /au-company-extract/extract/{extractId}?token={token}&pdf=1",
         desc: "Download the extract: data + fullData JSON, plus pdfBase64 with pdf=1. Use format=pdf to stream application/pdf. Token also accepted as X-Extract-Token.",
-        example: 'curl -o extract.pdf "https://api.milypay.xyz/au-asic-extract/extract/000000001?token=$TOKEN&format=pdf"',
+        example: 'curl -o extract.pdf "https://api.milypay.xyz/au-company-extract/extract/000000001?token=$TOKEN&format=pdf"',
         response: `{
   "extractId": "000000001",
   "extractType": "CurrentCompany",

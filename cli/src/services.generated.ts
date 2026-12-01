@@ -82,30 +82,30 @@ export const GENERATED_SERVICES: Service[] = [
     "description": "Every business name held by an ABN, with status and dates."
   },
   {
-    "id": "au-asic-extract/search",
+    "id": "au-company-extract/search",
     "method": "GET",
-    "path": "/au-asic-extract/search?name={name}",
+    "path": "/au-company-extract/search?name={name}",
     "price": "0.005",
     "description": "TEST MODE: organisation name search. Returns NNIs."
   },
   {
-    "id": "au-asic-extract/company",
+    "id": "au-company-extract/company",
     "method": "GET",
-    "path": "/au-asic-extract/company/{nni}",
+    "path": "/au-company-extract/company/{nni}",
     "price": "0.005",
     "description": "TEST MODE: company details + canPurchase flags."
   },
   {
-    "id": "au-asic-extract/business",
+    "id": "au-company-extract/business",
     "method": "GET",
-    "path": "/au-asic-extract/business/{nni}",
+    "path": "/au-company-extract/business/{nni}",
     "price": "0.005",
     "description": "TEST MODE: business name details."
   },
   {
-    "id": "POST au-asic-extract/purchase",
+    "id": "POST au-company-extract/purchase",
     "method": "POST",
-    "path": "/au-asic-extract/purchase",
+    "path": "/au-company-extract/purchase",
     "price": "0.10",
     "description": "TEST MODE: buy a company extract ({nni,kind,type}); 0.10 current / 0.20 historical. Returns extractId + buyer token. Extract content is dummy test data."
   },
@@ -142,7 +142,7 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-super/abn/{abn}",
     "price": "0.002",
-    "description": "Super fund lookup by ABN: fund name, status, type, complying status, USIs. Source: ATO."
+    "description": "Super fund lookup by ABN: fund name, status, type, complying status, USIs."
   },
   {
     "id": "au-weather",
@@ -163,14 +163,14 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-postage?from={postcode}&to={postcode}&weight={kg}&length={cm}&width={cm}&height={cm}",
     "price": "0.002",
-    "description": "Australia Post domestic parcel rates and services between two postcodes."
+    "description": "Domestic parcel rates and services between two postcodes."
   },
   {
     "id": "au-postage",
     "method": "GET",
     "path": "/au-postage?country={code}&weight={kg}",
     "price": "0.002",
-    "description": "Australia Post international parcel rates and services."
+    "description": "International parcel rates and services."
   },
   {
     "id": "au-bsb",
@@ -247,7 +247,7 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/domains",
     "price": "0.001",
-    "description": "Domain catalogue (Dynadot x402 register proxy)."
+    "description": "Domain catalogue (x402 register proxy)."
   },
   {
     "id": "domains/check",
@@ -296,28 +296,28 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-rides",
     "price": "0.001",
-    "description": "Rides catalogue (Uber quote-only, no booking)."
+    "description": "Rides catalogue (quote only, no booking)."
   },
   {
     "id": "au-rides/quote",
     "method": "GET",
     "path": "/au-rides/quote?start_lat=&start_lng=&end_lat=&end_lng=",
     "price": "0.01",
-    "description": "Uber price estimates between two points (quote only)."
+    "description": "Ride-hail price estimates between two points (quote only)."
   },
   {
     "id": "au-rides/eta",
     "method": "GET",
     "path": "/au-rides/eta?start_lat=&start_lng=",
     "price": "0.01",
-    "description": "Uber pickup time estimates (quote only)."
+    "description": "Ride-hail pickup time estimates (quote only)."
   },
   {
     "id": "au-rides/products",
     "method": "GET",
     "path": "/au-rides/products?lat=&lng=",
     "price": "0.005",
-    "description": "Uber products available at a location."
+    "description": "Ride-hail products available at a location."
   },
   {
     "id": "au-phone",
@@ -331,14 +331,14 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-check",
     "price": "0.001",
-    "description": "Checkify extras catalogue (postcode, reverse geo, names, sanctions, checksums)."
+    "description": "Verification-checks catalogue (postcode, reverse geo, names, sanctions, checksums)."
   },
   {
     "id": "au-check/postcode",
     "method": "GET",
     "path": "/au-check/postcode?postcode=",
     "price": "0.01",
-    "description": "Suburbs in a postcode (AU/NZ via Checkify)."
+    "description": "Suburbs in a postcode (AU/NZ)."
   },
   {
     "id": "au-check/reverse",
@@ -387,14 +387,14 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-check/director-id?id=",
     "price": "0.01",
-    "description": "Director ID checksum (not live ABRS)."
+    "description": "Director ID checksum (not a live registry lookup)."
   },
   {
     "id": "au-check/tfn",
     "method": "GET",
     "path": "/au-check/tfn?tfn=",
     "price": "0.01",
-    "description": "TFN checksum (not live ATO)."
+    "description": "TFN checksum (not a live registry lookup)."
   },
   {
     "id": "au-check/email",
@@ -446,23 +446,23 @@ export const GENERATED_SERVICES: Service[] = [
     "description": "Feed health counts + sample for a region."
   },
   {
-    "id": "au-asic-extract",
+    "id": "au-company-extract",
     "method": "GET",
-    "path": "/au-asic-extract",
+    "path": "/au-company-extract",
     "price": "0",
     "description": "Company extract catalogue (test mode)."
   },
   {
-    "id": "au-asic-extract/status",
+    "id": "au-company-extract/status",
     "method": "GET",
-    "path": "/au-asic-extract/status/{id}?token={token}",
+    "path": "/au-company-extract/status/{id}?token={token}",
     "price": "0",
     "description": "Extract status (buyer token from purchase)."
   },
   {
-    "id": "au-asic-extract/extract",
+    "id": "au-company-extract/extract",
     "method": "GET",
-    "path": "/au-asic-extract/extract/{id}?token={token}",
+    "path": "/au-company-extract/extract/{id}?token={token}",
     "price": "0",
     "description": "Download extract JSON / PDF (buyer token from purchase)."
   },

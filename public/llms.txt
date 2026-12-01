@@ -34,7 +34,7 @@ Services live under the `milysec/*` namespace on Pay.sh:
 - Business identity (`milysec/au-business`): ABN/ACN lookup ($0.002) and name search ($0.004). Live on Solana and Base.
 - Company and business-name data (`milysec/au-company`): lookup by ACN or ABN ($0.002), name search, deregistered companies, business-name search ($0.004), and business names by ABN. Free catalogue at /au-company and sample at /au-company/sample. CLI: `npx milypay company`, `deregistered`, `business-names`. MCP: `lookup_company`, `lookup_company_abn`, `search_company`, `search_deregistered_companies`, `search_business_names`, `business_names_by_abn`. Reuse terms: https://milypay.xyz/terms#data-licences. Live on Solana and Base.
 - Official company extract (`milysec/au-company-report`): directors, office, share capital. $12 on the paid API. Live on Solana and Base.
-- Company extracts (`/au-asic-extract`): search, details, buy and download company/business extracts (JSON + PDF). TEST MODE: extract content is dummy data. Test prices $0.005 lookups, $0.10/$0.20 extracts.
+- Company extracts (`/au-company-extract`): search, details, buy and download company/business extracts (JSON + PDF). TEST MODE: extract content is dummy data. Test prices $0.005 lookups, $0.10/$0.20 extracts.
 - Address (`milysec/au-address`): validate, search, and geocode any Australian address from G-NAF (16.9M). Live on Solana and Base.
 - Super funds (`milysec/au-super`): verify any super fund by ABN - name, status, type, USIs. Live on Solana and Base.
 - Weather (`milysec/au-weather`): current conditions and forecast for any Australian address or coordinate. Live on Solana and Base.
@@ -74,7 +74,7 @@ Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD (AFSL-regulated), 
 - Home: https://milypay.xyz
 - ABN lookup API: https://milypay.xyz/abn-lookup-api
 - BSB API: https://milypay.xyz/bsb-api
-- Australian company API: https://milypay.xyz/asic-company-api
+- Australian company API: https://milypay.xyz/company-data-api
 - G-NAF address API: https://milypay.xyz/gnaf-address-api
 - Pricing: https://milypay.xyz/pricing
 - Changelog: https://milypay.xyz/changelog

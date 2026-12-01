@@ -5,7 +5,7 @@ const props = {
   title: "Australian company API | Milypay",
   description:
     "Australian company and business-name API: lookup by ACN or ABN, name search, deregistered companies, business names and change history. x402, no API key.",
-  canonical: "/asic-company-api",
+  canonical: "/company-data-api",
   h1: "Australian company API",
   lede: "Australian company and business-name data by ACN, ABN or name: status, deregistration dates, former names, business names held and change history. Pay per call on x402. Free sample at /au-company/sample. Official extracts are a separate always-paid route.",
   demoPath: "/au-company/acn/004028077",
