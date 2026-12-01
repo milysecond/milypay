@@ -4,6 +4,7 @@ import { loadWallet, type Wallet } from "./wallet.js";
 import { USER_AGENT } from "./version.js";
 import { ringPaidFetch } from "./ring.js";
 import { choosePayNetwork, createBasePayFetch, loadEvmWallet } from "./evm.js";
+import { annotateError } from "./errors.js";
 
 export type HostMode = "auto" | "api" | "demo";
 
@@ -123,7 +124,12 @@ export async function milypayFetch(
       `→ ${method} ${url}  (paying on Base as ${evmWallet.address.slice(0, 6)}…${evmWallet.address.slice(-4)}, ${(opts.asset || process.env.MILYPAY_ASSET || "USDC").toUpperCase()})`,
     );
     const payFetch = createBasePayFetch(evmWallet, { asset: opts.asset });
-    const res = await payFetch(url, { method, headers, body });
+    let res: Response;
+    try {
+      res = await payFetch(url, { method, headers, body });
+    } catch (e) {
+      throw annotateError(e, `Base x402 ${method} ${url}`);
+    }
     return { res, base, paid: true };
   }
 
@@ -194,12 +200,17 @@ async function parseJsonResponse<T>(res: Response): Promise<T> {
     /* keep text */
   }
   if (!res.ok) {
-    const msg =
-      typeof data === "object" && data && "error" in data
-        ? String((data as { error: unknown }).error)
-        : text.slice(0, 400);
+    const obj = typeof data === "object" && data ? (data as Record<string, unknown>) : null;
+    const msg = obj && "error" in obj ? String(obj.error) : text.slice(0, 400);
+    const paymentError =
+      obj && typeof obj.paymentError === "string" && obj.paymentError.trim()
+        ? obj.paymentError.trim()
+        : "";
     const hint = fundingHintFromBody(data);
-    throw new Error(`HTTP ${res.status}: ${msg}${hint}`);
+    const bits = [`HTTP ${res.status}: ${msg}`];
+    if (paymentError && paymentError !== msg) bits.push(`Payment error: ${paymentError}`);
+    if (hint) bits.push(hint);
+    throw new Error(bits.join("\n"));
   }
   return data as T;
 }

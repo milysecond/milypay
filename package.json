@@ -14,7 +14,8 @@
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "test:company": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/company-data.test.ts cli/test/company-data.test.ts",
-    "test:ring": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/ring-protocol.test.ts"
+    "test:ring": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/ring-protocol.test.ts",
+    "test:cli": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test cli/test/*.test.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.17.3",

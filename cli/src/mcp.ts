@@ -16,6 +16,7 @@ import { getJson, postJson, type ClientOptions, type HostMode } from "./client.j
 import { DOCS, SERVICES } from "./services.js";
 import { loadWallet } from "./wallet.js";
 import { choosePayNetwork, loadEvmWallet } from "./evm.js";
+import { formatCliError } from "./errors.js";
 
 import { VERSION } from "./version.js";
 import { ringBalance, ringShield, ringStatus, ringUnshield } from "./ring.js";
@@ -56,10 +57,9 @@ function ok(data: unknown) {
 }
 
 function fail(err: unknown) {
-  const msg = err instanceof Error ? err.message : String(err);
   return {
     isError: true as const,
-    content: [{ type: "text" as const, text: msg }],
+    content: [{ type: "text" as const, text: formatCliError(err) }],
   };
 }
 

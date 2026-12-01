@@ -8,6 +8,7 @@ import { startMcpServer } from "./mcp.js";
 import { VERSION } from "./version.js";
 import { ringBalance, ringShield, ringStatus, ringUnshield } from "./ring.js";
 import { platesPath, splitPlateArgs } from "./plates.js";
+import { formatCliError } from "./errors.js";
 import { businessNamesPath, companyPath, deregisteredPath } from "./company-data.js";
 
 type Args = {
@@ -828,6 +829,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  process.stderr.write(`Error: ${(e as Error).message}\n`);
+  process.stderr.write(`${formatCliError(e)}\n`);
   process.exit(1);
 });
