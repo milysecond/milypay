@@ -99,7 +99,7 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-address/geocode", price: "0.004", description: "Geocode Australian address." },
   { method: "GET", path: "/au-super/abn/{abn}", price: "0.002", description: "Super fund by ABN." },
   { method: "GET", path: "/au-weather", price: "0.001", description: "Weather for AU address or lat/lng." },
-  { method: "GET", path: "/au-postage", price: "0.002", description: "Australia Post parcel rates." },
+  { method: "GET", path: "/au-postage", price: "0.002", description: "Parcel rates and service options." },
   { method: "GET", path: "/au-bsb/{bsb}", price: "0.002", description: "BSB lookup (AusPayNet)." },
   { method: "GET", path: "/au-bsb/search", price: "0.004", description: "Search BSBs." },
   { method: "GET", path: "/au-abs/dataflows", price: "0.002", description: "Search ABS dataflows." },

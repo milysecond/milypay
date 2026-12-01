@@ -120,7 +120,7 @@ export default function PostageDemo() {
                 </span>
               </div>
             ))}
-            <p className="px-4 py-2 text-xs text-muted">Source: Australia Post (PAC).</p>
+            <p className="px-4 py-2 text-xs text-muted">Domestic and international parcel rates.</p>
           </div>
         )}
       </div>
