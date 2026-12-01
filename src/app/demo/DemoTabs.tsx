@@ -117,7 +117,7 @@ function DemoTabsInner() {
           {service === "address" && "Live milysec/au-address — 16.9M G-NAF addresses."}
           {service === "super" && "Live milysec/au-super — super fund lookup."}
           {service === "weather" && "Live milysec/au-weather — Australian forecast."}
-          {service === "postage" && "Live milysec/au-postage — Australia Post rates."}
+          {service === "postage" && "Live milysec/au-postage — parcel rates."}
           {service === "bsb" && "Live milysec/au-bsb — AusPayNet BSB directory."}
           {service === "abs" && "Live milysec/au-abs — ABS SDMX statistics."}
           {service === "energy" && "Live milysec/au-energy — AEMO NEM wholesale $/MWh."}

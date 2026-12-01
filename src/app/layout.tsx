@@ -16,11 +16,11 @@ export const viewport: Viewport = {
 
 const SERVICE_OFFERS: { name: string; price: string; description: string }[] = [
   { name: "Australian business identity (ABN/ACN lookup)", price: "0.002", description: "ABN and ACN lookup and name search from the Australian Business Register." },
-  { name: "Australian company register lookup", price: "0.002", description: "Company lookup by ACN or name: status, type, class, registration dates, former names." },
+  { name: "Australian company and business-name data", price: "0.002", description: "Lookup by ACN or ABN, search current and former names, find deregistered companies, and search business names. Lookups 0.002, searches 0.004." },
   { name: "Australian address validation and geocoding", price: "0.004", description: "Validate, search, and geocode any Australian address from G-NAF (16.9M addresses)." },
   { name: "Super fund lookup", price: "0.002", description: "Verify any Australian super fund by ABN: name, status, type, and USIs." },
   { name: "Australian weather forecast", price: "0.001", description: "Current conditions and forecast for any Australian address or coordinate." },
-  { name: "Australia Post postage rates", price: "0.002", description: "Australia Post parcel rates and service options between postcodes, domestic or international." },
+  { name: "Postage rates", price: "0.002", description: "Parcel rates and service options between postcodes, domestic or international." },
   { name: "BSB lookup", price: "0.002", description: "BSB lookup: bank, branch, address and payment methods for 17,000+ BSBs (AusPayNet)." },
   { name: "ABS statistics", price: "0.002", description: "Australian Bureau of Statistics dataflows, series and headline CPI (ABS Data API)." },
   { name: "AEMO NEM electricity", price: "0.002", description: "Live wholesale electricity price and demand for NSW1, QLD1, SA1, TAS1 and VIC1 (AEMO)." },
