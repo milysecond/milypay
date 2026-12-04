@@ -2,12 +2,18 @@ import { ApiLanding, apiMetadata } from "@/components/ApiLanding";
 import { attributionFor } from "@/lib/company-attribution";
 
 const props = {
-  title: "Australian company API | Milypay",
+  title: "Australian Company Data API | Milypay",
   description:
-    "Australian company and business-name API: lookup by ACN or ABN, name search, deregistered companies, business names and change history. x402, no API key.",
+    "Look up an Australian company by ACN or ABN, search names, find deregistered companies and business names. Pay per call over x402. No API key.",
   canonical: "/company-data-api",
-  h1: "Australian company API",
-  lede: "Australian company and business-name data by ACN, ABN or name: status, deregistration dates, former names, business names held and change history. Pay per call on x402. Free sample at /au-company/sample. Official extracts are a separate always-paid route.",
+  h1: "Australian company and business-name API",
+  lede: `The Australian company API looks up a company by ACN or ABN and searches current and former names. A match can include status, deregistration date, former names, associated business names and change history. Separate endpoints search deregistered companies, search Australian business names, and list the business names held by an ABN.
+
+This is company and business-name data for agents and apps that need to identify an Australian entity before they transact. It is not the official company extract (directors, office and share capital), which is a different product on the official extract API.
+
+Access is pay-per-call over x402, with no API key. A free catalogue and sample responses are published at /au-company and /au-company/sample. Published paid prices in the live docs are $0.002 for a lookup and $0.004 for name search, including business-name search. Settlement is on Solana and Base. Reuse of the data is subject to the licence terms on milypay.xyz/terms#data-licences.
+
+CLI and MCP entry points, including npx milypay company, deregistered and business-names, are linked from the company docs rather than reproduced here.`,
   demoPath: "/au-company/acn/004028077",
   paidPath: "/au-company/acn/004028077",
   price: "0.002 lookup · 0.004 search · extract extra",
@@ -23,7 +29,8 @@ const props = {
   "attribution": "Contains data from the ASIC Company Dataset, ..."
 }`,
   related: [
-    { href: "/abn-lookup-api", label: "ABN lookup API" },
+    { href: "/abn-lookup-api", label: "ABN lookup API for Australian businesses" },
+    { href: "/docs#company", label: "Company docs, CLI and MCP" },
     { href: "/docs#company-report", label: "Company extract docs" },
     { href: "/terms#data-licences", label: "Data licence and reuse terms" },
   ],
