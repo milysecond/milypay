@@ -26,7 +26,7 @@ region OC), bound to the Worker as `COMPANY_DB` in `wrangler.jsonc`. About 1.1 G
 | `company_changes` | week-on-week diffs: added, renamed, deregistered, changed, removed_from_dataset |
 | `business_name_changes` | week-on-week diffs: added, cancelled, changed, removed_from_dataset |
 | `dataset_meta` | one row per dataset per load: source date, row and change counts, licence |
-| `*_prev` | last week's live tables, kept for one cycle as a rollback |
+| `*_prev` | last week's live tables, kept after a `--full` reload as a rollback |
 
 ## Weekly refresh
 
@@ -39,28 +39,77 @@ python3 scripts/company-data/ingest.py refresh \
   --db milypay-company --remote
 ```
 
-`refresh` = `build` (download, normalise, diff, write SQL) + `load` (wrangler imports,
-then swap). Keep the same `--workdir` every week: `state/` holds last week's compact
-snapshot, which the diff needs. If a load stops partway, re-run `load`; it skips files
-listed in `sql/<date>/loaded.txt`.
+`refresh` is incremental by default: it diffs the new snapshot against the last
+loaded one and applies only the INSERT / UPDATE / DELETE of changed rows to the
+live tables, in place. There is no `*_next` staging and no table swap, so the
+live tables stay queryable and the routes should not need to return 503.
 
-What happens:
+```sh
+# same command, but reload every row into *_next tables and swap (the old behaviour)
+python3 scripts/company-data/ingest.py refresh \
+  --workdir /Volumes/PRO-G40/Offload/milypay-company-data \
+  --db milypay-company --remote --full
+
+# compute the diff only: no D1 access, compact state files are left untouched
+python3 scripts/company-data/ingest.py refresh \
+  --workdir /Volumes/PRO-G40/Offload/milypay-company-data --dry-run
+```
+
+Keep the same `--workdir` every week. `state/` holds:
+
+- `companies.tsv.gz` / `business_names.tsv.gz` — compact per-ACN / per-name
+  snapshots used to write change-history rows
+- `companies.v2.tsv.gz` / `business_names.v2.tsv.gz` — row-level baseline
+  (D1 id + content hash) used by the incremental diff. The first incremental
+  run rebuilds these from the last fully loaded zip if they are missing.
+- `delta-<date>.json` — added / removed / changed counts per table, change-history
+  totals, and (after a real load) D1 rows written
+
+If a load stops partway, re-run `load` (or `refresh`); incremental SQL is
+idempotent, and a full load skips files listed in `sql/<date>/loaded.txt`.
+
+What happens (incremental):
+
+1. Licence-check and resolve the current ZIP for each dataset.
+2. Skip a dataset whose `last_modified` matches the last load.
+3. Diff the new zip against `state/*.v2.tsv.gz` (companies keyed by ACN + name;
+   business names by ABN + name + registration date + former-state fields).
+4. Append this week's diffs to `company_changes` / `business_name_changes`
+   (same week-on-week rules as before).
+5. Apply only changed rows to the live tables, then add search-index entries
+   for new ids. Deleted rows leave stale FTS entries (they cannot match a live
+   row because ids are never reused); a later `--full` rebuilds the index if
+   stale entries pass 5% of rows.
+6. Confirm D1's row count and max id match the expected result, then promote
+   the new `state/` baselines.
+
+Incremental mode falls back to a full reload by itself when the row-level
+baseline is missing or does not match D1, when more than 30% of rows changed,
+or when stale search-index entries pass 5% of rows.
+
+What happens (`--full`):
 
 1. Load into `companies_next`, `business_names_next` and their FTS tables.
 2. Append this week's diffs to `company_changes` / `business_name_changes`.
 3. Swap: drop `*_prev`, rename live -> `*_prev`, `*_next` -> live, write `dataset_meta`.
-4. Promote `state/*.next.tsv.gz` to the diff baseline.
+4. Promote `state/*.next.tsv.gz` and `state/*.v2.next.tsv.gz` to the diff baseline.
 
 Notes:
 
-- `wrangler d1 execute --file` imports make D1 briefly unavailable to queries while
-  each file runs (about 3 minutes per 200 MB file). The routes return 503 (not
-  charged) during that window. Run the refresh at a quiet time.
+- A full reload's `wrangler d1 execute --file` imports make D1 briefly unavailable
+  to queries while each file runs (about 3 minutes per 200 MB file). The routes
+  return 503 (not charged) during that window. Run `--full` at a quiet time.
+- Incremental imports are small (seconds, not minutes) and do not swap tables,
+  so they should not need that 503 window.
+- Staging index names on a full reload are unique per run, so a second `--full`
+  no longer collides with the live table's indexes.
 - The first load (30 Nov 2026) is the baseline, so it records no changes. History
   before that comes from register dates: registration, renames (former names with
   the date the current name started) and deregistration.
 - Both datasets only keep deregistered companies and cancelled business names for
   about 12 months.
+- If the publisher replaces a zip under the same name, the cached copy is kept
+  as `*.superseded-<mtime>` and the new file is downloaded.
 
 ## Attribution
 
