@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCpi, absErrorResponse } from "@/lib/abs";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
 
   return withX402(
     req,
-    { price: "0.003", description: "ABS CPI headline series" },
+    { price: PRICE.absCpi, description: "ABS CPI headline series" },
     async () => {
       try {
         const result = await getCpi({ startPeriod, endPeriod, key });

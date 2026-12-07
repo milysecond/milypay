@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
 import {
-  PLATE_PRICE_ALL,
-  PLATE_PRICE_SINGLE,
   checkAllStates,
   checkPlate,
   httpStatusFor,
   httpStatusForAll,
   validatePlateRequest,
 } from "@/lib/plates";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +33,7 @@ export async function GET(req: Request) {
   return withX402(
     req,
     {
-      price: multi ? PLATE_PRICE_ALL : PLATE_PRICE_SINGLE,
+      price: multi ? PRICE.platesCheckAll : PRICE.platesCheck,
       description: multi ? `AU plate availability (all states)` : `AU plate availability ${states[0]}`,
     },
     async () => {

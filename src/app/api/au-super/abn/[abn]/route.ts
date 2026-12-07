@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { lookupSuperByAbn } from "@/lib/sfl";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export async function GET(
   const { abn } = await params;
   return withX402(
     req,
-    { price: "0.002", description: `Super fund lookup for ABN ${abn}` },
+    { price: PRICE.superAbn, description: `Super fund lookup for ABN ${abn}` },
     async () => {
       try {
         const result = await lookupSuperByAbn(abn);

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDataflow } from "@/lib/abs";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export async function GET(
   const { id } = await params;
   return withX402(
     req,
-    { price: "0.002", description: `ABS dataflow metadata: ${id}` },
+    { price: PRICE.absDataflow, description: `ABS dataflow metadata: ${id}` },
     async () => {
       try {
         const result = await getDataflow(id);

@@ -13,6 +13,7 @@
  * precompiled WASM. Replay protection + a retry window live in its D1 table.
  */
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import type { AudPrice } from "./money.ts";
 import {
   MILYPAY_RING_ENDPOINTS,
   RING_LABEL,
@@ -64,8 +65,8 @@ export function ringAssets(): RingSymbol[] {
   return raw.filter((s): s is RingSymbol => s in RING_MINTS);
 }
 
-/** private-exact accepts[] entries for a human price (e.g. "0.002"). Empty when disabled. */
-export function ringRequirements(price: string): RingRequirement[] {
+/** private-exact accepts[] entries for a human price. Empty when disabled. */
+export function ringRequirements(price: AudPrice): RingRequirement[] {
   if (!ringEnabled()) return [];
   const shielded = process.env.RING_SHIELDED_ADDRESS as string;
   const payTo = process.env.RING_PAY_TO as string;
@@ -136,7 +137,7 @@ async function callRing(path: string, body: unknown): Promise<{ status: number; 
 
 export async function ringVerify(
   payload: RingPaymentPayload,
-  price: string,
+  price: AudPrice,
   resource: string,
   method: string,
 ): Promise<RingVerifyOutcome> {

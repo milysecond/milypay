@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { ACCELEON_ENV, PRICES, UAT_NOTICE } from "@/lib/acceleon";
+import { ACCELEON_ENV, UAT_NOTICE } from "@/lib/acceleon";
+import { PRICE } from "@/lib/prices";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +22,10 @@ export async function GET() {
         "GET /au-company-extract/extract/{extractId}?token=&pdf=1 (or format=pdf)",
       ],
       endpoints: [
-        { method: "GET", path: "/au-company-extract/search?name={name}", price: PRICES.search },
-        { method: "GET", path: "/au-company-extract/company/{nni}", price: PRICES.details },
-        { method: "GET", path: "/au-company-extract/business/{nni}", price: PRICES.details },
-        { method: "POST", path: "/au-company-extract/purchase", price: `${PRICES.purchaseCurrent} current / ${PRICES.purchaseHistorical} current+historical`, alwaysPaid: true },
+        { method: "GET", path: "/au-company-extract/search?name={name}", price: PRICE.extractSearch },
+        { method: "GET", path: "/au-company-extract/company/{nni}", price: PRICE.extractDetails },
+        { method: "GET", path: "/au-company-extract/business/{nni}", price: PRICE.extractDetails },
+        { method: "POST", path: "/au-company-extract/purchase", price: `${PRICE.extractCurrent} current / ${PRICE.extractHistorical} current+historical`, alwaysPaid: true },
         { method: "GET", path: "/au-company-extract/status/{extractId}?token=", price: "0 (buyer token)" },
         { method: "GET", path: "/au-company-extract/extract/{extractId}?token=&pdf=1", price: "0 (buyer token)" },
       ],

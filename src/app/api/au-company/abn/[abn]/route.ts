@@ -1,4 +1,5 @@
-import { COMPANY_DATA_PRICES, companyByAbn, validateAbn } from "@/lib/company-data";
+import { companyByAbn, validateAbn } from "@/lib/company-data";
+import { PRICE } from "@/lib/prices";
 import { dataResponse, invalid, storeError } from "@/lib/company-data-http";
 import { withX402 } from "@/lib/x402";
 
@@ -9,7 +10,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ abn: str
   const v = validateAbn((await params).abn);
   if (!v.ok) return invalid(v);
   const abn = v.value;
-  return withX402(req, { price: COMPANY_DATA_PRICES.lookup, description: `Company lookup for ABN ${abn}` }, async () => {
+  return withX402(req, { price: PRICE.companyLookup, description: `Company lookup for ABN ${abn}` }, async () => {
     try {
       const company = await companyByAbn(abn);
       if (!company) {

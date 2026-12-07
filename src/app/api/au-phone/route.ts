@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { lookupPhone, phoneErrorInfo } from "@/lib/phone";
 import { apiError, type ApiErrorCode } from "@/lib/errors";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export async function GET(req: Request) {
   return withX402(
     req,
     {
-      price: "0.05",
+      price: PRICE.phone,
       description: `Phone line lookup ${phone.slice(0, 8)}`,
     },
     async () => {

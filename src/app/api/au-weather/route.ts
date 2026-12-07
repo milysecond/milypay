@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getWeather, geocodeLocality, looksLikeLocality } from "@/lib/weather";
 import { geocodeAddress } from "@/lib/gnaf";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export async function GET(req: Request) {
   const lngParam = searchParams.get("lng");
   const days = Number(searchParams.get("days") || "7");
 
-  return withX402(req, { price: "0.001", description: `Weather forecast` }, async () => {
+  return withX402(req, { price: PRICE.weather, description: `Weather forecast` }, async () => {
     try {
       let lat: number;
       let lng: number;

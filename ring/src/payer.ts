@@ -14,6 +14,7 @@ import {
   type Transaction,
 } from "@solana/kit";
 import { findAssociatedTokenPda, TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
+import { atomicBigInt, audPrice } from "./amount.ts";
 import {
   SOL_MINT,
   ShieldedAddress,
@@ -58,9 +59,7 @@ export function resolveMint(asset: string): { mint: string; decimals: number; sy
 }
 
 export function toAtomic(human: string, decimals: number): bigint {
-  const [whole, frac = ""] = human.trim().split(".");
-  const padded = (frac + "0".repeat(decimals)).slice(0, decimals);
-  return BigInt(whole || "0") * 10n ** BigInt(decimals) + BigInt(padded || "0");
+  return atomicBigInt(audPrice(human.trim()), decimals);
 }
 
 export function fromAtomic(amount: bigint, decimals: number): string {

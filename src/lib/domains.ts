@@ -10,6 +10,9 @@
  * Allowlisted TLDs only. No premium domains in v1. No transfers/DNS hosting.
  */
 
+import { audPrice, type AudPrice } from "./money.ts";
+import { PRICE, VARIABLE_PRICE } from "./prices.ts";
+
 const BASE = "https://api.dynadot.com/api3.json";
 
 /** Safe default TLDs for agent registration v1 */
@@ -69,23 +72,23 @@ export function listDomainProducts() {
     markupUsd: markupUsd(),
     minPriceUsd: minPriceUsd(),
     endpoints: [
-      { path: "/domains", method: "GET", price: "0.001", description: "Catalogue" },
+      { path: "/domains", method: "GET", price: PRICE.domains, description: "Catalogue" },
       {
         path: "/domains/check?name=example.com",
         method: "GET",
-        price: "0.01",
+        price: PRICE.domainsCheck,
         description: "Availability + registrar cost",
       },
       {
         path: "/domains/quote?name=example.com&years=1",
         method: "GET",
-        price: "0.01",
+        price: PRICE.domainsQuote,
         description: "Agent checkout price (cost + markup)",
       },
       {
         path: "/domains/register",
         method: "POST",
-        price: "variable",
+        price: VARIABLE_PRICE,
         description: "Register after x402 payment for quote amount. Body: {name, years?}",
       },
     ],
@@ -256,8 +259,8 @@ export async function checkDomain(nameInput: string): Promise<DomainCheck> {
 export type DomainQuote = Omit<DomainCheck, "service"> & {
   service: "domains/quote";
   years: number;
-  /** Human amount string for x402 gate */
-  chargeUsd: string;
+  /** Human amount for the x402 gate. Parsed at this boundary. */
+  chargeUsd: AudPrice;
   markupUsd: number;
 };
 
@@ -274,7 +277,7 @@ export async function quoteDomain(nameInput: string, years = 1): Promise<DomainQ
     years: y,
     registrarRegisterUsd: multi ?? check.registrarRegisterUsd,
     agentPriceUsd: charge,
-    chargeUsd: charge != null ? charge.toFixed(2) : "0",
+    chargeUsd: audPrice(charge != null ? charge.toFixed(2) : "0"),
     markupUsd: markupUsd(),
     canRegister: check.canRegister && charge != null,
     reason: check.canRegister ? check.reason : check.reason || "cannot_register",

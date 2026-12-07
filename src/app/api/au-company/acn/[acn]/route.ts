@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { lookupByAcn } from "@/lib/asic";
-import { COMPANY_DATA_PRICES, attributionFor, companyByAcn, storeConfigured, validateAcn } from "@/lib/company-data";
+import { attributionFor, companyByAcn, storeConfigured, validateAcn } from "@/lib/company-data";
 import { dataResponse, invalid, storeError } from "@/lib/company-data-http";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ acn: str
   const v = validateAcn((await params).acn);
   if (!v.ok) return invalid(v);
   const acn = v.value;
-  return withX402(req, { price: COMPANY_DATA_PRICES.lookup, description: `Company lookup for ACN ${acn}` }, async () => {
+  return withX402(req, { price: PRICE.companyLookup, description: `Company lookup for ACN ${acn}` }, async () => {
     try {
       if (!storeConfigured()) {
         // Legacy store (older snapshot) until the bulk store is bound.

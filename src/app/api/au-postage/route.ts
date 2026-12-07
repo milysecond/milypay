@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { domesticParcelPostage, internationalParcelPostage } from "@/lib/auspost";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
   const width = searchParams.get("width") || undefined;
   const height = searchParams.get("height") || undefined;
 
-  return withX402(req, { price: "0.002", description: "Postage calculation" }, async () => {
+  return withX402(req, { price: PRICE.postage, description: "Postage calculation" }, async () => {
     try {
       const result = country
         ? await internationalParcelPostage({ country, weight })

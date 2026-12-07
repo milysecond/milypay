@@ -6,6 +6,8 @@
  * Base: https://checkify.com.au/api/v1
  */
 
+import { PRICE } from "./prices.ts";
+
 const BASE = "https://checkify.com.au/api/v1";
 
 export function checkifyConfigured(): boolean {
@@ -61,16 +63,16 @@ export function checkifyCatalogue() {
     configured: checkifyConfigured(),
     note: "Verification checks. TFN and Director ID are checksums only — not live registry lookups.",
     endpoints: [
-      { path: "/au-check/postcode", price: "0.01", desc: "Suburbs in a postcode (AU/NZ)" },
-      { path: "/au-check/reverse", price: "0.01", desc: "Reverse geocode lat/lng → nearest address" },
-      { path: "/au-check/suburb", price: "0.005", desc: "Suburb / locality autocomplete" },
-      { path: "/au-check/activity", price: "0.005", desc: "ANZSIC / business activity search" },
-      { path: "/au-check/company-name", price: "0.01", desc: "Company name availability" },
-      { path: "/au-check/business-name", price: "0.01", desc: "Business name availability" },
-      { path: "/au-check/sanctions", price: "0.03", desc: "Sanctions screening (11 lists)" },
-      { path: "/au-check/director-id", price: "0.01", desc: "Director ID checksum (not a live registry lookup)" },
-      { path: "/au-check/tfn", price: "0.01", desc: "TFN checksum (not a live registry lookup)" },
-      { path: "/au-check/email", price: "0.01", desc: "Email format/MX/deliverability" },
+      { path: "/au-check/postcode", price: PRICE.checkPostcode, desc: "Suburbs in a postcode (AU/NZ)" },
+      { path: "/au-check/reverse", price: PRICE.checkReverse, desc: "Reverse geocode lat/lng → nearest address" },
+      { path: "/au-check/suburb", price: PRICE.checkSuburb, desc: "Suburb / locality autocomplete" },
+      { path: "/au-check/activity", price: PRICE.checkActivity, desc: "ANZSIC / business activity search" },
+      { path: "/au-check/company-name", price: PRICE.checkCompanyName, desc: "Company name availability" },
+      { path: "/au-check/business-name", price: PRICE.checkBusinessName, desc: "Business name availability" },
+      { path: "/au-check/sanctions", price: PRICE.checkSanctions, desc: "Sanctions screening (11 lists)" },
+      { path: "/au-check/director-id", price: PRICE.checkDirectorId, desc: "Director ID checksum (not a live registry lookup)" },
+      { path: "/au-check/tfn", price: PRICE.checkTfn, desc: "TFN checksum (not a live registry lookup)" },
+      { path: "/au-check/email", price: PRICE.checkEmail, desc: "Email format/MX/deliverability" },
     ],
   };
 }

@@ -4,6 +4,7 @@ import {
   errorToResponse,
   initEmailVerification,
 } from "@/lib/doma";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
   const gateReq = new Request(req.url, { method: "POST", headers: req.headers });
   return withX402(
     gateReq,
-    { price: "0.01", description: "Doma initiate email verification" },
+    { price: PRICE.domaEmailInit, description: "Doma initiate email verification" },
     async () => {
       try {
         if (!email.includes("@")) {

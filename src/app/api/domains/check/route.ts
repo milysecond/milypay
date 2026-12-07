@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkDomain, errorToResponse } from "@/lib/domains";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   return withX402(
     req,
-    { price: "0.01", description: "Domain availability check" },
+    { price: PRICE.domainsCheck, description: "Domain availability check" },
     async () => {
       try {
         const name = new URL(req.url).searchParams.get("name") || "";

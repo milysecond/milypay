@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import {
-  PRICES,
   isSafeNni,
   normalizeNni,
   okJson,
@@ -9,6 +8,7 @@ import {
   signExtractToken,
   type OrgKind,
 } from "@/lib/acceleon";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "type must be current or historical" }, { status: 400 });
   }
   const isCurrent = type === "current";
-  const price = isCurrent ? PRICES.purchaseCurrent : PRICES.purchaseHistorical;
+  const price = isCurrent ? PRICE.extractCurrent : PRICE.extractHistorical;
 
   return withX402(
     req,
@@ -79,7 +79,7 @@ export async function GET() {
     {
       error: "Use POST with JSON body",
       example: { nni: "695484756", kind: "company", type: "current" },
-      prices: { current: PRICES.purchaseCurrent, historical: PRICES.purchaseHistorical },
+      prices: { current: PRICE.extractCurrent, historical: PRICE.extractHistorical },
       docs: "https://milypay.xyz/docs#company-extract",
     },
     { status: 405, headers: { Allow: "POST" } },

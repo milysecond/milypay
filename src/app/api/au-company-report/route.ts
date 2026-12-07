@@ -4,14 +4,12 @@ import {
   bapiEnvFromRequest,
   orderAndFetchExtract,
 } from "@/lib/businessapi";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
 
 const ATTRIBUTION = "Source: official company extract ordered via DSP";
-
-// Live retail price on api.milypay.xyz. Website demos use sandbox (free, throttled).
-const PRICE = "12.00";
 
 /**
  * Official Australian company extract.
@@ -30,7 +28,7 @@ async function handle(req: Request, acn: string, extractType?: string) {
   return withX402(
     req,
     {
-      price: PRICE,
+      price: PRICE.companyReport,
       description: `Australian company extract for ACN ${acn}${isDemo ? " (sandbox demo)" : ""}`,
       // Only charge on the API host / live path. Website demos use free sandbox.
       alwaysPaid: !isDemo,

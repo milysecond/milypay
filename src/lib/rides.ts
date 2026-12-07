@@ -10,6 +10,8 @@
  * @see https://developer.uber.com/docs/riders/references/api/v1.2/estimates-price-get
  */
 
+import { PRICE } from "./prices.ts";
+
 const TOKEN_URL = process.env.UBER_TOKEN_URL || "https://auth.uber.com/oauth/v2/token";
 const API_BASE = process.env.UBER_API_BASE || "https://api.uber.com";
 const UA = "Milypay/1.0 (+https://milypay.xyz; Uber rides quote proxy)";
@@ -33,27 +35,27 @@ export function listRideProducts() {
       {
         path: "/au-rides",
         method: "GET",
-        price: "0.001",
+        price: PRICE.rides,
         description: "Catalogue",
       },
       {
         path: "/au-rides/quote",
         method: "GET",
-        price: "0.01",
+        price: PRICE.ridesQuote,
         description: "Price estimates start→end (lat/lng)",
         query: ["start_lat", "start_lng", "end_lat", "end_lng", "seat_count?"],
       },
       {
         path: "/au-rides/eta",
         method: "GET",
-        price: "0.01",
+        price: PRICE.ridesEta,
         description: "Pickup time estimates at start",
         query: ["start_lat", "start_lng", "product_id?"],
       },
       {
         path: "/au-rides/products",
         method: "GET",
-        price: "0.005",
+        price: PRICE.ridesProducts,
         description: "Products available at location",
         query: ["lat", "lng"],
       },
