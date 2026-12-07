@@ -17,14 +17,7 @@ export const UAT_NOTICE =
   "TEST MODE: Search and details reflect the company register, but extract contents are dummy test data (e.g. 'SAMPLE ORGANISATION NAME'). Not a live company extract.";
 export const ATTRIBUTION = "Source: company extract supplier (test environment)";
 
-/** Test-mode x402 prices (USD-equivalent stables). Intended prod pricing must exceed
- * the supplier's A$12 (current) / A$23 (current + historical) cost. */
-export const PRICES = {
-  search: "0.005",
-  details: "0.005",
-  purchaseCurrent: "0.10",
-  purchaseHistorical: "0.20",
-} as const;
+/** Intended production pricing must exceed the supplier's A$12 (current) / A$23 (current + historical) cost. Test-mode charges are PRICE.extract* in src/lib/prices.ts. */
 
 export const TOKEN_TTL_SECONDS = 30 * 24 * 3600;
 

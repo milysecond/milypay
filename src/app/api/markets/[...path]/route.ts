@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 import { payAndFetch } from "@/lib/x402pay";
 
@@ -14,7 +15,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ path: st
 
   return withX402(
     req,
-    { price: "0.2", description: `Market data: ${path.join("/")}`, alwaysPaid: true },
+    { price: PRICE.markets, description: `Market data: ${path.join("/")}`, alwaysPaid: true },
     async () => {
       try {
         const res = await payAndFetch(upstream);

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Bricolage_Grotesque } from "next/font/google";
 import Script from "next/script";
+import { PRICE } from "@/lib/prices";
 import "./globals.css";
 
 /** Dedicated GA4 web stream for milypay.xyz (MILYSEC account). */
@@ -15,17 +16,17 @@ export const viewport: Viewport = {
 };
 
 const SERVICE_OFFERS: { name: string; price: string; description: string }[] = [
-  { name: "Australian business identity (ABN/ACN lookup)", price: "0.002", description: "ABN and ACN lookup and name search from the Australian Business Register." },
-  { name: "Australian company and business-name data", price: "0.002", description: "Lookup by ACN or ABN, search current and former names, find deregistered companies, and search business names. Lookups 0.002, searches 0.004." },
-  { name: "Australian address validation and geocoding", price: "0.004", description: "Validate, search, and geocode any Australian address from G-NAF (16.9M addresses)." },
-  { name: "Super fund lookup", price: "0.002", description: "Verify any Australian super fund by ABN: name, status, type, and USIs." },
-  { name: "Australian weather forecast", price: "0.001", description: "Current conditions and forecast for any Australian address or coordinate." },
-  { name: "Postage rates", price: "0.002", description: "Parcel rates and service options between postcodes, domestic or international." },
-  { name: "BSB lookup", price: "0.002", description: "BSB lookup: bank, branch, address and payment methods for 17,000+ BSBs (AusPayNet)." },
-  { name: "ABS statistics", price: "0.002", description: "Australian Bureau of Statistics dataflows, series and headline CPI (ABS Data API)." },
-  { name: "AEMO NEM electricity", price: "0.002", description: "Live wholesale electricity price and demand for NSW1, QLD1, SA1, TAS1 and VIC1 (AEMO)." },
-  { name: "Australian public transport (GTFS-Realtime)", price: "0.003", description: "Live vehicle positions, trip updates, alerts and feed summaries for SEQ, Adelaide, Victoria and NSW." },
-  { name: "Rideshare quotes", price: "0.01", description: "Ride-hail price and pickup-time estimates between Australian coordinates (quote only, no booking)." },
+  { name: "Australian business identity (ABN/ACN lookup)", price: PRICE.businessAbn, description: "ABN and ACN lookup and name search from the Australian Business Register." },
+  { name: "Australian company and business-name data", price: PRICE.companyLookup, description: "Lookup by ACN or ABN, search current and former names, find deregistered companies, and search business names. Lookups 0.002, searches 0.004." },
+  { name: "Australian address validation and geocoding", price: PRICE.address, description: "Validate, search, and geocode any Australian address from G-NAF (16.9M addresses)." },
+  { name: "Super fund lookup", price: PRICE.superAbn, description: "Verify any Australian super fund by ABN: name, status, type, and USIs." },
+  { name: "Australian weather forecast", price: PRICE.weather, description: "Current conditions and forecast for any Australian address or coordinate." },
+  { name: "Postage rates", price: PRICE.postage, description: "Parcel rates and service options between postcodes, domestic or international." },
+  { name: "BSB lookup", price: PRICE.bsb, description: "BSB lookup: bank, branch, address and payment methods for 17,000+ BSBs (AusPayNet)." },
+  { name: "ABS statistics", price: PRICE.absDataflows, description: "Australian Bureau of Statistics dataflows, series and headline CPI (ABS Data API)." },
+  { name: "AEMO NEM electricity", price: PRICE.energyNem, description: "Live wholesale electricity price and demand for NSW1, QLD1, SA1, TAS1 and VIC1 (AEMO)." },
+  { name: "Australian public transport (GTFS-Realtime)", price: PRICE.transitLive, description: "Live vehicle positions, trip updates, alerts and feed summaries for SEQ, Adelaide, Victoria and NSW." },
+  { name: "Rideshare quotes", price: PRICE.ridesQuote, description: "Ride-hail price and pickup-time estimates between Australian coordinates (quote only, no booking)." },
 ];
 
 const ORG_JSONLD = {

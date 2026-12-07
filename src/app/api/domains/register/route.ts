@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { errorToResponse, quoteDomain, registerDomain } from "@/lib/domains";
+import type { AudPrice } from "@/lib/money";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +33,8 @@ export async function POST(req: Request) {
     );
   }
 
-  let chargeUsd = "0";
+  // Replaced by the quote before the gate. This 0 is never charged.
+  let chargeUsd: AudPrice = PRICE.free;
   let fqName = name;
   try {
     const quote = await quoteDomain(name, years);

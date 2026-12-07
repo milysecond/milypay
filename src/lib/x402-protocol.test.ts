@@ -11,7 +11,8 @@ import {
   basePayTo,
   eip2612GasSponsoringExtension,
 } from "./base.ts";
-import { advertisedRails, siteAdvertisedRails, SITE_SETTLEMENT_ENV } from "./settlement-rails.ts";
+import { audPrice } from "./money.ts";
+import { advertisedRails, siteAdvertisedRails, SITE_SETTLEMENT_ENV, SOLANA_MAINNET_CAIP2 } from "./settlement-rails.ts";
 import {
   PAYAI_DEVNET_FEE_PAYER_FALLBACK,
   PAYAI_MAINNET_FEE_PAYER_FALLBACK,
@@ -315,9 +316,15 @@ describe("facilitator results", () => {
 
   it("treats explicit settle failure as unpaid even when HTTP is 200", () => {
     assert.equal(settlementSucceeded(true, { success: false, errorReason: "invalid_payload", transaction: "" }), false);
+    assert.equal(settlementSucceeded(true, { success: false, transaction: "sig" }), false);
     assert.equal(settlementSucceeded(true, { success: true, transaction: "sig", network: "solana" }), true);
+    assert.equal(settlementSucceeded(true, { success: true }), true);
     assert.equal(settlementSucceeded(true, { transaction: "sig" }), true);
+    assert.equal(verifySucceeded(true, { isValid: "true" }), false);
+    assert.equal(verifySucceeded(true, { isValid: true }), true);
     assert.equal(networksMatch("solana", SOLANA_MAINNET_CAIP), true);
+    assert.equal(SOLANA_MAINNET_CAIP, SOLANA_MAINNET_CAIP2);
+    assert.equal(SOLANA_MAINNET_CAIP, "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp");
     assert.equal(networksMatch("solana", SOLANA_DEVNET_CAIP), false);
   });
 
@@ -337,14 +344,14 @@ const BASE_PAY = "0xCf7a926337018317F782916e82CAC1139d0dc3B5";
 
 describe("Base (eip155:8453) rail", () => {
   it("converts prices to atomic units at 6, 9 and 18 decimals", () => {
-    assert.equal(toAtomic("0.002", 6), "2000");
-    assert.equal(toAtomic("0.002", 9), "2000000");
-    assert.equal(toAtomic("0.002", 18), "2000000000000000");
-    assert.equal(toAtomic("12.00", 18), "12000000000000000000");
-    assert.equal(toAtomic("1", 18), "1000000000000000000");
-    assert.equal(toAtomic("0.000000000000000001", 18), "1");
+    assert.equal(toAtomic(audPrice("0.002"), 6), "2000");
+    assert.equal(toAtomic(audPrice("0.002"), 9), "2000000");
+    assert.equal(toAtomic(audPrice("0.002"), 18), "2000000000000000");
+    assert.equal(toAtomic(audPrice("12.00"), 18), "12000000000000000000");
+    assert.equal(toAtomic(audPrice("1"), 18), "1000000000000000000");
+    assert.equal(toAtomic(audPrice("0.000000000000000001"), 18), "1");
     // extra precision beyond the token's decimals is truncated, never rounded up
-    assert.equal(toAtomic("0.0000001", 6), "0");
+    assert.equal(toAtomic(audPrice("0.0000001"), 6), "0");
   });
 
   it("is off unless BASE_PAY_TO is a valid 0x address", () => {
@@ -403,7 +410,7 @@ describe("Base (eip155:8453) rail", () => {
     const requirements: PaymentRequirements = {
       scheme: "exact",
       network: BASE_MAINNET_CAIP2,
-      amount: toAtomic("0.002", 18),
+      amount: toAtomic(audPrice("0.002"), 18),
       asset: BASE_AUDM,
       payTo: BASE_PAY,
       maxTimeoutSeconds: 60,

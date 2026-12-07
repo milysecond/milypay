@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getNemNotices } from "@/lib/energy";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 import { energyUnavailable } from "@/lib/upstream-health";
 
@@ -14,7 +15,7 @@ export async function GET(req: Request) {
 
   return withX402(
     req,
-    { price: "0.002", description: "AEMO NEM market notices" },
+    { price: PRICE.energyNotices, description: "AEMO NEM market notices" },
     async () => {
       try {
         const data = await getNemNotices({ limit });

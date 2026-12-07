@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { lookupBsb } from "@/lib/bsb";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export async function GET(
   { params }: { params: Promise<{ bsb: string }> },
 ) {
   const { bsb } = await params;
-  return withX402(req, { price: "0.002", description: `BSB lookup ${bsb}` }, async () => {
+  return withX402(req, { price: PRICE.bsb, description: `BSB lookup ${bsb}` }, async () => {
     try {
       const result = await lookupBsb(bsb);
       if ("error" in result) {

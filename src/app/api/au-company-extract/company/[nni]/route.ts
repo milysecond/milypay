@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { PRICES, isSafeNni, normalizeNni, okJson, organisationDetails, relayFail } from "@/lib/acceleon";
+import { isSafeNni, normalizeNni, okJson, organisationDetails, relayFail } from "@/lib/acceleon";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ nni: str
   if (!isSafeNni(nni)) {
     return NextResponse.json({ error: "Invalid NNI (alphanumeric, up to 32 chars)" }, { status: 400 });
   }
-  return withX402(req, { price: PRICES.details, description: `Company details (test) ${nni}` }, async () => {
+  return withX402(req, { price: PRICE.extractDetails, description: `Company details (test) ${nni}` }, async () => {
     try {
       const raw = (await organisationDetails("company", nni)) as Record<string, unknown> | null;
       return okJson({

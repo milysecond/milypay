@@ -1,11 +1,11 @@
 import {
-  COMPANY_DATA_PRICES,
   searchBusinessNames,
   validateLimit,
   validateQuery,
   type BnStatusFilter,
 } from "@/lib/company-data";
 import { dataResponse, invalid, storeError } from "@/lib/company-data-http";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export async function GET(req: Request) {
     return invalid({ ok: false, status: 400, body: { error: "status must be all, registered or cancelled.", code: "invalid_status" } });
   }
   const limit = validateLimit(searchParams, 10, 25);
-  return withX402(req, { price: COMPANY_DATA_PRICES.search, description: `Business name search: ${v.value}` }, async () => {
+  return withX402(req, { price: PRICE.companySearch, description: `Business name search: ${v.value}` }, async () => {
     try {
       const matches = await searchBusinessNames(v.value, limit, status as BnStatusFilter);
       return dataResponse({ query: v.value, status, count: matches.length, matches }, ["business_names"]);

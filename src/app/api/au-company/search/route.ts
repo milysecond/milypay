@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { searchByName } from "@/lib/asic";
 import {
-  COMPANY_DATA_PRICES,
   attributionFor,
   searchCompanies,
   storeConfigured,
@@ -10,6 +9,7 @@ import {
   type CompanyStatusFilter,
 } from "@/lib/company-data";
 import { dataResponse, invalid, storeError } from "@/lib/company-data-http";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export async function GET(req: Request) {
     return invalid({ ok: false, status: 400, body: { error: "status must be all, registered or deregistered.", code: "invalid_status" } });
   }
   const limit = validateLimit(searchParams, 8, 25);
-  return withX402(req, { price: COMPANY_DATA_PRICES.search, description: `Company name search: ${v.value}` }, async () => {
+  return withX402(req, { price: PRICE.companySearch, description: `Company name search: ${v.value}` }, async () => {
     try {
       if (!storeConfigured()) {
         const result = await searchByName(v.value, limit);

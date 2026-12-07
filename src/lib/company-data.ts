@@ -4,6 +4,7 @@
 // and `licence`; see /terms#data-licences.
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { PRICE } from "./prices.ts";
 
 export {
   LICENCE,
@@ -367,17 +368,15 @@ export async function businessNamesByAbn(abn: string): Promise<{ businessNames: 
 
 // ---------------------------------------------------------------- catalogue
 
-export const COMPANY_DATA_PRICES = { lookup: "0.002", search: "0.004" } as const;
-
 export const COMPANY_DATA_ROUTES = [
-  { method: "GET", path: "/au-company/acn/{acn}", price: "0.002", description: "Company by ACN: status, type, class, registration and deregistration dates, former names, business names held, change history." },
-  { method: "GET", path: "/au-company/abn/{abn}", price: "0.002", description: "Company by ABN, same record as the ACN lookup." },
-  { method: "GET", path: "/au-company/search?name={name}&status={all|registered|deregistered}", price: "0.004", description: "Company name search across current and former names." },
-  { method: "GET", path: "/au-company/deregistered?q={name}", price: "0.004", description: "Search deregistered companies by name, with deregistration dates." },
-  { method: "GET", path: "/au-company/business-names/search?q={name}&status={all|registered|cancelled}", price: "0.004", description: "Business-name search: status, registration and cancellation dates, previous state, holder ABN." },
-  { method: "GET", path: "/au-business-names/{abn}", price: "0.002", description: "Every business name held by an ABN, with status and dates." },
-  { method: "GET", path: "/au-company/sample", price: "0", description: "Free sample responses (fixed records)." },
-  { method: "GET", path: "/au-company", price: "0", description: "Free catalogue: routes, prices, fields, data dates, licence." },
+  { method: "GET", path: "/au-company/acn/{acn}", price: PRICE.companyLookup, description: "Company by ACN: status, type, class, registration and deregistration dates, former names, business names held, change history." },
+  { method: "GET", path: "/au-company/abn/{abn}", price: PRICE.companyLookup, description: "Company by ABN, same record as the ACN lookup." },
+  { method: "GET", path: "/au-company/search?name={name}&status={all|registered|deregistered}", price: PRICE.companySearch, description: "Company name search across current and former names." },
+  { method: "GET", path: "/au-company/deregistered?q={name}", price: PRICE.companySearch, description: "Search deregistered companies by name, with deregistration dates." },
+  { method: "GET", path: "/au-company/business-names/search?q={name}&status={all|registered|cancelled}", price: PRICE.companySearch, description: "Business-name search: status, registration and cancellation dates, previous state, holder ABN." },
+  { method: "GET", path: "/au-business-names/{abn}", price: PRICE.companyLookup, description: "Every business name held by an ABN, with status and dates." },
+  { method: "GET", path: "/au-company/sample", price: PRICE.free, description: "Free sample responses (fixed records)." },
+  { method: "GET", path: "/au-company", price: PRICE.free, description: "Free catalogue: routes, prices, fields, data dates, licence." },
 ] as const;
 
 export const COVERAGE_NOTES = [

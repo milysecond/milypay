@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { searchAddresses } from "@/lib/gnaf";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q") || "";
   const limit = Number(searchParams.get("limit") || "8");
-  return withX402(req, { price: "0.004", description: `Address search: ${q}` }, async () => {
+  return withX402(req, { price: PRICE.address, description: `Address search: ${q}` }, async () => {
     if (q.trim().length < 2) {
       return NextResponse.json({ error: "q must be at least 2 characters" }, { status: 400 });
     }

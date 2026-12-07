@@ -10,6 +10,7 @@
  */
 
 import { Mppx, tempo } from "mppx/server";
+import type { AudPrice } from "./money.ts";
 import { TEMPO_PATHUSD, tempoPayTo } from "./tempo";
 
 // mppx handler surface is heavily generic; keep a narrow runtime shape.
@@ -74,12 +75,10 @@ export type MppGateResult =
   | { kind: "skip" }
   | { kind: "error"; response: Response };
 
-/**
- * Run MPP charge for a human amount string (e.g. "0.002").
- */
+/** Run an MPP charge for a human AudPrice. mppx receives the same decimal string. */
 export async function mppCharge(
   req: Request,
-  amount: string,
+  amount: AudPrice,
   opts?: { forceChallenge?: boolean },
 ): Promise<MppGateResult> {
   const mppx = getMppx();

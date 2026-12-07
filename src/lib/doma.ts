@@ -14,6 +14,8 @@
  *   DOMA_BUYER                optional default CAIP-10 / 0x buyer for name token
  */
 
+import { audPrice, type AudPrice } from "./money.ts";
+import { PRICE, VARIABLE_PRICE } from "./prices.ts";
 import {
   createPublicClient,
   createWalletClient,
@@ -100,28 +102,28 @@ export function listDomaProducts() {
     verifiedContactsUpload: process.env.DOMA_VERIFIED_UPLOAD === "true",
     markupUsd: markupUsd(),
     endpoints: [
-      { path: "/domains/doma", method: "GET", price: "0.001", description: "Doma catalogue" },
-      { path: "/domains/doma/check?name=", method: "GET", price: "0.01", description: "Availability" },
-      { path: "/domains/doma/quote?name=&years=", method: "GET", price: "0.01", description: "Agent price" },
+      { path: "/domains/doma", method: "GET", price: PRICE.doma, description: "Doma catalogue" },
+      { path: "/domains/doma/check?name=", method: "GET", price: PRICE.domaCheck, description: "Availability" },
+      { path: "/domains/doma/quote?name=&years=", method: "GET", price: PRICE.domaQuote, description: "Agent price" },
       {
         path: "/domains/doma/contacts/init-email",
         method: "POST",
-        price: "0.01",
+        price: PRICE.domaEmailInit,
         description: "Start WHOIS email verification",
       },
       {
         path: "/domains/doma/contacts/complete-email",
         method: "POST",
-        price: "0.01",
+        price: PRICE.domaEmailComplete,
         description: "Complete email verification → proof",
       },
       {
         path: "/domains/doma/register",
         method: "POST",
-        price: "variable",
+        price: VARIABLE_PRICE,
         description: "x402 then Doma order+on-chain pay+poll",
       },
-      { path: "/domains/doma/order?id=", method: "GET", price: "0.005", description: "Poll order status" },
+      { path: "/domains/doma/order?id=", method: "GET", price: PRICE.domaOrder, description: "Poll order status" },
     ],
     note: "Tokenized ICANN DNS via Doma. Agent pays Milypay x402; Milypay settles Doma Marketplace. Name token mint to buyer wallet.",
   };
@@ -274,7 +276,7 @@ export async function domaCheck(nameInput: string): Promise<DomaCheck> {
 
 export type DomaQuote = DomaCheck & {
   years: number;
-  chargeUsd: string;
+  chargeUsd: AudPrice;
   markupUsd: number;
   registrarIanaId: number | null;
   canRegister: boolean;
@@ -299,7 +301,7 @@ export async function domaQuote(nameInput: string, years = 1): Promise<DomaQuote
   return {
     ...check,
     years: y,
-    chargeUsd: charge != null ? charge.toFixed(2) : "0",
+    chargeUsd: audPrice(charge != null ? charge.toFixed(2) : "0"),
     markupUsd: markupUsd(),
     registrarIanaId: best?.registrarIanaId ?? null,
     canRegister: can,

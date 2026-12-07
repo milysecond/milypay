@@ -22,6 +22,9 @@
  * the state site.
  */
 
+import type { AudPrice } from "./money.ts";
+import { PRICE } from "./prices.ts";
+
 export const PLATE_STATE_CODES = ["VIC", "NSW", "QLD", "SA", "WA", "TAS", "ACT", "NT"] as const;
 export type PlateState = (typeof PLATE_STATE_CODES)[number];
 export const PLATE_VEHICLE_TYPES = ["car", "motorcycle", "trailer"] as const;
@@ -142,8 +145,8 @@ export const LIVE_PLATE_STATES: PlateState[] = PLATE_STATE_CODES.filter(
   (s) => PLATE_STATES[s].support === "live",
 );
 
-export const PLATE_PRICE_SINGLE = "0.01";
-export const PLATE_PRICE_ALL = "0.05";
+export const PLATE_PRICE_SINGLE: AudPrice = PRICE.platesCheck;
+export const PLATE_PRICE_ALL: AudPrice = PRICE.platesCheckAll;
 
 /** Characters people commonly type between plate characters (1·SOL, ONE SOL, ONE-SOL). */
 export function normalizeCombination(raw: string): string {

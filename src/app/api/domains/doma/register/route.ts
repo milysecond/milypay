@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { domaQuote, domaRegister, errorToResponse, type RegistrantContact } from "@/lib/doma";
+import type { AudPrice } from "@/lib/money";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +38,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "name required", code: "bad_request" }, { status: 400 });
   }
 
-  let chargeUsd = "0";
+  // Replaced by the quote before the gate. This 0 is never charged.
+  let chargeUsd: AudPrice = PRICE.free;
   let years = Number(body.years || 1);
   try {
     const quote = await domaQuote(name, years);

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAlerts, getSummary, getTripUpdates, getVehicles } from "@/lib/transit";
 import { validateTransitRequest } from "@/lib/transit-utils";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export async function GET(req: Request, { params }: Ctx) {
 
   const feedKey = feed.toLowerCase();
   const price =
-    feedKey === "summary" ? "0.002" : feedKey === "alerts" ? "0.002" : "0.003";
+    feedKey === "summary" || feedKey === "alerts" ? PRICE.transitStatus : PRICE.transitLive;
 
   return withX402(
     req,

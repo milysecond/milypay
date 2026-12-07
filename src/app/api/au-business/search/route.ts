@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { searchByName } from "@/lib/abr";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export async function GET(req: Request) {
   const max = Number(searchParams.get("maxResults") || "10");
   return withX402(
     req,
-    { price: "0.004", description: `ABN name search: ${name}` },
+    { price: PRICE.businessSearch, description: `ABN name search: ${name}` },
     async () => {
       try {
         const result = await searchByName(name, Number.isFinite(max) ? max : 10);

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getData, absErrorResponse } from "@/lib/abs";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export async function GET(
   return withX402(
     req,
     {
-      price: "0.005",
+      price: PRICE.absData,
       description: `ABS data ${dataflow}${key ? ` key=${key}` : ""}`,
     },
     async () => {

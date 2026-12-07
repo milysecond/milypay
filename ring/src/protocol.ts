@@ -6,6 +6,8 @@
 // amount are encrypted on-chain; the payer and recipient wallet addresses stay
 // public. Milypay itself still sees the request and the paying wallet.
 
+import { atomicString, audPrice } from "./amount.ts";
+
 export const RING_SCHEME = "private-exact" as const;
 export const RING_RAIL = "helius-rings" as const;
 export const RING_LABEL = "beta" as const;
@@ -103,11 +105,9 @@ export function isRingPayload(value: unknown): value is RingPaymentPayload {
   );
 }
 
-/** "0.002" at 6 decimals -> "2000". */
+/** "0.002" at 6 decimals -> "2000". Parses through audPrice so a bad string throws. */
 export function ringToAtomic(human: string, decimals: number): string {
-  const [whole, frac = ""] = human.split(".");
-  const padded = (frac + "0".repeat(decimals)).slice(0, decimals);
-  return (BigInt(whole || "0") * BigInt(10) ** BigInt(decimals) + BigInt(padded || "0")).toString();
+  return atomicString(audPrice(human), decimals);
 }
 
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { errorToResponse, parseProductsQuery, productsAt } from "@/lib/rides";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   return withX402(
     req,
-    { price: "0.005", description: "Ride-hail products at location, quote only" },
+    { price: PRICE.ridesProducts, description: "Ride-hail products at location, quote only" },
     async () => {
       try {
         const q = parseProductsQuery(new URL(req.url));

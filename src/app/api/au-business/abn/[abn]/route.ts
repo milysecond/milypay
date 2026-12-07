@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { lookupAbn } from "@/lib/abr";
 import { attributionBlock, attributionHeader, asAtMap, businessNamesByAbn, storeConfigured, validateAbn, type DatasetKey } from "@/lib/company-data";
 import { invalid } from "@/lib/company-data-http";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export async function GET(
   const abn = v.value;
   return withX402(
     req,
-    { price: "0.002", description: `ABN lookup for ${abn}` },
+    { price: PRICE.businessAbn, description: `ABN lookup for ${abn}` },
     async () => {
       try {
         const result = await lookupAbn(abn);

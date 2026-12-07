@@ -9,7 +9,7 @@
  *      MILYPAY_ASSET=USDC|AUDM
  *      MILYPAY_RAIL=ring  pay every call privately via Helius Rings (beta)
  */
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer, type ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { getJson, postJson, type ClientOptions, type HostMode } from "./client.js";
@@ -73,12 +73,12 @@ async function runJson(path: string) {
 
 
 /** Public tool plus hidden aliases. Aliases stay callable; `enabled: false` hides them from tools/list when the SDK supports it. */
-function registerToolWithAliases(
+function registerToolWithAliases<InputArgs extends z.ZodRawShape>(
   server: McpServer,
   name: string,
   aliases: string[],
-  config: Parameters<McpServer["registerTool"]>[1],
-  handler: Parameters<McpServer["registerTool"]>[2],
+  config: { title?: string; description?: string; inputSchema?: InputArgs },
+  handler: ToolCallback<InputArgs>,
 ) {
   server.registerTool(name, config, handler);
   const tools = (server as unknown as { _registeredTools?: Record<string, { enabled?: boolean }> })

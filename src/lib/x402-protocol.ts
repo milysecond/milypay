@@ -4,7 +4,9 @@
 // source of truth; a hardcoded address goes stale and verify rejects the tx
 // because the sponsor in the challenge does not match the facilitator signer.
 
+import { atomicString, type AudPrice } from "../../ring/src/amount.ts";
 import { BASE_MAINNET_CAIP2, BASE_SEPOLIA_CAIP2, baseExplorerTx } from "./base.ts";
+import { SOLANA_MAINNET_CAIP2 } from "./settlement-rails.ts";
 import { tempoExplorerTx } from "./tempo.ts";
 
 export const FEE_PAYER_TTL_MS = 60_000;
@@ -15,7 +17,7 @@ export const PAYAI_MAINNET_FEE_PAYER_FALLBACK =
 export const PAYAI_DEVNET_FEE_PAYER_FALLBACK =
   "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4";
 
-export const SOLANA_MAINNET_CAIP = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp";
+export const SOLANA_MAINNET_CAIP = SOLANA_MAINNET_CAIP2;
 export const SOLANA_DEVNET_CAIP = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1";
 
 export interface SupportedKind {
@@ -109,12 +111,9 @@ export function assetsMatch(a: string, b: string): boolean {
   return a.startsWith("0x") && b.startsWith("0x") && a.toLowerCase() === b.toLowerCase();
 }
 
-/** Convert a human amount ("0.02") to atomic units for a given decimal scale. */
-export function toAtomic(human: string, decimals: number): string {
-  const [whole, frac = ""] = human.split(".");
-  const fracPadded = (frac + "0".repeat(decimals)).slice(0, decimals);
-  const base = BigInt(10) ** BigInt(decimals);
-  return (BigInt(whole || "0") * base + BigInt(fracPadded || "0")).toString();
+/** Convert a human AudPrice to atomic units. Digits past `decimals` are truncated, never rounded. */
+export function toAtomic(human: AudPrice, decimals: number): string {
+  return atomicString(human, decimals);
 }
 
 /**
@@ -349,23 +348,37 @@ export function facilitatorFailureReason(body: unknown, status?: number): string
   return fallback;
 }
 
-export function verifySucceeded(httpOk: boolean, body: unknown): boolean {
-  if (!httpOk || !body || typeof body !== "object") return false;
-  return (body as { isValid?: unknown }).isValid === true;
+export type VerifyVerdict = { state: "valid" } | { state: "invalid" };
+
+/** Facilitator verify body. Only `isValid === true` is valid. The string "true" is not. */
+export function readVerifyVerdict(httpOk: boolean, body: unknown): VerifyVerdict {
+  if (!httpOk || !body || typeof body !== "object") return { state: "invalid" };
+  return (body as { isValid?: unknown }).isValid === true ? { state: "valid" } : { state: "invalid" };
 }
+
+export function verifySucceeded(httpOk: boolean, body: unknown): boolean {
+  return readVerifyVerdict(httpOk, body).state === "valid";
+}
+
+export type SettleVerdict = { state: "settled" } | { state: "rejected" };
 
 /**
  * Deliver the resource only when the facilitator reports success.
- * An explicit success:false is a failure even if HTTP is 200 (PayAI does this).
- * A 200 body with a transaction id and no success flag is treated as settled.
+ * An explicit success:false is rejected even if HTTP is 200 and a transaction id is present (PayAI does this).
+ * A 200 body with a transaction id and no success flag is settled.
  */
-export function settlementSucceeded(httpOk: boolean, body: unknown): boolean {
-  if (!httpOk || !body || typeof body !== "object") return false;
+export function readSettleVerdict(httpOk: boolean, body: unknown): SettleVerdict {
+  if (!httpOk || !body || typeof body !== "object") return { state: "rejected" };
   const rec = body as Record<string, unknown>;
-  if (rec.success === true) return true;
-  if (rec.success === false) return false;
+  if (rec.success === true) return { state: "settled" };
+  if (rec.success === false) return { state: "rejected" };
   const tx = rec.transaction ?? rec.signature ?? rec.txHash;
-  return typeof tx === "string" && tx.length > 0;
+  if (typeof tx === "string" && tx.length > 0) return { state: "settled" };
+  return { state: "rejected" };
+}
+
+export function settlementSucceeded(httpOk: boolean, body: unknown): boolean {
+  return readSettleVerdict(httpOk, body).state === "settled";
 }
 
 const SECRET_KEY = /authorization|api[-_]?key|secret|password|private|bearer|token/i;

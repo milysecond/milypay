@@ -57,6 +57,7 @@ import {
 import { solanaAssets, solanaNetwork } from "./settlement-rails";
 import { hasMppCredential, mppCharge, mppEnabled, mppStatus } from "./mpp";
 import { bazaarResourceMeta, bazaarResourceUrl, buildBazaarExtension } from "./bazaar";
+import type { AudPrice } from "./money.ts";
 import { x402FundingHint } from "./moneygram";
 import { isRingPayload, ringEnabled, ringMark, ringRequirements, ringSummary, ringVerify } from "./ring";
 import {
@@ -176,7 +177,7 @@ function acceptedAssets(feePayer: string): AcceptedAsset[] {
   return out;
 }
 
-function requirementsForAsset(price: string, asset: AcceptedAsset): PaymentRequirements {
+function requirementsForAsset(price: AudPrice, asset: AcceptedAsset): PaymentRequirements {
   const req: PaymentRequirements = {
     scheme: "exact",
     network: asset.network,
@@ -191,11 +192,11 @@ function requirementsForAsset(price: string, asset: AcceptedAsset): PaymentRequi
   return req;
 }
 
-function allRequirements(price: string, feePayer: string): PaymentRequirements[] {
+function allRequirements(price: AudPrice, feePayer: string): PaymentRequirements[] {
   return acceptedAssets(feePayer).map((a) => requirementsForAsset(price, a));
 }
 
-function challenge(req: Request, price: string, description: string, feePayer: string, paymentError?: string) {
+function challenge(req: Request, price: AudPrice, description: string, feePayer: string, paymentError?: string) {
   const resourceUrl = bazaarResourceUrl(req);
   const meta = bazaarResourceMeta(description);
   const bazaar = buildBazaarExtension(req, { method: req.method || "GET" });
@@ -233,7 +234,7 @@ function challenge(req: Request, price: string, description: string, feePayer: s
 
 function paymentRequired(
   req: Request,
-  price: string,
+  price: AudPrice,
   description: string,
   feePayer: string,
   paymentError?: string,
@@ -311,7 +312,7 @@ function extractPaidNetwork(payload: unknown): string | null {
   return walk(payload);
 }
 
-function pickRequirements(price: string, payload: unknown, feePayer: string): PaymentRequirements {
+function pickRequirements(price: AudPrice, payload: unknown, feePayer: string): PaymentRequirements {
   const accepts = allRequirements(price, feePayer);
   const paidAsset = extractPaidAsset(payload);
   const paidNet = extractPaidNetwork(payload);
@@ -362,7 +363,8 @@ function logFacilitator(op: "verify" | "settle", status: number, body: unknown):
 }
 
 export interface GateOptions {
-  price: string; // human amount e.g. "0.002"
+  /** Human amount from PRICE in src/lib/prices.ts, or audPrice() on a quote. */
+  price: AudPrice;
   description: string; // prefer ASCII — Unicode is now safe via TextEncoder b64
   alwaysPaid?: boolean;
 }

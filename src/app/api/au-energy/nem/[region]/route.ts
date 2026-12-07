@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getNemRegion } from "@/lib/energy";
+import { PRICE } from "@/lib/prices";
 import { withX402 } from "@/lib/x402";
 import { energyUnavailable } from "@/lib/upstream-health";
 
@@ -12,7 +13,7 @@ export async function GET(req: Request, { params }: Ctx) {
   const { region } = await params;
   return withX402(
     req,
-    { price: "0.002", description: `AEMO NEM live ${region}` },
+    { price: PRICE.energyNemRegion, description: `AEMO NEM live ${region}` },
     async () => {
       try {
         const data = await getNemRegion(region);
