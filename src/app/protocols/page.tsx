@@ -267,7 +267,7 @@ const SOLANA_AI_LINKS: { href: string; label: string; desc: string }[] = [
   { href: "https://solana.ai", label: "solana.ai", desc: "The Solana Foundation's home for AI on Solana." },
   { href: "https://solana.ai/#products", label: "Solana AI products", desc: "Confidential Compute, pay.sh, Payment Channels, the Developer Platform and the AI Toolkit." },
   { href: "https://solana.com/x402", label: "x402 on Solana", desc: "Solana's x402 overview, linked from solana.ai." },
-  { href: "https://github.com/solana-foundation/x402", label: "solana-foundation/x402", desc: "The Foundation's x402 source." },
+  { href: "https://github.com/solana-foundation/pay-kit", label: "solana-foundation/pay-kit", desc: "The Foundation's x402 and MPP payment SDKs." },
   { href: "https://pay.sh", label: "pay.sh", desc: "Give an agent a Solana wallet and it pays per call in USDC." },
   { href: "https://mcp.solana.com", label: "Solana MCP", desc: "The remote Solana Developer MCP for your IDE." },
   { href: "https://solana.com/agent-registry", label: "Agent Registry", desc: "Register and discover agents on Solana." },
