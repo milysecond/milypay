@@ -1,3 +1,4 @@
+import { MD_TERMS } from "./terms";
 /**
  * Markdown bodies for Accept: text/markdown negotiation (acceptmarkdown.com / is-agentic).
  */
@@ -24,7 +25,7 @@ Paid data lives on \`https://api.milypay.xyz\` and returns HTTP 402 (not 404) wh
 
 export const MD_HOME = `# Milypay
 
-Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data (ABN, ASIC, G-NAF, ABS, transit, energy, and more) settled in USDC/USDT/AUD stables on Solana. No API keys, no signup. A Milysec company.
+Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data (ABN, company and business-name data, G-NAF, ABS, transit, energy, and more) settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys, no signup. A Milysec company.
 
 ## When to use Milypay
 
@@ -50,7 +51,7 @@ export const MD_ABOUT = `# About Milypay
 
 Milypay is built by **Milysec** for AI agents that need Australian public and commercial data without signing up for traditional API keys.
 
-We expose ABR business identity, ASIC company data, G-NAF addresses, ATO super funds, BOM weather, Australia Post rates, AusPayNet BSBs, ABS statistics, GTFS-RT transit, and AEMO NEM electricity over the open **x402** payment protocol on Solana.
+We expose ABR business identity, Australian company and business-name data, G-NAF addresses, super funds, weather, postage rates, AusPayNet BSBs, ABS statistics, GTFS-RT transit, and AEMO NEM electricity over the open **x402** payment protocol on Solana and Base.
 
 ## Who it is for
 
@@ -76,7 +77,7 @@ Milypay (operated by Milysec) provides pay-per-call APIs. We minimize personal d
 ## What we process
 
 - **API requests:** path, query parameters you send, timestamps, response status. Do not send secrets or unnecessary personal information in query strings.
-- **Payments:** on-chain settlement via x402 / Solana (public ledger). We do not store card numbers.
+- **Payments:** on-chain settlement via x402 on Solana or Base (public ledger). We do not store card numbers.
 - **Website analytics:** aggregate traffic analytics on milypay.xyz. One provider is cookieless and collects no personal data.
 - **Contact form:** name, email, and message if you submit /contact.
 - **Wallet funding:** if you use /fund, the funding service processes KYC under its privacy policy; Milypay only starts a session.
@@ -89,7 +90,7 @@ Milypay (operated by Milysec) provides pay-per-call APIs. We minimize personal d
 
 ## Retention
 
-Server logs are retained for operations and abuse prevention for a limited period. On-chain payments remain on Solana permanently.
+Server logs are retained for operations and abuse prevention for a limited period. On-chain payments remain on the chosen chain (Solana or Base) permanently.
 
 ## Your choices
 
@@ -99,39 +100,6 @@ Server logs are retained for operations and abuse prevention for a limited perio
 ## Contact
 
 Milysec / Milypay — https://milypay.xyz/contact — gm@milysec.com
-`;
-
-export const MD_TERMS = `# Terms — Milypay
-
-Milypay is operated by Milysec Pty Ltd. These terms cover pricing labels and the government data credits that API responses repeat.
-
-## Prices
-
-Paid API prices are Australian dollars inclusive of GST. The amount in an x402 payment challenge is that GST-inclusive AUD price.
-
-## Australian Securities and Investments Commission
-
-Company lookup, deregistered status, and name history use the ASIC Company Dataset.
-
-Australian Securities and Investments Commission (ASIC), ASIC Company Dataset, https://data.gov.au/data/dataset/asic-companies, licensed under Creative Commons Attribution 3.0 Australia (CC BY 3.0 AU). ASIC has not endorsed this product.
-
-Licence: https://creativecommons.org/licenses/by/3.0/au/
-
-## Australian Business Register
-
-ABN, ACN, and business-name results use the Australian Business Register via ABN Lookup.
-
-Australian Business Register (ABR), ABN Lookup web services, https://abr.business.gov.au, licensed under Creative Commons Attribution 3.0 Australia (CC BY 3.0 AU). The Commonwealth has not endorsed this product.
-
-Do not present these results as if the Commonwealth, ASIC, or the Australian Business Register endorses Milypay.
-
-## Company-data samples
-
-Business-name search, deregistered-company status, and company change history are free samples on the demo host. Paid access is coming soon.
-
-## Contact
-
-gm@milysec.com — https://milypay.xyz/contact
 `;
 
 export const MD_CONTACT = `# Contact Milypay
@@ -153,8 +121,9 @@ Every open protocol Milypay supports. HTML: https://milypay.xyz/protocols
 
 | Protocol | Status | How |
 | --- | --- | --- |
-| x402 v2 (Solana) | Live, default | Unpaid GET on https://api.milypay.xyz returns 402 + base64 \`PAYMENT-REQUIRED\`. Scheme \`exact\`, network \`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp\`. Retry with \`PAYMENT-SIGNATURE\` (v2) or \`X-PAYMENT\` (v1). The facilitator verifies and settles; \`extra.feePayer\` is the sponsored fee payer (from /supported). |
-| Settlement assets | Live | Same price offered in AUDD, AUDM, dAUD (AUD) and USDC, USDT (USD) on Solana; wallet picks. |
+| x402 v2 (Solana) | Live, default | Unpaid GET on https://api.milypay.xyz returns 402 + base64 \`PAYMENT-REQUIRED\`. Scheme \`exact\`, network \`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp\`. Retry with \`PAYMENT-SIGNATURE\` (v2) or \`X-PAYMENT\` (v1). x402 facilitator verifies/settles; \`extra.feePayer\` = the facilitator's sponsored fee payer (from /supported). |
+| x402 v2 (Base) | Live | Same 402 also lists USDC and AUDM on Base mainnet \`eip155:8453\`, same human price. |
+| Settlement assets | Live | Same human price offered in AUDD, AUDM, dAUD, USDC and USDT on Solana, and USDC and AUDM on Base; wallet picks. |
 | MPP (Tempo) | Live, opt-in | \`?rail=mpp\` or \`X-Payment-Rail: mpp\` or \`Authorization: Payment\` -> \`WWW-Authenticate: Payment\` method=tempo intent=charge, pathUSD on eip155:4217. x402-on-Tempo not enabled. |
 | MCP | Live (stdio) | \`npx -y milypay mcp\` (MILYPAY_HOST=demo, or api + MILYPAY_PRIVATE_KEY) |
 | CLI | Live | \`npx milypay abn 55695484756\` · \`npx milypay --api ...\` |
@@ -165,7 +134,7 @@ Every open protocol Milypay supports. HTML: https://milypay.xyz/protocols
 
 ## Solana.ai
 
-Solana.ai (https://solana.ai) is the Solana Foundation's site for AI on Solana. Milypay uses the pay-per-call x402 pattern, settled on Solana. Milypay is independent and is not listed on or endorsed by solana.ai.
+Solana.ai (https://solana.ai) is the Solana Foundation's site for AI on Solana. Milypay uses the pay-per-call x402 pattern, settled on Solana and Base. Milypay is independent and is not listed on or endorsed by solana.ai.
 `;
 
 export const MD_LAZORKIT = `# LazorKit and Milypay
@@ -174,7 +143,7 @@ HTML: https://milypay.xyz/lazorkit
 
 **Milypay settles what LazorKit authorizes.** Biometrics in, scoped spend out, auditable on-chain. LazorKit is the authentication and permission layer Milypay sits on top of. Once a payment is authorized, Milypay settles it for Australian data over x402.
 
-This is architecture and positioning, not a claim that milypay.xyz already ships a LazorKit wallet integration. A LazorKit wallet is not wired into production today.
+This is architecture and positioning, not a claim that milypay.xyz already ships a LazorKit wallet integration. The live app settles on Solana or Base. A LazorKit wallet is not wired into production today.
 
 ## What LazorKit is
 

@@ -5,7 +5,7 @@ Milypay is live: Australian data for agents over x402.
 npx milypay abn 55695484756
 npx milypay mcp
 
-No API keys. Settle in AUDD.
+No API keys. Settle on Solana or Base.
 
 milypay.xyz
 

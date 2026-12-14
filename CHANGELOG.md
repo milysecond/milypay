@@ -18,6 +18,18 @@ This release publishes `milypay@0.3.0` (CLI + MCP) and `milypay-sdk@0.3.0` to np
 
 ## Unreleased
 
+### CLI / MCP (`milypay`) — 0.3.1 ready to publish
+- Examples section on `milypay --help`, plus per-command help (`milypay help company-extract`, `milypay company-extract --help`). The previous `asic` / `asic-extract` command names remain as hidden aliases.
+- Print `error.cause` (and undici syscall/hostname) instead of a bare `Error: fetch failed`.
+- After a paid 402, surface the API `paymentError` (facilitator verify/settle reason), not only "Payment Required".
+- Refuse a Base payment when the signer is the 402 `payTo` (the Milypay fee wallet).
+
+### API / site
+- Public pages renamed to `/company-data-api` and `/au-company-extract` (API and docs). Old `/asic-company-api` and `/au-asic-extract` paths 301 to the new slugs. MCP tools are `company_extract_*` (`asic_extract_*` remains a hidden alias).
+- Advertise `extensions.milypayFunding` with the required x402 v2 `info` object so PayAI `/verify` no longer rejects Base (and other) payments with "missing required 'info' property".
+- User-facing copy no longer names the company extract supplier. Product wording is "Australian company extract" (test-mode catalogue remains clearly marked).
+
+
 ## 0.2.0 — 2026-08-02
 
 ### CLI / MCP (`milypay`)

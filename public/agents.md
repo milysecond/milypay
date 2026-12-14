@@ -1,12 +1,12 @@
 # Milypay for Agents
 
-The complete way for AI agents to pay for Australian data. Milypay exposes Australian APIs over the x402 protocol, settled in AUD stablecoins on Solana (and USDC/AUDM on Base), and discoverable through Pay.sh, a CLI, an MCP server, SDKs, and raw HTTP 402. No accounts, no API keys.
+The complete way for AI agents to pay for Australian data. Milypay exposes Australian APIs over the x402 protocol, settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), and discoverable through a CLI, an MCP server, SDKs, and raw HTTP 402. No accounts, no API keys.
 
 Agents and crawlers are welcome here. This document describes how to use Milypay programmatically. A Milysec company.
 
 ## Quickstart
 
-Request any endpoint. If it returns `HTTP 402 Payment Required`, pay the quoted price in AUDD from an x402-aware wallet and the data returns in the same round-trip.
+Request any endpoint. If it returns `HTTP 402 Payment Required`, pay the quoted price from an x402-aware wallet — in any asset listed on the 402, on Solana or Base — and the data returns in the same round-trip.
 
 ```
 curl https://api.milypay.xyz/au-business/abn/55695484756
@@ -73,9 +73,9 @@ Full reference with code and spec links: https://milypay.xyz/protocols
 
 | Protocol | Status | Notes |
 | --- | --- | --- |
-| x402 v2 | Live, default | `PAYMENT-REQUIRED` → retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` accepted). Scheme `exact`, Solana mainnet, network fees sponsored (`extra.feePayer`). |
+| x402 v2 | Live, default | `PAYMENT-REQUIRED` → retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` accepted). Scheme `exact`, Solana mainnet, x402 facilitator, network fees sponsored (`extra.feePayer`). |
 | Settlement assets | Live | Each 402 lists AUDD, AUDM, dAUD, USDC and USDT on Solana at the same price; the wallet picks. |
-| x402 on Base | Live | Each 402 also lists USDC (EIP-3009) and AUDM (18 decimals, Permit2) on Base mainnet `eip155:8453` (v1 `base`), payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`, gas sponsored. The permit domain name is in the 402 `extra` object. Receipts link to basescan.org. |
+| x402 on Base | Live | Each 402 also lists USDC (EIP-3009, `extra: {name: "USD Coin", version: "2"}`) and AUDM (18 decimals, Permit2, `extra: {name: "Macropod", version: "1", assetTransferMethod: "permit2"}`) on Base mainnet `eip155:8453` (v1 `base`), payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`, same x402 facilitator, gas sponsored. Receipts link to basescan.org. |
 | MPP (Tempo) | Live, opt-in | `?rail=mpp`, `X-Payment-Rail: mpp` or `Authorization: Payment` → `WWW-Authenticate: Payment` (method tempo, pathUSD on eip155:4217). |
 | Private payments (Solana) | Beta | Scheme `private-exact` in every 402 `accepts[]` (USDC, AUDD). Private transfer to the advertised shielded address, then `PAYMENT-SIGNATURE` with `{txSignature, payer, signature}` (payer signs `milypay-ring:v1:<txSignature>`). Confidential, not anonymous. https://milypay.xyz/docs/ring |
 | MCP | Live | `npx -y milypay mcp` (stdio) |
@@ -93,20 +93,22 @@ All services live under the `milysec/*` namespace. Prices in this table are AUD 
 | `GET /au-business/abn/{abn}` | Entity name, status, type, ACN, GST, business names, location | $0.002 / call |
 | `GET /au-business/acn/{acn}` | Same, resolved from an ACN | $0.002 / call |
 | `GET /au-business/search?name=` | Matching ABNs by business or entity name | $0.004 / call |
-| `GET /au-business/business-names?name=` | Registered business names. Free sample on the demo host. Attribution: Australian Business Register | Paid: coming soon |
-| `GET /au-company/acn/{acn}` | ASIC company: status, type, class, registration dates, former names (open data) | $0.002 / call |
-| `GET /au-company/acn/{acn}/status` | Deregistered-company status. Free sample. Attribution: ASIC | Paid: coming soon |
-| `GET /au-company/acn/{acn}/history` | Current and former names. Free sample. Attribution: ASIC | Paid: coming soon |
-| `GET /au-company/search?name=` | Companies matching a name (current + former names, open data) | $0.004 / call |
-| `GET /au-company-report?acn=` | Official ASIC extract (directors, office, share capital). Not in the free open dataset | $12 AUD incl. GST / extract |
-| `POST /au-asic-extract/purchase` | **Test mode**: buy ASIC extract, returns extractId + buyer token. Search/details 0.005 AUD incl. GST | 0.10 current / 0.20 historical AUD incl. GST |
+| `GET /au-company/acn/{acn}` | Company by ACN: status, deregistration date, type, class, former names, business names held, change history | $0.002 / call |
+| `GET /au-company/abn/{abn}` | Company by ABN (same record) | $0.002 / call |
+| `GET /au-company/search?name=&status=` | Companies matching a name (current + former names); status=all, registered or deregistered | $0.004 / call |
+| `GET /au-company/deregistered?q=` | Deregistered companies by name, with deregistration dates | $0.004 / call |
+| `GET /au-company/business-names/search?q=&status=` | Business names: status, registration and cancellation dates, previous state, holder ABN | $0.004 / call |
+| `GET /au-business-names/{abn}` | Every business name held by an ABN | $0.002 / call |
+| `GET /au-company` · `GET /au-company/sample` | Catalogue and sample responses | Free |
+| `GET /au-company-report?acn=` | Official Australian company extract (directors, office, share capital). Paid DSP only | $12 / extract |
+| `POST /au-company-extract/purchase` | **Test mode**: buy a company extract, returns extractId + buyer token. Search/details $0.005 | $0.10 current / $0.20 historical |
 | `GET /au-address/validate?q=` | Canonical address, GNAF PID, geocode | $0.004 / call |
 | `GET /au-address/search?q=` | Ranked address matches (autocomplete) | $0.004 / call |
 | `GET /au-address/geocode?q=` | Latitude / longitude for an address | $0.004 / call |
 | `GET /au-super/abn/{abn}` | Super fund name, status, type, complying status, USIs | $0.002 / call |
 | `GET /au-weather?q={address}` | Current conditions + multi-day forecast for an Australian address | $0.001 / call |
 | `GET /au-weather?lat={lat}&lng={lng}` | Same, by coordinate | $0.001 / call |
-| `GET /au-postage?from={pc}&to={pc}&weight={kg}` | Australia Post parcel rates + services between postcodes | $0.002 / call |
+| `GET /au-postage?from={pc}&to={pc}&weight={kg}` | Parcel rates and service options between postcodes | $0.002 / call |
 | `GET /au-postage?country={cc}&weight={kg}` | International parcel rates | $0.002 / call |
 | `GET /au-bsb/{bsb}` | BSB lookup: bank name, branch, address, state, postcode, services (P/E/H), merged/redirect flag | $0.002 / call |
 | `GET /au-bsb/search?q=` | Search BSBs by bank name, branch, or suburb | $0.004 / call |
@@ -134,16 +136,16 @@ Base URL: `https://api.milypay.xyz`.
 ## How payment works
 
 1. Your agent requests a Milypay endpoint, for example `GET https://api.milypay.xyz/au-business/abn/{abn}`.
-2. Milypay answers with an x402 challenge: price, asset (AUDD), network (solana), and pay-to address.
-3. Your wallet approves the micropayment. Settlement is in AUDD on Solana, and the data returns in the same request.
+2. Milypay answers with an x402 challenge: price, accepted assets, networks (Solana and Base `eip155:8453`), and pay-to addresses.
+3. Your wallet approves the micropayment. Settlement is on the asset and chain you pick, and the data returns in the same request.
 
 ## Settlement currency
 
-Milypay is AUD-stablecoin-agnostic. On Solana it accepts **AUDD**, **AUDM**, and **dAUD** for AUD-native settlement, plus **USDC** and **USDT**. See https://milypay.xyz/stables for the full reference. Prices are AUD inclusive of GST.
+Milypay is AUD-stablecoin-agnostic. On Solana it accepts **AUDD**, **AUDM**, and **dAUD** for AUD-native settlement, plus **USDC** and **USDT**. On Base mainnet (`eip155:8453`) it accepts **USDC** (EIP-3009) and **AUDM** (Permit2, 18 decimals). See https://milypay.xyz/stables for the full reference.
 
 ## List your API
 
-Wrap any existing Australian API with the Milypay reference implementation, set a price in AUD, and it becomes discoverable and payable by every agent on Pay.sh. Start at https://milypay.xyz/contact.
+Wrap any existing Australian API with the Milypay reference implementation, set a price in AUD, and it becomes discoverable and payable by x402 agents. Start at https://milypay.xyz/contact.
 
 ## FAQ
 
@@ -163,7 +165,7 @@ Per call, priced in AUD. See the services table. No subscriptions or minimums.
 AUD stablecoins on Solana: AUDD, AUDM, and dAUD. USDC and USDT are also accepted for catalog compatibility.
 
 **Which network?**
-Solana by default, or Base mainnet (`eip155:8453`) with USDC or AUDM.
+Solana by default, or Base mainnet (`eip155:8453`) with USDC or AUDM. Both are listed on every 402 challenge.
 
 ## Links
 
@@ -178,9 +180,9 @@ Solana by default, or Base mainnet (`eip155:8453`) with USDC or AUDM.
 - Parent company: https://milysec.com
 
 
-### ASIC company extract (`/au-company-report`)
+### Australian company extract (`/au-company-report`)
 
-Official ASIC extract PDF (directors, officeholders, share capital). Price is AUD inclusive of GST.
+Official company extract PDF via DSP (directors, officeholders, share capital).
 
 | Host | Behaviour | Price |
 |------|-----------|-------|
@@ -198,34 +200,34 @@ npx milypay --api company-report 695484756
 Response includes `pdfBase64`, `pdfBytes`, `requestId`, `status`.
 MCP tool: `company_report`.
 
-### ASIC extracts (`/au-asic-extract`) — TEST MODE
+### Company extracts (`/au-company-extract`) — TEST MODE
 
-Search and details reflect the ASIC register; extract contents are dummy test data
+Test environment. Search and details reflect the company register; extract contents are dummy test data
 (`SAMPLE ORGANISATION NAME`). Every response includes `"environment": "UAT"` and `"testMode": true`.
 Test prices are AUD inclusive of GST.
 
 | Endpoint | Price (test) | Notes |
 | --- | --- | --- |
-| `GET /au-asic-extract/search?name=` | $0.005 | Name search only. Use `NNINumber` (ACN for companies) |
-| `GET /au-asic-extract/company/{nni}` | $0.005 | Details + `canPurchaseCurrent` / `canPurchaseHistorical` |
-| `GET /au-asic-extract/business/{nni}` | $0.005 | Business name details |
-| `POST /au-asic-extract/purchase` | $0.10 current / $0.20 historical | Body `{"nni","kind":"company","type":"current"}`. Always paid. Returns `extractId` + `token` |
-| `GET /au-asic-extract/status/{id}?token=` | free (token) | Poll every 5-10s until `Complete` |
-| `GET /au-asic-extract/extract/{id}?token=&pdf=1` | free (token) | JSON + optional `pdfBase64`; `&format=pdf` streams the PDF |
+| `GET /au-company-extract/search?name=` | $0.005 | Name search only. Use `NNINumber` (ACN for companies) |
+| `GET /au-company-extract/company/{nni}` | $0.005 | Details + `canPurchaseCurrent` / `canPurchaseHistorical` |
+| `GET /au-company-extract/business/{nni}` | $0.005 | Business name details |
+| `POST /au-company-extract/purchase` | $0.10 current / $0.20 historical | Body `{"nni","kind":"company","type":"current"}`. Always paid. Returns `extractId` + `token` |
+| `GET /au-company-extract/status/{id}?token=` | free (token) | Poll every 5-10s until `Complete` |
+| `GET /au-company-extract/extract/{id}?token=&pdf=1` | free (token) | JSON + optional `pdfBase64`; `&format=pdf` streams the PDF |
 
 ```bash
-curl "https://milypay.xyz/api/au-asic-extract/search?name=milysec"
-curl "https://milypay.xyz/api/au-asic-extract/company/695484756"
+curl "https://milypay.xyz/api/au-company-extract/search?name=milysec"
+curl "https://milypay.xyz/api/au-company-extract/company/695484756"
 # paid purchase (x402) — sign the 402 challenge and retry with PAYMENT-SIGNATURE
-curl -i -X POST https://api.milypay.xyz/au-asic-extract/purchase \
+curl -i -X POST https://api.milypay.xyz/au-company-extract/purchase \
   -H 'content-type: application/json' -d '{"nni":"695484756","kind":"company","type":"current"}'
 ```
 
-CLI: `npx milypay asic search milysec` · `npx milypay asic company 695484756` · `npx milypay asic purchase 695484756 --type current` · `npx milypay asic status <id> --token <t>` · `npx milypay asic extract <id> --token <t> --out extract.pdf`
-MCP: `asic_extract_catalogue`, `asic_extract_search`, `asic_extract_company`, `asic_extract_business`, `asic_extract_purchase`, `asic_extract_status`, `asic_extract_download`
+CLI: `npx milypay company-extract search milysec` · `npx milypay company-extract company 695484756` · `npx milypay company-extract purchase 695484756 --type current` · `npx milypay company-extract status <id> --token <t>` · `npx milypay company-extract extract <id> --token <t> --out extract.pdf`
+MCP: `company_extract_catalogue`, `company_extract_search`, `company_extract_company`, `company_extract_business`, `company_extract_purchase`, `company_extract_status`, `company_extract_download`
 
 The buyer token is the only way to read status/download. Payment is settled only if the upstream purchase succeeds.
-A live extract is the separate 12 AUD inclusive of GST product at `/au-company-report`.
+Production pricing will exceed the supplier's A$12 (current) / A$23 (current + historical) cost.
 
 ## ABS statistics
 
@@ -305,6 +307,26 @@ Price: **$0.05** / call
 
 Does **not** return caller name or person identity for anonymous x402 wallets.
 
+## Australian company and business-name data (`/au-company`)
+
+Weekly register snapshots: companies (including those deregistered in roughly the last 12 months, with former names) and business names (with registration and cancellation dates).
+
+```
+GET /au-company                                         # free catalogue: routes, prices, data dates
+GET /au-company/sample                                  # free sample responses
+GET /au-company/acn/004028077                           # $0.002
+GET /au-company/abn/49004028077                         # $0.002
+GET /au-company/search?name=bhp%20group&status=all      # $0.004
+GET /au-company/deregistered?q=copperco                 # $0.004
+GET /au-company/business-names/search?q=smith%20plumbing&status=registered   # $0.004
+GET /au-business-names/49004028077                      # $0.002
+```
+
+Not charged: invalid ACN or ABN checksum, empty query or bad status (400, before any 402), not found (404), store errors (503).
+History: register dates (registration, renames, deregistration) plus week-on-week snapshot diffs from 30 Nov 2026.
+Every response carries `attribution`, `licence` and `asAt`. Reuse is allowed, including commercially, if you keep the credit: see https://milypay.xyz/terms#data-licences.
+CLI: `npx milypay company 004028077`, `milypay deregistered <name>`, `milypay business-names <abn|name>` · MCP: `lookup_company`, `lookup_company_abn`, `search_company`, `search_deregistered_companies`, `search_business_names`, `business_names_by_abn`.
+
 ## Number plates (`/au-plates`)
 
 Personalised / custom plate availability from each state's official checker.
@@ -344,7 +366,7 @@ Results are indicative; the state still has to approve the plate.
 
 ## Rides (quote only)
 
-Ride price / ETA / products — **no booking**.
+Ride-hail price / ETA / products — **no booking**.
 
 | Path | Price | Notes |
 |------|-------|-------|
@@ -353,54 +375,9 @@ Ride price / ETA / products — **no booking**.
 | `/au-rides/eta?start_lat&start_lng` | $0.01 | Pickup ETAs |
 | `/au-rides/products?lat&lng` | $0.005 | Products at point |
 
-Example (Sydney CBD → airport):  
-`/au-rides/quote?start_lat=-33.8688&start_lng=151.2093&end_lat=-33.9399&end_lng=151.1753`
+## Verification checks (`/au-check`)
 
-## Domains (x402 register proxy)
-
-Milypay registers the name. You pay the quote (registrar cost + markup). **No premium TLDs/names in v1.** Allowed: com net org xyz ai io app dev info co me online site store tech.
-
-| Path | Price |
-|------|-------|
-| `GET /domains` | $0.001 |
-| `GET /domains/check?name=example.com` | $0.01 |
-| `GET /domains/quote?name=example.com&years=1` | $0.01 |
-| `POST /domains/register` `{"name","years?"}` | **variable** (quote `chargeUsd`, always paid) |
-
-Flow: check → quote → pay x402 for `chargeUsd` → POST register with PAYMENT-SIGNATURE.
-
-## Tokenized domains
-
-`GET/POST /domains/doma/*` (check, quote, contacts, register, order). The agent pays x402; the name token is minted to the buyer wallet.
-
-## Wallet funding (x402 pre-fund)
-
-Wallet funding does **not** settle x402. It funds USDC so agents can pay.
-
-1. A paid route returns HTTP 402 with a funding hint
-2. `POST /ramp/moneygram/session` `{"mode":"on-ramp"}` → `widgetUrl` + `sessionToken`
-3. Complete the sandbox widget → USDC in the Solana wallet
-4. Retry with `PAYMENT-SIGNATURE`
-
-Demo UI: https://milypay.xyz/fund
-
-## Usage dashboard
-
-- UI: https://milypay.xyz/dashboard
-- JSON: `GET /stats` (GA4 + npm + status)
-
-## Machine discovery
-
-| Resource | URL |
-| --- | --- |
-| OpenAPI 3.1 | https://milypay.xyz/openapi.json |
-| API catalog (RFC 9727) | https://milypay.xyz/.well-known/api-catalog |
-| x402 manifest | https://milypay.xyz/.well-known/x402 |
-| MCP | Stdio only: `npx -y milypay mcp` (setup notes: https://milypay.xyz/mcp) |
-
-## Extra checks (`/au-check`)
-
-Australian extras. TFN and Director ID are **checksums only**.
+Australian verification checks (x402). TFN and Director ID are **checksums only**.
 
 | Endpoint | Price | Notes |
 | --- | --- | --- |
@@ -409,11 +386,11 @@ Australian extras. TFN and Director ID are **checksums only**.
 | `GET /au-check/reverse?lat=&lng=` | $0.01 | Reverse geocode |
 | `GET /au-check/suburb?q=` | $0.005 | Suburb autocomplete |
 | `GET /au-check/activity?q=` | $0.005 | ANZSIC / business activity |
-| `GET /au-check/company-name?name=` | $0.01 | ASIC company name availability |
-| `GET /au-check/business-name?name=` | $0.01 | ASIC business name availability |
+| `GET /au-check/company-name?name=` | $0.01 | Company name availability |
+| `GET /au-check/business-name?name=` | $0.01 | Business name availability |
 | `GET /au-check/sanctions?name=` | $0.03 | 11 sanctions lists |
 | `GET /au-check/director-id?id=` | $0.01 | Director ID checksum (not live ABRS) |
-| `GET /au-check/tfn?tfn=` | $0.01 | TFN checksum (not live ATO) |
+| `GET /au-check/tfn?tfn=` | $0.01 | TFN checksum (not a live register lookup) |
 | `GET /au-check/email?email=` | $0.01 | Email MX/deliverability |
 
 CLI: `npx milypay check postcode 2000`

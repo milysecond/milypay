@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   return withX402(
     req,
-    { price: "0.001", description: "Extra checks catalogue" },
+    { price: "0.001", description: "Verification checks catalogue" },
     async () =>
       NextResponse.json(checkifyCatalogue(), {
         headers: { "x-data-source": "Milypay" },

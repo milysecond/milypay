@@ -8,6 +8,9 @@ import { startMcpServer } from "./mcp.js";
 import { VERSION } from "./version.js";
 import { ringBalance, ringShield, ringStatus, ringUnshield } from "./ring.js";
 import { platesPath, splitPlateArgs } from "./plates.js";
+import { formatCliError } from "./errors.js";
+import { businessNamesPath, companyPath, deregisteredPath } from "./company-data.js";
+import { resolveHelp, usage } from "./help.js";
 
 type Args = {
   _: string[];
@@ -74,95 +77,6 @@ function print(data: unknown, asJson: boolean) {
   }
 }
 
-function usage(): string {
-  return `
-milypay v${VERSION} — Australian data CLI (x402)
-
-Usage:
-  milypay <command> [args] [flags]
-
-Commands:
-  mcp                              Start MCP server (stdio) for Claude/Cursor
-  services                         List endpoints + prices
-  call <path>                      Raw path, e.g. /au-business/abn/55695484756
-  abn <abn>                        Business by ABN
-  acn <acn>                        Business by ACN
-  business search <name>           ABN name search
-  company <acn|name>               ASIC company lookup (digits → ACN, else search)
-  company-report <acn>             Official ASIC extract ($12 on paid API)
-  address validate|search|geocode <q>
-  super <abn>                      Super fund by ABN
-  weather <address>                Forecast for an Australian address
-  weather --lat <n> --lng <n>
-  bsb <bsb>                        BSB lookup (012-002 or 012002)
-  bsb search <query>               Search BSBs
-  plates <combo> [--state VIC|WA|ALL] [--vehicle car|motorcycle|trailer]
-                                   Number plate availability ($0.01, ALL $0.05)
-  postage --from <pc> --to <pc> --weight <kg> [--length --width --height]
-  postage --country <cc> --weight <kg>
-  abs dataflows [q] | abs dataflow <id> | abs data <flow> --key <k> [--start p] [--max-series n]
-  cpi [startPeriod]                Headline CPI (ABS)
-  transit regions | transit <region> vehicles|trips|alerts|summary [--limit n --route r --stop s]
-  nem [region] | energy notices [n] | energy catalogue
-  phone <number>                   Phone line intel
-  check <postcode|reverse|suburb|activity|company-name|business-name|sanctions|director-id|tfn|email> <value>
-  asic                             ASIC extract catalogue (UAT test mode)
-  asic search <name>               Organisation search (returns NNIs)
-  asic company|business <nni>      Details + purchasable flags
-  asic purchase <nni> [--kind company|business] [--type current|historical]   (paid, POST)
-  asic status <id> --token <t>     Extract status (buyer token from purchase)
-  asic extract <id> --token <t> [--pdf] [--out file.pdf]
-  status | stats                   Service health / usage
-  fund|moneygram [status|session]  Wallet funding (pre-x402)
-  domains check|quote <name>       DNS availability / quote
-  rides quote|eta|products …       Ride estimates (quote-only)
-  whoami                           Show configured wallet
-  ring address                     Your private-payment identity + shielded address (beta)
-  ring balance [--asset USDC]      Private ring balances + public SOL
-  ring shield <amount> [--asset USDC|AUDD] [--simulate]   Public -> private (spends funds unless --simulate)
-  ring unshield <amount> [--asset USDC|AUDD] [--to <addr>] Private -> public
-  ring init-asset AUDD             Simulate the first AUDD deposit (creates the AUDD interface; nothing sent)
-  help                             This help
-
-MCP (Claude / Cursor):
-  {
-    "mcpServers": {
-      "milypay": {
-        "command": "npx",
-        "args": ["-y", "milypay", "mcp"],
-        "env": { "MILYPAY_HOST": "demo" }
-      }
-    }
-  }
-  Paid: set MILYPAY_PRIVATE_KEY and MILYPAY_HOST=api
-
-Flags:
-  --demo          Force free host (${DEMO_BASE})
-  --api           Force paid host (${API_BASE}) — needs wallet
-  --base <url>    Custom API base
-  --rpc <url>     Solana RPC for x402 payments
-  --network base  Pay on Base mainnet (eip155:8453) with MILYPAY_EVM_PRIVATE_KEY
-  --asset AUDM    Base asset: USDC (default, EIP-3009) or AUDM (Permit2, gasless permit)
-  --rail ring     Pay privately (beta; confidential, not anonymous;
-                  Node >= 22.12 + optional @milypay/ring). --ring-asset USDC|AUDD
-  --json, -j      Pretty JSON (default for data commands)
-  --quiet, -q     Suppress stderr progress
-  -h, --help
-  -V, --version
-
-Wallet (paid API):
-  export MILYPAY_PRIVATE_KEY=<base58 secret>
-  # aliases: MILYPAY_SECRET, SOLANA_PAYER_SECRET, SOLANA_PRIVATE_KEY
-  export MILYPAY_EVM_PRIVATE_KEY=0x<64 hex>   # Base (USDC / AUDM); MILYPAY_NETWORK=base if both keys
-
-Defaults:
-  • Wallet set  → ${API_BASE} (pay per call in AUDD/USDC/…)
-  • No wallet   → ${DEMO_BASE} (free, rate-limited)
-
-Docs: ${DOCS}
-`.trim();
-}
-
 function digitsOnly(s: string): string {
   return s.replace(/\D/g, "");
 }
@@ -214,13 +128,7 @@ async function cmdBusinessSearch(name: string, args: Args) {
 }
 
 async function cmdCompany(input: string, args: Args) {
-  const d = digitsOnly(input);
-  if (d.length === 9 && /^\d+$/.test(d)) {
-    print(await getJson(`/au-company/acn/${d}`, clientOpts(args)), true);
-  } else {
-    const q = new URLSearchParams({ name: input });
-    print(await getJson(`/au-company/search?${q}`, clientOpts(args)), true);
-  }
+  print(await getJson(companyPath(input), clientOpts(args)), true);
 }
 
 async function cmdCompanyReport(acn: string, args: Args) {
@@ -315,49 +223,49 @@ function positionals(rest: string[], valueFlags: string[]): string[] {
   return out;
 }
 
-async function cmdAsic(rest: string[], args: Args) {
+async function cmdCompanyExtract(rest: string[], args: Args) {
   const sub = String(rest[0] || "catalogue").toLowerCase();
   const tail = rest.slice(1);
   const pos = positionals(tail, ["--token", "--kind", "--type", "--out"]);
   const o = clientOpts(args);
   if (sub === "catalogue" || sub === "catalog") {
-    print(await getJson(`/au-asic-extract`, o), true);
+    print(await getJson(`/au-company-extract`, o), true);
     return;
   }
   if (sub === "search") {
     const name = pos.join(" ");
-    if (!name) throw new Error("Usage: milypay asic search <name>");
-    print(await getJson(`/au-asic-extract/search?${new URLSearchParams({ name })}`, o), true);
+    if (!name) throw new Error("Usage: milypay company-extract search <name>");
+    print(await getJson(`/au-company-extract/search?${new URLSearchParams({ name })}`, o), true);
     return;
   }
   if (sub === "company" || sub === "business") {
     const nni = digitsOnly(pos[0] || "");
-    if (!nni) throw new Error(`Usage: milypay asic ${sub} <nni>`);
-    print(await getJson(`/au-asic-extract/${sub}/${nni}`, o), true);
+    if (!nni) throw new Error(`Usage: milypay company-extract ${sub} <nni>`);
+    print(await getJson(`/au-company-extract/${sub}/${nni}`, o), true);
     return;
   }
   if (sub === "purchase" || sub === "buy") {
     const nni = digitsOnly(pos[0] || "");
-    if (!nni) throw new Error("Usage: milypay asic purchase <nni> [--kind company|business] [--type current|historical]");
+    if (!nni) throw new Error("Usage: milypay company-extract purchase <nni> [--kind company|business] [--type current|historical]");
     const kind = (flagValue(tail, "--kind") || "company").toLowerCase();
     const type = (flagValue(tail, "--type") || "current").toLowerCase();
-    print(await postJson(`/au-asic-extract/purchase`, { nni, kind, type }, o), true);
+    print(await postJson(`/au-company-extract/purchase`, { nni, kind, type }, o), true);
     return;
   }
   if (sub === "status" || sub === "extract" || sub === "download") {
     const id = digitsOnly(pos[0] || "");
     const token = flagValue(tail, "--token") || process.env.MILYPAY_EXTRACT_TOKEN;
     if (!id || !token) {
-      throw new Error(`Usage: milypay asic ${sub} <extractId> --token <buyer token from purchase>`);
+      throw new Error(`Usage: milypay company-extract ${sub} <extractId> --token <buyer token from purchase>`);
     }
     const qs = new URLSearchParams({ token });
     if (sub === "status") {
-      print(await getJson(`/au-asic-extract/status/${id}?${qs}`, o), true);
+      print(await getJson(`/au-company-extract/status/${id}?${qs}`, o), true);
       return;
     }
     const out = flagValue(tail, "--out");
     if (tail.includes("--pdf") || out) qs.set("pdf", "1");
-    const data = (await getJson(`/au-asic-extract/extract/${id}?${qs}`, o)) as Record<string, unknown>;
+    const data = (await getJson(`/au-company-extract/extract/${id}?${qs}`, o)) as Record<string, unknown>;
     if (out && typeof data.pdfBase64 === "string") {
       writeFileSync(out, Buffer.from(data.pdfBase64, "base64"));
       delete data.pdfBase64;
@@ -366,7 +274,7 @@ async function cmdAsic(rest: string[], args: Args) {
     print(data, true);
     return;
   }
-  throw new Error("Usage: milypay asic [search|company|business|purchase|status|extract] …");
+  throw new Error("Usage: milypay company-extract [search|company|business|purchase|status|extract] …");
 }
 
 async function cmdRing(rest: string[], args: Args) {
@@ -426,17 +334,15 @@ async function main() {
     print(VERSION, false);
     return;
   }
-  if (args.help || args._.length === 0) {
-    process.stdout.write(usage() + "\n");
+  const helpText = resolveHelp(args, VERSION);
+  if (helpText !== null) {
+    process.stdout.write(helpText + "\n");
     return;
   }
 
   const [cmd, ...rest] = args._;
 
   switch (cmd) {
-    case "help":
-      process.stdout.write(usage() + "\n");
-      break;
     case "services":
     case "ls":
     case "list":
@@ -466,6 +372,15 @@ async function main() {
     case "company":
       if (!rest[0]) throw new Error("company <acn|name>");
       await cmdCompany(rest.join(" "), args);
+      break;
+    case "deregistered":
+      if (!rest[0]) throw new Error("deregistered <name>");
+      print(await getJson(deregisteredPath(rest.join(" ")), clientOpts(args)), true);
+      break;
+    case "business-names":
+    case "bn":
+      if (!rest[0]) throw new Error("business-names [registered|cancelled] <abn|name>");
+      print(await getJson(businessNamesPath(rest), clientOpts(args)), true);
       break;
     case "company-report":
     case "extract":
@@ -752,9 +667,10 @@ async function main() {
       print(await getJson(`/stats`, clientOpts(args)), true);
       break;
 
+    case "company-extract":
     case "asic":
     case "asic-extract": {
-      await cmdAsic(args._.slice(1), args);
+      await cmdCompanyExtract(args._.slice(1), args);
       break;
     }
 
@@ -816,11 +732,11 @@ async function main() {
     }
 
         default:
-      throw new Error(`Unknown command: ${cmd}\n\n${usage()}`);
+      throw new Error(`Unknown command: ${cmd}\n\n${usage(VERSION)}`);
   }
 }
 
 main().catch((e) => {
-  process.stderr.write(`Error: ${(e as Error).message}\n`);
+  process.stderr.write(`${formatCliError(e)}\n`);
   process.exit(1);
 });

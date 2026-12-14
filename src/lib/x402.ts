@@ -54,6 +54,7 @@ import {
   basePayTo,
   eip2612GasSponsoringExtension,
 } from "./base";
+import { solanaAssets, solanaNetwork } from "./settlement-rails";
 import { hasMppCredential, mppCharge, mppEnabled, mppStatus } from "./mpp";
 import { bazaarResourceMeta, bazaarResourceUrl, buildBazaarExtension } from "./bazaar";
 import {
@@ -84,20 +85,7 @@ import {
 } from "./x402-protocol";
 
 const FACILITATOR = process.env.PAYAI_FACILITATOR || "https://facilitator.payai.network";
-const SOLANA_NETWORK =
-  process.env.X402_NETWORK || "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp";
-
-// Solana mainnet mints
-const USDC_MINT =
-  process.env.USDC_MINT || "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-const USDT_MINT =
-  process.env.USDT_MINT || "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB";
-const AUDD_MINT =
-  process.env.AUDD_MINT || "AUDDttiEpCydTm7joUMbYddm72jAWXZnCpPZtDoxqBSw";
-const AUDM_MINT =
-  process.env.AUDM_MINT || "CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi";
-const DAUD_MINT =
-  process.env.DAUD_MINT || "F7FiKutfrMMXd8Zw5ysZsfx5v4aBHffWc4EhRZE8NHiF";
+const SOLANA_NETWORK = solanaNetwork();
 
 /** One accept option in a multi-network 402 challenge. */
 type AcceptedAsset = {
@@ -142,15 +130,7 @@ function acceptedAssets(feePayer: string): AcceptedAsset[] {
   const out: AcceptedAsset[] = [];
 
   if (solPayTo) {
-    const sol: Array<{ mint: string; symbol: string; decimals: number }> = [
-      { mint: USDC_MINT, symbol: "USDC", decimals: 6 },
-      { mint: USDT_MINT, symbol: "USDT", decimals: 6 },
-      { mint: AUDD_MINT, symbol: "AUDD", decimals: 6 },
-      { mint: AUDM_MINT, symbol: "AUDM", decimals: 6 },
-      { mint: DAUD_MINT, symbol: "dAUD", decimals: 9 },
-    ];
-    for (const a of sol) {
-      if (!a.mint) continue;
+    for (const a of solanaAssets()) {
       out.push({
         network: SOLANA_NETWORK,
         mint: a.mint,
@@ -244,7 +224,16 @@ function challenge(req: Request, price: string, description: string, feePayer: s
       ...bazaar,
       // Base AUDM pays via Permit2; this lets @x402/evm clients sign a gasless EIP-2612 permit.
       ...(baseNeedsPermit2Sponsoring() ? eip2612GasSponsoringExtension() : {}),
-      milypayFunding: funding,
+      milypayFunding: {
+        // x402 v2 extensions must have `info`; PayAI /verify rejects the payload otherwise
+        // ("Extension 'milypayFunding' missing required 'info' property").
+        info: {
+          description:
+            "How to fund a wallet before settling this 402. Wallet funding does not settle x402.",
+          version: "1",
+          ...funding,
+        },
+      },
     },
   };
 }
@@ -390,7 +379,7 @@ export interface GateOptions {
 /**
  * Wrap a route handler with the payment gate.
  * - Free demo host: throttle only
- * - Paid host: MPP (Tempo) when client speaks MPP / ?rail=mpp, else x402 (Solana)
+ * - Paid host: MPP (Tempo) when client speaks MPP / ?rail=mpp, else x402 (Solana and Base)
  */
 export async function withX402(
   req: Request,
@@ -450,7 +439,7 @@ export async function withX402(
     }
   }
 
-  // --- x402 (Solana) rail ---
+  // --- x402 (Solana + Base) rail ---
   if (!enabled()) {
     // MPP-only deployment without x402
     if (mppEnabled()) {

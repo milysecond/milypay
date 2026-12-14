@@ -16,6 +16,7 @@ import { getJson, postJson, type ClientOptions, type HostMode } from "./client.j
 import { DOCS, SERVICES } from "./services.js";
 import { loadWallet } from "./wallet.js";
 import { choosePayNetwork, loadEvmWallet } from "./evm.js";
+import { formatCliError } from "./errors.js";
 
 import { VERSION } from "./version.js";
 import { ringBalance, ringShield, ringStatus, ringUnshield } from "./ring.js";
@@ -56,10 +57,9 @@ function ok(data: unknown) {
 }
 
 function fail(err: unknown) {
-  const msg = err instanceof Error ? err.message : String(err);
   return {
     isError: true as const,
-    content: [{ type: "text" as const, text: msg }],
+    content: [{ type: "text" as const, text: formatCliError(err) }],
   };
 }
 
@@ -68,6 +68,24 @@ async function runJson(path: string) {
     return ok(await getJson(path, opts()));
   } catch (e) {
     return fail(e);
+  }
+}
+
+
+/** Public tool plus hidden aliases. Aliases stay callable; `enabled: false` hides them from tools/list when the SDK supports it. */
+function registerToolWithAliases(
+  server: McpServer,
+  name: string,
+  aliases: string[],
+  config: Parameters<McpServer["registerTool"]>[1],
+  handler: Parameters<McpServer["registerTool"]>[2],
+) {
+  server.registerTool(name, config, handler);
+  const tools = (server as unknown as { _registeredTools?: Record<string, { enabled?: boolean }> })
+    ._registeredTools;
+  for (const alias of aliases) {
+    server.registerTool(alias, config, handler);
+    if (tools?.[alias]) tools[alias].enabled = false;
   }
 }
 
@@ -173,9 +191,9 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "lookup_company",
     {
-      title: "Lookup ASIC company by ACN",
+      title: "Lookup Australian company by ACN",
       description:
-        "ASIC company register (open data): status, type, class, registration dates, former names.",
+        "Australian company record by ACN: status, deregistration date, type, class, former names, business names held, change history.",
       inputSchema: {
         acn: z.string().describe("9-digit ACN"),
       },
@@ -190,26 +208,94 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "search_company",
     {
-      title: "Search ASIC companies",
-      description: "ASIC company name search across current and former names (open data).",
+      title: "Search Australian companies",
+      description: "Company name search across current and former names. status filters registered or deregistered.",
       inputSchema: {
         name: z.string().describe("Company name"),
-        limit: z.number().int().min(1).max(50).optional(),
+        status: z.enum(["all", "registered", "deregistered"]).optional(),
+        limit: z.number().int().min(1).max(25).optional(),
       },
     },
-    async ({ name, limit }) => {
+    async ({ name, status, limit }) => {
       const q = new URLSearchParams({ name });
+      if (status) q.set("status", status);
       if (limit) q.set("limit", String(limit));
       return runJson(`/au-company/search?${q}`);
     },
   );
 
   server.registerTool(
+    "lookup_company_abn",
+    {
+      title: "Lookup Australian company by ABN",
+      description:
+        "Australian company record by ABN: status, deregistration date, former names, business names held, change history.",
+      inputSchema: { abn: z.string().describe("11-digit ABN") },
+    },
+    async ({ abn }) => {
+      const a = digits(abn);
+      if (a.length !== 11) return fail("ABN must be 11 digits");
+      return runJson(`/au-company/abn/${a}`);
+    },
+  );
+
+  server.registerTool(
+    "search_deregistered_companies",
+    {
+      title: "Search deregistered Australian companies",
+      description: "Deregistered companies by name, with deregistration dates (roughly the last 12 months).",
+      inputSchema: {
+        q: z.string().min(2).describe("Company name"),
+        limit: z.number().int().min(1).max(25).optional(),
+      },
+    },
+    async ({ q, limit }) => {
+      const qs = new URLSearchParams({ q });
+      if (limit) qs.set("limit", String(limit));
+      return runJson(`/au-company/deregistered?${qs}`);
+    },
+  );
+
+  server.registerTool(
+    "search_business_names",
+    {
+      title: "Search Australian business names",
+      description:
+        "Business-name search: status, registration and cancellation dates, previous state, holder ABN.",
+      inputSchema: {
+        q: z.string().min(2).describe("Business name"),
+        status: z.enum(["all", "registered", "cancelled"]).optional(),
+        limit: z.number().int().min(1).max(25).optional(),
+      },
+    },
+    async ({ q, status, limit }) => {
+      const qs = new URLSearchParams({ q });
+      if (status) qs.set("status", status);
+      if (limit) qs.set("limit", String(limit));
+      return runJson(`/au-company/business-names/search?${qs}`);
+    },
+  );
+
+  server.registerTool(
+    "business_names_by_abn",
+    {
+      title: "Business names held by an ABN",
+      description: "Every business name registered to an ABN, with status and dates.",
+      inputSchema: { abn: z.string().describe("11-digit ABN") },
+    },
+    async ({ abn }) => {
+      const a = digits(abn);
+      if (a.length !== 11) return fail("ABN must be 11 digits");
+      return runJson(`/au-business-names/${a}`);
+    },
+  );
+
+  server.registerTool(
     "company_report",
     {
-      title: "Official ASIC company extract",
+      title: "Official Australian company extract",
       description:
-        "Paid DSP ASIC extract (directors, office, share capital). ~$12 AUD on paid API. Demo host may return sandbox.",
+        "Paid official Australian company extract (directors, office, share capital). ~$12 AUD on paid API. Demo host may return sandbox.",
       inputSchema: {
         acn: z.string().describe("9-digit ACN"),
       },
@@ -267,7 +353,7 @@ export async function startMcpServer(): Promise<void> {
     "lookup_super",
     {
       title: "Lookup super fund",
-      description: "ATO Super Fund Lookup by ABN: fund name, status, type, USIs.",
+      description: "Australian super fund lookup by ABN: fund name, status, type, USIs.",
       inputSchema: {
         abn: z.string().describe("11-digit fund ABN"),
       },
@@ -343,7 +429,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "postage",
     {
-      title: "Australia Post rates",
+      title: "Postage rates",
       description:
         "Domestic parcel rates (--from/--to/--weight + dimensions) or international (--country/--weight).",
       inputSchema: {
@@ -655,7 +741,7 @@ export async function startMcpServer(): Promise<void> {
     "rides_quote",
       {
         description:
-          "Ride PRICE estimates only (no booking). start/end lat/lng. Returns product prices and surge.",
+          "Ride-hail price estimates only (no booking). start/end lat/lng. Returns product prices and surge.",
         inputSchema: {
           start_lat: z.number(),
           start_lng: z.number(),
@@ -679,7 +765,7 @@ export async function startMcpServer(): Promise<void> {
     server.registerTool(
       "rides_eta",
       {
-        description: "Pickup ETA estimates only (no booking).",
+        description: "Ride-hail pickup ETA estimates only (no booking).",
         inputSchema: {
           start_lat: z.number(),
           start_lng: z.number(),
@@ -699,7 +785,7 @@ export async function startMcpServer(): Promise<void> {
     server.registerTool(
       "rides_products",
       {
-        description: "Ride products available at a lat/lng (no booking).",
+        description: "Ride-hail products available at a lat/lng (no booking).",
         inputSchema: { lat: z.number(), lng: z.number() },
       },
       async ({ lat, lng }) =>
@@ -722,7 +808,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_company_name",
     {
-      description: "ASIC company name availability.",
+      description: "Company name availability.",
       inputSchema: { name: z.string() },
     },
     async ({ name }) => runJson(`/au-check/company-name?name=${encodeURIComponent(name)}`),
@@ -751,16 +837,16 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_email",
     {
-      description: "Email format, MX, and deliverability.",
+      description: "Email format/MX/deliverability.",
       inputSchema: { email: z.string() },
     },
     async ({ email }) => runJson(`/au-check/email?email=${encodeURIComponent(email)}`),
   );
 
-  // --- Checkify extras (all /au-check routes) ---
+  // --- Verification checks (all /au-check routes) ---
   server.registerTool(
     "check_catalogue",
-    { description: "Extra checks catalogue (postcode, reverse geo, names, sanctions, checksums).", inputSchema: {} },
+    { description: "Verification-checks catalogue (postcode, reverse geo, names, sanctions, checksums).", inputSchema: {} },
     async () => runJson(`/au-check`),
   );
   server.registerTool(
@@ -784,13 +870,13 @@ export async function startMcpServer(): Promise<void> {
   );
   server.registerTool(
     "check_business_name",
-    { description: "ASIC business name availability.", inputSchema: { name: z.string() } },
+    { description: "Business name availability.", inputSchema: { name: z.string() } },
     async ({ name }) => runJson(`/au-check/business-name?${new URLSearchParams({ name })}`),
   );
   server.registerTool(
     "check_director_id",
     {
-      description: "Director ID checksum (15 digits). Structural validity only, not a live ABRS lookup.",
+      description: "Director ID checksum (15 digits). Structural validity only, not a live registry lookup.",
       inputSchema: { id: z.string() },
     },
     async ({ id }) => runJson(`/au-check/director-id?${new URLSearchParams({ id })}`),
@@ -798,47 +884,57 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
     "check_tfn",
     {
-      description: "TFN checksum. Structural validity only, not a live ATO lookup.",
+      description: "TFN checksum. Structural validity only, not a live registry lookup.",
       inputSchema: { tfn: z.string() },
     },
     async ({ tfn }) => runJson(`/au-check/tfn?${new URLSearchParams({ tfn })}`),
   );
 
-  // --- ASIC extracts (Acceleon, UAT test mode) ---
-  server.registerTool(
-    "asic_extract_catalogue",
-    { description: "ASIC extract catalogue and prices (UAT test mode; extract body is dummy data).", inputSchema: {} },
-    async () => runJson(`/au-asic-extract`),
+  // --- Company extracts (test mode) ---
+  registerToolWithAliases(
+    server,
+    "company_extract_catalogue",
+    ["asic_extract_catalogue"],
+    { description: "Company extract catalogue and prices (test mode).", inputSchema: {} },
+    async () => runJson(`/au-company-extract`),
   );
-  server.registerTool(
-    "asic_extract_search",
+  registerToolWithAliases(
+    server,
+    "company_extract_search",
+    ["asic_extract_search"],
     {
-      description: "ASIC organisation name search (UAT test mode). Returns NNIs for details/purchase.",
+      description: "Organisation name search (test mode). Returns NNIs for details/purchase.",
       inputSchema: { name: z.string().describe("Organisation name, e.g. milysec") },
     },
-    async ({ name }) => runJson(`/au-asic-extract/search?${new URLSearchParams({ name })}`),
+    async ({ name }) => runJson(`/au-company-extract/search?${new URLSearchParams({ name })}`),
   );
-  server.registerTool(
-    "asic_extract_company",
+  registerToolWithAliases(
+    server,
+    "company_extract_company",
+    ["asic_extract_company"],
     {
-      description: "ASIC company details + canPurchase flags by NNI (ACN for companies).",
+      description: "Company details + canPurchase flags by NNI (ACN for companies).",
       inputSchema: { nni: z.string().describe("NNI / ACN, e.g. 695484756") },
     },
-    async ({ nni }) => runJson(`/au-asic-extract/company/${digits(nni)}`),
+    async ({ nni }) => runJson(`/au-company-extract/company/${digits(nni)}`),
   );
-  server.registerTool(
-    "asic_extract_business",
+  registerToolWithAliases(
+    server,
+    "company_extract_business",
+    ["asic_extract_business"],
     {
-      description: "ASIC business name details by NNI.",
+      description: "Business name details by NNI.",
       inputSchema: { nni: z.string() },
     },
-    async ({ nni }) => runJson(`/au-asic-extract/business/${digits(nni)}`),
+    async ({ nni }) => runJson(`/au-company-extract/business/${digits(nni)}`),
   );
-  server.registerTool(
-    "asic_extract_purchase",
+  registerToolWithAliases(
+    server,
+    "company_extract_purchase",
+    ["asic_extract_purchase"],
     {
       description:
-        "Buy an ASIC extract (POST, always paid via x402: 0.10 current / 0.20 historical in UAT test mode). Returns extractId + buyer token. Needs a wallet (MILYPAY_PRIVATE_KEY).",
+        "Buy a company extract (POST, always paid via x402: 0.10 current / 0.20 historical in test mode). Returns extractId + buyer token. Needs a wallet (MILYPAY_PRIVATE_KEY).",
       inputSchema: {
         nni: z.string(),
         kind: z.enum(["company", "business"]).optional(),
@@ -849,7 +945,7 @@ export async function startMcpServer(): Promise<void> {
       try {
         return ok(
           await postJson(
-            `/au-asic-extract/purchase`,
+            `/au-company-extract/purchase`,
             { nni: digits(nni), kind: kind || "company", type: type || "current" },
             opts(),
           ),
@@ -859,16 +955,20 @@ export async function startMcpServer(): Promise<void> {
       }
     },
   );
-  server.registerTool(
-    "asic_extract_status",
+  registerToolWithAliases(
+    server,
+    "company_extract_status",
+    ["asic_extract_status"],
     {
       description: "Extract status by extractId (buyer token from the purchase response required).",
       inputSchema: { id: z.string(), token: z.string() },
     },
-    async ({ id, token }) => runJson(`/au-asic-extract/status/${digits(id)}?${new URLSearchParams({ token })}`),
+    async ({ id, token }) => runJson(`/au-company-extract/status/${digits(id)}?${new URLSearchParams({ token })}`),
   );
-  server.registerTool(
-    "asic_extract_download",
+  registerToolWithAliases(
+    server,
+    "company_extract_download",
+    ["asic_extract_download"],
     {
       description: "Download a purchased extract as JSON (pdf=true adds pdfBase64). Buyer token required.",
       inputSchema: { id: z.string(), token: z.string(), pdf: z.boolean().optional() },
@@ -876,7 +976,7 @@ export async function startMcpServer(): Promise<void> {
     async ({ id, token, pdf }) => {
       const qs = new URLSearchParams({ token });
       if (pdf) qs.set("pdf", "1");
-      return runJson(`/au-asic-extract/extract/${digits(id)}?${qs}`);
+      return runJson(`/au-company-extract/extract/${digits(id)}?${qs}`);
     },
   );
 
@@ -888,12 +988,12 @@ export async function startMcpServer(): Promise<void> {
   );
   server.registerTool(
     "rides_catalogue",
-    { description: "Rides catalogue (quote only, no booking).", inputSchema: {} },
+    { description: "Rides catalogue (quote-only, no booking).", inputSchema: {} },
     async () => runJson(`/au-rides`),
   );
   server.registerTool(
     "domains_catalogue",
-    { description: "Domain catalogue.", inputSchema: {} },
+    { description: "Domain catalogue (x402 register proxy).", inputSchema: {} },
     async () => runJson(`/domains`),
   );
   server.registerTool(

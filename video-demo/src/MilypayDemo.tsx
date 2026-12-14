@@ -277,7 +277,7 @@ function ServicesGrid() {
   const op = fade(frame, 0, 12) * fadeOut(frame, 150, 170);
   const services = [
     { name: "ABN / business", price: "$0.002", path: "au-business" },
-    { name: "ASIC company", price: "$0.002", path: "au-company" },
+    { name: "Company register", price: "$0.002", path: "au-company" },
     { name: "Address / G-NAF", price: "$0.004", path: "au-address" },
     { name: "Super funds", price: "$0.002", path: "au-super" },
     { name: "Weather", price: "$0.001", path: "au-weather" },

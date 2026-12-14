@@ -7,7 +7,7 @@
 //   - ATO Super Fund Lookup             -> au-super
 //
 // Business API is reserved for:
-//   - Official ASIC company extracts (directors, office, share capital, charges)
+//   - Official Australian company extracts (directors, office, share capital, charges)
 //
 // Environments:
 //   live  - bapi_sk_live_* + /api/v2/      (production agents on api.milypay.xyz)

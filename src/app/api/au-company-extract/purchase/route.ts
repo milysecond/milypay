@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 type Body = { nni?: string; acn?: string; kind?: string; type?: string; notes?: string };
 
 /**
- * Buy an ASIC extract (Acceleon UAT test mode). Always paid via x402.
+ * Buy a company extract (test mode). Always paid via x402.
  * Body: { nni, kind: "company"|"business", type: "current"|"historical", notes? }
  * Returns the extract ID plus a signed buyer token for status + download.
  * The handler runs after x402 /verify; if the upstream purchase fails the
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     req,
     {
       price,
-      description: `ASIC ${kind} extract ${type} (UAT test) ${nni}`,
+      description: `Company extract ${kind} ${type} (test) ${nni}`,
       alwaysPaid: true,
     },
     async () => {
@@ -60,9 +60,9 @@ export async function POST(req: Request) {
             type: isCurrent ? "current" : "current+historical",
             token,
             tokenExpiresAt: expiresAt,
-            statusUrl: `/au-asic-extract/status/${extractId}?${q}`,
-            downloadUrl: `/au-asic-extract/extract/${extractId}?${q}`,
-            pdfUrl: `/au-asic-extract/extract/${extractId}?${q}&format=pdf`,
+            statusUrl: `/au-company-extract/status/${extractId}?${q}`,
+            downloadUrl: `/au-company-extract/extract/${extractId}?${q}`,
+            pdfUrl: `/au-company-extract/extract/${extractId}?${q}&format=pdf`,
             hint: "Keep the token: it is the only way to fetch this extract. Poll statusUrl every 5-10s until Complete.",
           },
           { "x-extract-id": extractId },
@@ -80,7 +80,7 @@ export async function GET() {
       error: "Use POST with JSON body",
       example: { nni: "695484756", kind: "company", type: "current" },
       prices: { current: PRICES.purchaseCurrent, historical: PRICES.purchaseHistorical },
-      docs: "https://milypay.xyz/docs#asic-extract",
+      docs: "https://milypay.xyz/docs#company-extract",
     },
     { status: 405, headers: { Allow: "POST" } },
   );

@@ -81,25 +81,28 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-business/abn/{abn}", price: "0.002", description: "Australian business by ABN (ABR)." },
   { method: "GET", path: "/au-business/acn/{acn}", price: "0.002", description: "Australian business by ACN (ABR)." },
   { method: "GET", path: "/au-business/search", price: "0.004", description: "ABN name search." },
-  { method: "GET", path: "/au-business/business-names?name={name}", price: "0", x402: false, description: "Registered business name search. Source: Australian Business Register." },
-  { method: "GET", path: "/au-company/acn/{acn}", price: "0.002", description: "ASIC company by ACN." },
-  { method: "GET", path: "/au-company/acn/{acn}/status", price: "0", x402: false, description: "Deregistered company status. Source: ASIC Company Dataset." },
-  { method: "GET", path: "/au-company/acn/{acn}/history", price: "0", x402: false, description: "Company name and status history. Source: ASIC Company Dataset." },
-  { method: "GET", path: "/au-company/search", price: "0.004", description: "ASIC company name search." },
-  { method: "GET", path: "/au-company-report", price: "12.00", description: "Official ASIC company extract." },
-  { method: "GET", path: "/au-asic-extract", price: "0", description: "ASIC extract catalogue (test mode; extract body is dummy data)." },
-  { method: "GET", path: "/au-asic-extract/search", price: "0.005", description: "ASIC organisation name search (UAT test mode)." },
-  { method: "GET", path: "/au-asic-extract/company/{nni}", price: "0.005", description: "ASIC company details + purchasable flags (UAT test mode)." },
-  { method: "GET", path: "/au-asic-extract/business/{nni}", price: "0.005", description: "ASIC business name details (UAT test mode)." },
-  { method: "POST", path: "/au-asic-extract/purchase", price: "0.10", description: "Buy ASIC extract (UAT test: 0.10 current / 0.20 historical). Returns extractId + buyer token." },
-  { method: "GET", path: "/au-asic-extract/status/{id}", price: "0", description: "Extract status (buyer token required)." },
-  { method: "GET", path: "/au-asic-extract/extract/{id}", price: "0", description: "Download extract JSON / PDF (buyer token required)." },
+  { method: "GET", path: "/au-company/acn/{acn}", price: "0.002", description: "Australian company by ACN: status, deregistration date, former names, business names, change history.", params: [{ name: "acn", in: "path", required: true, schema: { type: "string", pattern: "^[0-9 ]{9,11}$" }, description: "9-digit ACN; spaces allowed. Bad check digit returns 400 before payment." }] },
+  { method: "GET", path: "/au-company/abn/{abn}", price: "0.002", description: "Australian company by ABN.", params: [{ name: "abn", in: "path", required: true, schema: { type: "string", pattern: "^[0-9 ]{11,14}$" }, description: "11-digit ABN; spaces allowed. Bad checksum returns 400 before payment." }] },
+  { method: "GET", path: "/au-company/search?name={name}&status={status}&limit={limit}", price: "0.004", description: "Company name search (current and former names).", params: [{ name: "name", in: "query", required: true, schema: { type: "string", minLength: 2 } }, { name: "status", in: "query", required: false, schema: { type: "string", enum: ["all", "registered", "deregistered"], default: "all" } }] },
+  { method: "GET", path: "/au-company/deregistered?q={q}&limit={limit}", price: "0.004", description: "Deregistered companies by name.", params: [{ name: "q", in: "query", required: true, schema: { type: "string", minLength: 2 } }] },
+  { method: "GET", path: "/au-company/business-names/search?q={q}&status={status}&limit={limit}", price: "0.004", description: "Australian business-name search.", params: [{ name: "q", in: "query", required: true, schema: { type: "string", minLength: 2 } }, { name: "status", in: "query", required: false, schema: { type: "string", enum: ["all", "registered", "cancelled"], default: "all" } }] },
+  { method: "GET", path: "/au-business-names/{abn}", price: "0.002", description: "Business names held by an ABN." },
+  { method: "GET", path: "/au-company", price: "0", description: "Free company-data catalogue." },
+  { method: "GET", path: "/au-company/sample", price: "0", description: "Free company-data sample responses." },
+  { method: "GET", path: "/au-company-report", price: "12.00", description: "Official Australian company extract." },
+  { method: "GET", path: "/au-company-extract", price: "0", description: "Company extract catalogue (test mode)." },
+  { method: "GET", path: "/au-company-extract/search", price: "0.005", description: "Organisation name search (test mode)." },
+  { method: "GET", path: "/au-company-extract/company/{nni}", price: "0.005", description: "Company details + purchasable flags (test mode)." },
+  { method: "GET", path: "/au-company-extract/business/{nni}", price: "0.005", description: "Business name details (test mode)." },
+  { method: "POST", path: "/au-company-extract/purchase", price: "0.10", description: "Buy a company extract (test: 0.10 current / 0.20 historical). Returns extractId + buyer token." },
+  { method: "GET", path: "/au-company-extract/status/{id}", price: "0", description: "Extract status (buyer token required)." },
+  { method: "GET", path: "/au-company-extract/extract/{id}", price: "0", description: "Download extract JSON / PDF (buyer token required)." },
   { method: "GET", path: "/au-address/validate", price: "0.004", description: "Validate Australian address (G-NAF)." },
   { method: "GET", path: "/au-address/search", price: "0.004", description: "Address autocomplete (G-NAF)." },
   { method: "GET", path: "/au-address/geocode", price: "0.004", description: "Geocode Australian address." },
-  { method: "GET", path: "/au-super/abn/{abn}", price: "0.002", description: "Super fund by ABN (ATO)." },
+  { method: "GET", path: "/au-super/abn/{abn}", price: "0.002", description: "Super fund by ABN." },
   { method: "GET", path: "/au-weather", price: "0.001", description: "Weather for AU address or lat/lng." },
-  { method: "GET", path: "/au-postage", price: "0.002", description: "Australia Post parcel rates." },
+  { method: "GET", path: "/au-postage", price: "0.002", description: "Parcel rates and service options." },
   { method: "GET", path: "/au-bsb/{bsb}", price: "0.002", description: "BSB lookup (AusPayNet)." },
   { method: "GET", path: "/au-bsb/search", price: "0.004", description: "Search BSBs." },
   { method: "GET", path: "/au-abs/dataflows", price: "0.002", description: "Search ABS dataflows." },
@@ -115,7 +118,7 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-transit/{region}/trip-updates", price: "0.003", description: "Trip updates GTFS-RT.", params: [TRANSIT_REGION, TRANSIT_MODE, TRANSIT_ROUTE, TRANSIT_STOP, transitLimit(40, 150)] },
   { method: "GET", path: "/au-transit/{region}/alerts", price: "0.002", description: "Service alerts.", params: [TRANSIT_REGION, TRANSIT_MODE, TRANSIT_ROUTE, transitLimit(30, 100)] },
   { method: "GET", path: "/au-transit/{region}/summary", price: "0.002", description: "Region feed summary.", params: [TRANSIT_REGION, TRANSIT_SUMMARY_MODE] },
-  { method: "GET", path: "/au-check", price: "0.001", description: "Extra checks catalogue." },
+  { method: "GET", path: "/au-check", price: "0.001", description: "Verification-checks catalogue." },
   { method: "GET", path: "/au-check/postcode", price: "0.01", description: "Suburbs in a postcode." },
   { method: "GET", path: "/au-check/reverse", price: "0.01", description: "Reverse geocode." },
   { method: "GET", path: "/au-check/suburb", price: "0.005", description: "Suburb autocomplete." },
@@ -129,9 +132,9 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-phone", price: "0.05", description: "Phone line intel." },
   { method: "GET", path: "/au-phone/{e164}", price: "0.05", description: "Phone line intel by path." },
   { method: "GET", path: "/au-rides", price: "0.001", description: "Rides catalogue (quote-only)." },
-  { method: "GET", path: "/au-rides/quote", price: "0.01", description: "Ride price estimates.", params: [coord("start_lat"), coord("start_lng"), coord("end_lat"), coord("end_lng"), { name: "seat_count", in: "query", required: false, schema: { type: "integer", minimum: 1 }, description: "Number of seats." }] },
-  { method: "GET", path: "/au-rides/eta", price: "0.01", description: "Pickup ETAs.", params: [coord("start_lat"), coord("start_lng"), { name: "product_id", in: "query", required: false, schema: { type: "string" }, description: "Limit to one product id (from /au-rides/products)." }] },
-  { method: "GET", path: "/au-rides/products", price: "0.005", description: "Ride products at a point.", params: [coord("lat"), coord("lng")] },
+  { method: "GET", path: "/au-rides/quote", price: "0.01", description: "Ride-hail price estimates.", params: [coord("start_lat"), coord("start_lng"), coord("end_lat"), coord("end_lng"), { name: "seat_count", in: "query", required: false, schema: { type: "integer", minimum: 1 }, description: "Number of seats." }] },
+  { method: "GET", path: "/au-rides/eta", price: "0.01", description: "Ride-hail pickup ETAs.", params: [coord("start_lat"), coord("start_lng"), { name: "product_id", in: "query", required: false, schema: { type: "string" }, description: "Limit to one product id (from /au-rides/products)." }] },
+  { method: "GET", path: "/au-rides/products", price: "0.005", description: "Ride-hail products at a point.", params: [coord("lat"), coord("lng")] },
   { method: "GET", path: "/domains", price: "0.001", description: "Domain catalogue." },
   { method: "GET", path: "/domains/check", price: "0.01", description: "Domain availability." },
   { method: "GET", path: "/domains/quote", price: "0.01", description: "Domain register quote." },
@@ -199,9 +202,42 @@ function applyPlateDocs(paths: Record<string, Record<string, unknown>>) {
   responses["503"] = { description: "Upstream rate-limited or cooling off; retry after retry-after seconds. Not settled." };
 }
 
+const COMPANY_DATA_PATHS = [
+  "/au-company/acn/{acn}",
+  "/au-company/abn/{abn}",
+  "/au-company/search",
+  "/au-company/deregistered",
+  "/au-company/business-names/search",
+  "/au-business-names/{abn}",
+  "/au-company/sample",
+  "/au-company",
+];
+
+function applyCompanyDataDocs(paths: Record<string, Record<string, unknown>>) {
+  for (const p of COMPANY_DATA_PATHS) {
+    const op = paths[p]?.get as Record<string, unknown> | undefined;
+    if (!op) continue;
+    const responses = op.responses as Record<string, unknown>;
+    responses["200"] = {
+      description: "Success. Every body carries attribution (string), licence ({ name, url, terms, datasets[] }) and asAt (data date). Reuse terms: https://milypay.xyz/terms#data-licences",
+      content: { "application/json": { schema: { type: "object", required: ["attribution", "licence"], additionalProperties: true } } },
+    };
+    if (p === "/au-company" || p === "/au-company/sample") {
+      delete responses["402"];
+      op.description = `${op.summary as string} Free; no payment.`;
+      continue;
+    }
+    responses["400"] = { description: "Invalid ACN/ABN (format or checksum), empty query or bad status filter. Returned before any payment challenge." };
+    responses["404"] = { description: "Not in the current snapshot. Not settled." };
+    responses["503"] = { description: "Data store unavailable. Not settled." };
+  }
+}
+
 function applyStatusCompat(paths: Record<string, Record<string, unknown>>) {
   const op = paths["/status"]?.get as { responses?: Record<string, unknown> } | undefined;
-  const ok = op?.responses?.["200"] as { content?: { "application/json"?: { schema?: unknown } } } | undefined;
+  const ok = op?.responses?.["200"] as {
+    content?: { "application/json"?: { schema?: unknown } };
+  } | undefined;
   const json = ok?.content?.["application/json"];
   if (json) json.schema = { $ref: "#/components/schemas/Status" };
 }
@@ -297,6 +333,7 @@ export function buildOpenApi() {
     };
   }
   applyPlateDocs(paths);
+  applyCompanyDataDocs(paths);
   applyStatusCompat(paths);
 
   return {
@@ -306,7 +343,7 @@ export function buildOpenApi() {
       version: "1.0.0",
       summary: "Australian data for AI agents over x402",
       description:
-        "Milypay is the x402 service provider for the Australian market. Pay-per-call ABR, ASIC, G-NAF, ABS, transit, energy, and more. Prices are AUD inclusive of GST. No API keys. Docs: https://milypay.xyz/agents.md",
+        "Milypay is the x402 service provider for the Australian market. Pay-per-call Australian business, company and business-name data, G-NAF, ABS, transit, energy, and more. Prices are AUD inclusive of GST. Settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys. Docs: https://milypay.xyz/agents.md",
       contact: {
         name: "Milysec",
         url: "https://milysec.com",
@@ -346,7 +383,7 @@ export function buildOpenApi() {
           in: "header",
           name: "PAYMENT-SIGNATURE",
           description:
-            "x402 v2 payment proof (PAYMENT-SIGNATURE) after HTTP 402. v1 clients may send the same base64 payload in X-PAYMENT. See https://x402.org and https://milypay.xyz/.well-known/x402",
+            "x402 v2 payment proof (PAYMENT-SIGNATURE) after HTTP 402. v1 clients may send the same base64 payload in X-PAYMENT. Scheme exact, or private-exact in beta (https://milypay.xyz/docs/ring). See https://x402.org and https://milypay.xyz/.well-known/x402",
         },
       },
     },

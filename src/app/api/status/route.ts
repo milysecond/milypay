@@ -30,7 +30,7 @@ const SERVICES = [
   "au-phone",
   "au-rides",
   "au-check",
-  "au-asic-extract",
+  "au-company-extract",
   "domains",
   "markets",
 ] as const;

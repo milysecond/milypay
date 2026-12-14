@@ -8,19 +8,13 @@ import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
 
-const ATTRIBUTION =
-  "Source: ASIC company extract (official product, not the free ASIC Company Dataset)";
-
-function clientExtractError(message: string, fallback: string): string {
-  if (/business\s*api|businessapi|bapi_|acceleon/i.test(message)) return fallback;
-  return message;
-}
+const ATTRIBUTION = "Source: official company extract ordered via DSP";
 
 // Live retail price on api.milypay.xyz. Website demos use sandbox (free, throttled).
 const PRICE = "12.00";
 
 /**
- * Official ASIC company extract.
+ * Official Australian company extract.
  *
  * Host routing:
  *   milypay.xyz / www / demo  -> Business API test keys (sandbox), free + throttled
@@ -37,7 +31,7 @@ async function handle(req: Request, acn: string, extractType?: string) {
     req,
     {
       price: PRICE,
-      description: `ASIC company extract for ACN ${acn}${isDemo ? " (sandbox demo)" : ""}`,
+      description: `Australian company extract for ACN ${acn}${isDemo ? " (sandbox demo)" : ""}`,
       // Only charge on the API host / live path. Website demos use free sandbox.
       alwaysPaid: !isDemo,
     },
@@ -56,14 +50,14 @@ async function handle(req: Request, acn: string, extractType?: string) {
           {
             ...extract,
             attribution: isDemo
-              ? `${ATTRIBUTION} [sandbox demo - not a live ASIC extract]`
+              ? `${ATTRIBUTION} [sandbox demo - not a live company extract]`
               : ATTRIBUTION,
           },
           {
             headers: {
               "Cache-Control": "private, no-store",
               "x-data-source": isDemo ? `${ATTRIBUTION} (sandbox)` : ATTRIBUTION,
-              "x-extract-environment": environment,
+              "x-bapi-environment": environment,
             },
           },
         );
@@ -72,36 +66,28 @@ async function handle(req: Request, acn: string, extractType?: string) {
           if (e.needsPaymentMethod) {
             return NextResponse.json(
               {
-                error: "Live extracts are temporarily unavailable",
+                error: "Upstream Business API account requires a saved payment method",
                 code: "upstream_payment_method_required",
-                hint: "Website demos use the sandbox automatically.",
+                hint: "Live extracts need a card on businessapi.com.au. Website demos use sandbox automatically.",
               },
               { status: 503 },
             );
           }
           if (e.status === 400 || e.status === 422) {
             return NextResponse.json(
-              { error: clientExtractError(e.message, "The extract request was rejected"), code: e.code },
+              { error: e.message, code: e.code, details: e.body },
               { status: 400 },
             );
           }
           if (e.status === 404) {
-            return NextResponse.json(
-              { error: clientExtractError(e.message, "Company extract not found"), code: e.code },
-              { status: 404 },
-            );
+            return NextResponse.json({ error: e.message, code: e.code }, { status: 404 });
           }
-          return NextResponse.json(
-            { error: clientExtractError(e.message, "Company extract is temporarily unavailable"), code: e.code },
-            { status: 502 },
-          );
+          return NextResponse.json({ error: e.message, code: e.code }, { status: 502 });
         }
         const msg = e instanceof Error ? e.message : "company extract failed";
-        const missing = msg.includes("BAPI_SECRET_KEY") || msg.includes("BAPI_TEST_SECRET_KEY");
-        return NextResponse.json(
-          { error: missing ? "Company extract is not configured" : "Company extract failed" },
-          { status: missing ? 503 : 502 },
-        );
+        const status =
+          msg.includes("BAPI_SECRET_KEY") || msg.includes("BAPI_TEST_SECRET_KEY") ? 503 : 502;
+        return NextResponse.json({ error: msg }, { status });
       }
     },
   );

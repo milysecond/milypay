@@ -156,7 +156,7 @@ export default function WeatherDemo() {
               ))}
             </div>
             <p className="mt-5 text-xs text-muted">
-              Weather by Open-Meteo.com (CC BY 4.0). Australian model: BOM ACCESS-G.
+              Weather by Open-Meteo.com (CC BY 4.0).
             </p>
           </div>
         )}

@@ -92,6 +92,14 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
+            <a
+              href="https://pay.sh"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
+              pay.sh
+            </a>
             <Link href="/demo" className="ml-2 whitespace-nowrap btn-mono !py-2 !px-3.5">
               Try live
             </Link>
@@ -126,6 +134,14 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
+              <a
+                href="https://pay.sh"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkClass}
+              >
+                pay.sh
+              </a>
               <div className="mt-2 flex flex-col gap-2 border-t border-border-brand pt-3">
                 <Link href="/demo" onClick={() => setOpen(false)} className="btn-mono w-full">
                   Try live
@@ -146,6 +162,10 @@ export function SiteHeader() {
   );
 }
 
+/** CC BY 3.0 AU credit for the company and business-name data (see /terms#data-licences). */
+const DATA_CREDIT =
+  "contains data from the ASIC Company Dataset and ASIC Business Names Dataset, © Australian Securities and Investments Commission, via data.gov.au, licensed under CC BY 3.0 AU. Reformatted by Milypay; not endorsed by ASIC.";
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-border-brand bg-bg">
@@ -157,7 +177,7 @@ export function SiteFooter() {
             A Milysec company.
           </p>
           <p className="terminal-line mt-4">
-            <span className="prompt">$</span> request → 402 → settle AUDD → data
+            <span className="prompt">$</span> request → 402 → settle on Solana or Base → data
           </p>
         </div>
 
@@ -285,9 +305,17 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border-brand">
+        <p className="mx-auto max-w-6xl px-4 py-4 text-xs leading-relaxed text-muted sm:px-6">
+          Australian company and business-name data: {DATA_CREDIT}{" "}
+          <Link href="/terms#data-licences" className="underline underline-offset-4 hover:text-brand-green">
+            Reuse terms
+          </Link>
+        </p>
+      </div>
+      <div className="border-t border-border-brand">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} Milysec Pty Ltd. Built for Australia.</p>
-          <p className="font-mono tracking-wide">Settled on Solana in AUDD, AUDM, dAUD, USDC and USDT.</p>
+          <p className="font-mono tracking-wide">Settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM).</p>
         </div>
       </div>
     </footer>

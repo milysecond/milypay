@@ -24,7 +24,7 @@ export default function Page() {
         <ul className="mt-8 list-disc space-y-2 pl-5 text-muted">
           <li>ABR website: search UI, GUID, no x402.</li>
           <li>Milypay: GET /au-business/abn/{"{abn}"} , JSON, demo on milypay.xyz/api, paid on api.milypay.xyz.</li>
-          <li>Attribution stays with ABR / ATO. We sell the agent rail, not the register.</li>
+          <li>Attribution stays with the official business register. We sell the agent rail, not the register.</li>
         </ul>
         <p className="mt-8 text-sm">
           <Link href="/abn-lookup-api" className="underline underline-offset-4">

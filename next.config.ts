@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/asic-company-api", destination: "/company-data-api", statusCode: 301 },
+      { source: "/asic-company-api/", destination: "/company-data-api", statusCode: 301 },
+      { source: "/au-asic-extract", destination: "/au-company-extract", statusCode: 301 },
+      { source: "/au-asic-extract/:path*", destination: "/au-company-extract/:path*", statusCode: 301 },
+      { source: "/api/au-asic-extract", destination: "/api/au-company-extract", statusCode: 301 },
+      { source: "/api/au-asic-extract/:path*", destination: "/api/au-company-extract/:path*", statusCode: 301 },
       { source: "/sitemap", destination: "/sitemap.xml", permanent: true },
       { source: "/sitemap/", destination: "/sitemap.xml", permanent: true },
       { source: "/home", destination: "/", permanent: true },

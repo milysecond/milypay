@@ -58,20 +58,18 @@ async function ckGet(path: string, qs: Record<string, string | number | undefine
 export function checkifyCatalogue() {
   return {
     brand: "Milypay",
-    provider: "Milypay",
-    docs: "https://milypay.xyz/agents.md",
     configured: checkifyConfigured(),
-    note: "Extra checks. TFN and Director ID are checksums only — not live registry lookups.",
+    note: "Verification checks. TFN and Director ID are checksums only — not live registry lookups.",
     endpoints: [
       { path: "/au-check/postcode", price: "0.01", desc: "Suburbs in a postcode (AU/NZ)" },
       { path: "/au-check/reverse", price: "0.01", desc: "Reverse geocode lat/lng → nearest address" },
       { path: "/au-check/suburb", price: "0.005", desc: "Suburb / locality autocomplete" },
       { path: "/au-check/activity", price: "0.005", desc: "ANZSIC / business activity search" },
-      { path: "/au-check/company-name", price: "0.01", desc: "ASIC company name availability" },
-      { path: "/au-check/business-name", price: "0.01", desc: "ASIC business name availability" },
+      { path: "/au-check/company-name", price: "0.01", desc: "Company name availability" },
+      { path: "/au-check/business-name", price: "0.01", desc: "Business name availability" },
       { path: "/au-check/sanctions", price: "0.03", desc: "Sanctions screening (11 lists)" },
-      { path: "/au-check/director-id", price: "0.01", desc: "Director ID checksum (not live ABRS)" },
-      { path: "/au-check/tfn", price: "0.01", desc: "TFN checksum (not live ATO)" },
+      { path: "/au-check/director-id", price: "0.01", desc: "Director ID checksum (not a live registry lookup)" },
+      { path: "/au-check/tfn", price: "0.01", desc: "TFN checksum (not a live registry lookup)" },
       { path: "/au-check/email", price: "0.01", desc: "Email format/MX/deliverability" },
     ],
   };

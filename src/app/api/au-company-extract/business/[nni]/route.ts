@@ -9,15 +9,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ nni: str
   if (!isSafeNni(nni)) {
     return NextResponse.json({ error: "Invalid NNI (alphanumeric, up to 32 chars)" }, { status: 400 });
   }
-  return withX402(req, { price: PRICES.details, description: `ASIC company details (UAT) ${nni}` }, async () => {
+  return withX402(req, { price: PRICES.details, description: `Business name details (test) ${nni}` }, async () => {
     try {
-      const raw = (await organisationDetails("company", nni)) as Record<string, unknown> | null;
+      const raw = (await organisationDetails("business", nni)) as Record<string, unknown> | null;
       return okJson({
-        kind: "company",
+        kind: "business",
         nni,
         canPurchaseCurrent: raw?.CanPurchaseCurrentExtract ?? null,
         canPurchaseHistorical: raw?.CanPurchaseCurrentAndHistoricalExtract ?? null,
-        purchase: { method: "POST", path: "/au-asic-extract/purchase", body: { nni, kind: "company", type: "current" } },
+        purchase: { method: "POST", path: "/au-company-extract/purchase", body: { nni, kind: "business", type: "current" } },
         details: raw?.Details ?? null,
         formerNames: raw?.FormerNames ?? [],
         raw,

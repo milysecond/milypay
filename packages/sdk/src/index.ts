@@ -9,7 +9,7 @@ import {
   type EvmWallet,
 } from "./evm.js";
 
-export { BASE_ASSETS, BASE_NETWORK, choosePayNetwork, selectBaseRequirement } from "./evm.js";
+export { BASE_ASSETS, BASE_NETWORK, PayerIsPayeeError, choosePayNetwork, evmAddressesEqual, selectBaseRequirement } from "./evm.js";
 
 export const DEMO_BASE = "https://milypay.xyz";
 export const API_BASE = "https://api.milypay.xyz";
@@ -279,13 +279,34 @@ export class Milypay {
 
   company = {
     acn: (acn: string) => this.get(`/au-company/acn/${acn.replace(/\D/g, "")}`),
-    search: (name: string, limit?: number) => {
+    abn: (abn: string) => this.get(`/au-company/abn/${abn.replace(/\D/g, "")}`),
+    search: (name: string, limit?: number, status?: "all" | "registered" | "deregistered") => {
       const q = new URLSearchParams({ name });
       if (limit) q.set("limit", String(limit));
+      if (status) q.set("status", status);
       return this.get(`/au-company/search?${q}`);
     },
+    deregistered: (q: string, limit?: number) => {
+      const qs = new URLSearchParams({ q });
+      if (limit) qs.set("limit", String(limit));
+      return this.get(`/au-company/deregistered?${qs}`);
+    },
+    /** Free: routes, prices, data dates, licence. */
+    catalogue: () => this.get(`/au-company`),
+    /** Free: fixed sample responses. */
+    sample: () => this.get(`/au-company/sample`),
     report: (acn: string) =>
       this.get(`/au-company-report?acn=${acn.replace(/\D/g, "")}`),
+  };
+
+  businessNames = {
+    byAbn: (abn: string) => this.get(`/au-business-names/${abn.replace(/\D/g, "")}`),
+    search: (q: string, opts: { status?: "all" | "registered" | "cancelled"; limit?: number } = {}) => {
+      const qs = new URLSearchParams({ q });
+      if (opts.status) qs.set("status", opts.status);
+      if (opts.limit) qs.set("limit", String(opts.limit));
+      return this.get(`/au-company/business-names/search?${qs}`);
+    },
   };
 
   address = {

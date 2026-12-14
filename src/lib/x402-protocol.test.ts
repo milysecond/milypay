@@ -11,6 +11,7 @@ import {
   basePayTo,
   eip2612GasSponsoringExtension,
 } from "./base.ts";
+import { advertisedRails, siteAdvertisedRails, SITE_SETTLEMENT_ENV } from "./settlement-rails.ts";
 import {
   PAYAI_DEVNET_FEE_PAYER_FALLBACK,
   PAYAI_MAINNET_FEE_PAYER_FALLBACK,
@@ -455,5 +456,30 @@ describe("Base (eip155:8453) rail", () => {
 
   it("finds no Solana-style fee payer for Base in /supported", () => {
     assert.equal(selectFeePayer(SUPPORTED, BASE_MAINNET_CAIP2), null);
+  });
+});
+
+describe("advertised settlement rails", () => {
+  it("lists Solana and Base only when their pay-to is configured", () => {
+    assert.deepEqual(advertisedRails({}), []);
+    const solOnly = advertisedRails({
+      PAY_TO_WALLET: "mi1ytDfgNFYgm54y4f3xzRQbfbyCz6TBmQcAL3brozA",
+    });
+    assert.deepEqual(solOnly.map((r) => r.id), ["solana"]);
+    assert.deepEqual(solOnly[0]!.assets, ["USDC", "USDT", "AUDD", "AUDM", "dAUD"]);
+    const both = advertisedRails({
+      PAY_TO_WALLET: "mi1ytDfgNFYgm54y4f3xzRQbfbyCz6TBmQcAL3brozA",
+      BASE_PAY_TO: BASE_PAY,
+    });
+    assert.deepEqual(both.map((r) => r.id), ["solana", "base"]);
+    assert.equal(both[1]!.network, "eip155:8453");
+    assert.deepEqual(both[1]!.assets, ["USDC", "AUDM"]);
+  });
+
+  it("site rails use production wrangler pay-tos so the service table shows Base", () => {
+    const rails = siteAdvertisedRails({});
+    assert.equal(SITE_SETTLEMENT_ENV.BASE_PAY_TO, BASE_PAY);
+    assert.deepEqual(rails.map((r) => r.label), ["Solana", "Base"]);
+    assert.deepEqual(rails[1]!.assets, ["USDC", "AUDM"]);
   });
 });

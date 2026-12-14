@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 
 type Mode = "acn" | "name";
 
-const ASIC_COMPANY_SEARCH =
-  "https://connectonline.asic.gov.au/RegistrySearch/faces/landing/SearchRegisters.jspx";
-const ASIC_ABOUT =
-  "https://www.asic.gov.au/online-services/search-asic-registers/company-and-organisation-registers/";
+const COMPANY_SEARCH =
+  "/company-data-api";
+const LICENCE_TERMS =
+  "/terms#data-licences";
 
 interface Company {
   acn: string;
@@ -147,7 +147,7 @@ export default function CompanyDemo({ initialAcn }: { initialAcn?: string | null
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `asic-extract-${acn}-current.pdf`;
+        a.download = `company-extract-${acn}-current.pdf`;
         a.click();
         URL.revokeObjectURL(url);
       }
@@ -225,17 +225,17 @@ export default function CompanyDemo({ initialAcn }: { initialAcn?: string | null
       <p className="mt-3 text-xs text-muted">
         Open data snapshot for agents. For official extracts and register search, use{" "}
         <a
-          href={ASIC_COMPANY_SEARCH}
+          href={COMPANY_SEARCH}
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-brand-green hover:underline"
         >
-          ASIC company search
+          Official company search
         </a>
         {" "}
         (
         <a
-          href={ASIC_ABOUT}
+          href={LICENCE_TERMS}
           target="_blank"
           rel="noopener noreferrer"
           className="hover:underline"
@@ -261,7 +261,7 @@ export default function CompanyDemo({ initialAcn }: { initialAcn?: string | null
               <StatusBadge status={company.status} />
             </div>
             <div className="mt-5">
-              <Row label="ACN" value={company.acn} href={ASIC_COMPANY_SEARCH} />
+              <Row label="ACN" value={company.acn} href={COMPANY_SEARCH} />
               {company.abn && <Row label="ABN" value={company.abn} />}
               {company.type && <Row label="Type" value={company.type} />}
               {company.class && <Row label="Class" value={company.class} />}
@@ -290,7 +290,7 @@ export default function CompanyDemo({ initialAcn }: { initialAcn?: string | null
                   onClick={() => void orderExtract(company.acn)}
                   className="btn-primary disabled:opacity-40"
                 >
-                  {extractLoading ? "Ordering extract..." : "Get ASIC company extract (sandbox)"}
+                  {extractLoading ? "Ordering extract..." : "Get Australian company extract (sandbox)"}
                 </button>
                 <p className="text-xs text-muted">
                   Official extract via <code className="text-fg">/au-company-report</code>. This
@@ -325,12 +325,12 @@ export default function CompanyDemo({ initialAcn }: { initialAcn?: string | null
             <p className="mt-5 border-t border-border-brand pt-4 text-xs text-muted">
               Verify on{" "}
               <a
-                href={ASIC_COMPANY_SEARCH}
+                href={COMPANY_SEARCH}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-brand-green hover:underline"
               >
-                ASIC company search
+                Official company search
               </a>
               .
             </p>

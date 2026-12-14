@@ -15,6 +15,8 @@ export type ApiLandingProps = {
   price: string;
   source: string;
   sample: string;
+  /** Extra free-demo curls, shown under the primary example. */
+  moreDemos?: { label: string; path: string }[];
   related?: { href: string; label: string }[];
 };
 
@@ -52,7 +54,11 @@ export function ApiLanding(p: ApiLandingProps) {
       <article className="mx-auto max-w-3xl px-6 py-16">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Milypay · x402</p>
         <h1 className="mt-3 font-display text-4xl tracking-tight md:text-5xl">{p.h1}</h1>
-        <p className="mt-5 text-base leading-relaxed text-muted">{p.lede}</p>
+        <div className="mt-5 space-y-4 text-base leading-relaxed text-muted">
+          {p.lede.split(/\n\n+/).map((para) => (
+            <p key={para}>{para}</p>
+          ))}
+        </div>
 
         <dl className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="lab-panel p-4">
@@ -74,6 +80,12 @@ export function ApiLanding(p: ApiLandingProps) {
         <div className="mt-4">
           <CodeBlock code={`curl ${demo}`} />
         </div>
+        {p.moreDemos?.map((ex) => (
+          <div key={ex.path} className="mt-4">
+            <p className="mb-2 text-sm text-muted">{ex.label}</p>
+            <CodeBlock code={`curl https://milypay.xyz/api${ex.path}`} />
+          </div>
+        ))}
 
         <h2 className="mt-12 text-xl font-semibold tracking-tight">Paid agents</h2>
         <p className="mt-2 text-sm text-muted">

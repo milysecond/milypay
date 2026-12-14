@@ -26,53 +26,95 @@ export const GENERATED_SERVICES: Service[] = [
     "description": "ABN name search by business or entity name. Source: ABR."
   },
   {
+    "id": "au-company",
+    "method": "GET",
+    "path": "/au-company",
+    "price": "0",
+    "description": "Free catalogue for Australian company and business-name data: routes, prices, data dates, licence."
+  },
+  {
+    "id": "au-company/sample",
+    "method": "GET",
+    "path": "/au-company/sample",
+    "price": "0",
+    "description": "Free sample responses for the company and business-name routes."
+  },
+  {
     "id": "au-company/acn",
     "method": "GET",
     "path": "/au-company/acn/{acn}",
     "price": "0.002",
-    "description": "ASIC company by ACN: status, type, class, registration dates, former names. Free open data."
+    "description": "Australian company by ACN: status, deregistration date, type, class, former names, business names held, change history. Invalid ACN 400s before payment."
+  },
+  {
+    "id": "au-company/abn",
+    "method": "GET",
+    "path": "/au-company/abn/{abn}",
+    "price": "0.002",
+    "description": "Australian company by ABN (same record as the ACN lookup). Invalid ABN 400s before payment."
   },
   {
     "id": "au-company/search",
     "method": "GET",
-    "path": "/au-company/search?name={name}",
+    "path": "/au-company/search?name={name}&status={status}",
     "price": "0.004",
-    "description": "ASIC company name search (current and former names). Free open data."
+    "description": "Company name search across current and former names. status=all|registered|deregistered."
   },
   {
-    "id": "au-asic-extract/search",
+    "id": "au-company/deregistered",
     "method": "GET",
-    "path": "/au-asic-extract/search?name={name}",
-    "price": "0.005",
-    "description": "TEST MODE: ASIC organisation name search. Returns NNIs. Extract content is dummy data."
+    "path": "/au-company/deregistered?q={name}",
+    "price": "0.004",
+    "description": "Deregistered companies by name, with deregistration dates."
   },
   {
-    "id": "au-asic-extract/company",
+    "id": "au-company/business-names/search",
     "method": "GET",
-    "path": "/au-asic-extract/company/{nni}",
-    "price": "0.005",
-    "description": "TEST MODE: ASIC company details + canPurchase flags."
+    "path": "/au-company/business-names/search?q={name}&status={status}",
+    "price": "0.004",
+    "description": "Australian business-name search: status, registration and cancellation dates, previous state, holder ABN. status=all|registered|cancelled."
   },
   {
-    "id": "au-asic-extract/business",
+    "id": "au-business-names",
     "method": "GET",
-    "path": "/au-asic-extract/business/{nni}",
-    "price": "0.005",
-    "description": "TEST MODE: ASIC business name details."
+    "path": "/au-business-names/{abn}",
+    "price": "0.002",
+    "description": "Every business name held by an ABN, with status and dates."
   },
   {
-    "id": "POST au-asic-extract/purchase",
+    "id": "au-company-extract/search",
+    "method": "GET",
+    "path": "/au-company-extract/search?name={name}",
+    "price": "0.005",
+    "description": "TEST MODE: organisation name search. Returns NNIs."
+  },
+  {
+    "id": "au-company-extract/company",
+    "method": "GET",
+    "path": "/au-company-extract/company/{nni}",
+    "price": "0.005",
+    "description": "TEST MODE: company details + canPurchase flags."
+  },
+  {
+    "id": "au-company-extract/business",
+    "method": "GET",
+    "path": "/au-company-extract/business/{nni}",
+    "price": "0.005",
+    "description": "TEST MODE: business name details."
+  },
+  {
+    "id": "POST au-company-extract/purchase",
     "method": "POST",
-    "path": "/au-asic-extract/purchase",
+    "path": "/au-company-extract/purchase",
     "price": "0.10",
-    "description": "TEST MODE: buy an ASIC extract ({nni,kind,type}); 0.10 current / 0.20 historical, AUD inclusive of GST. Returns extractId + buyer token. Extract content is dummy data."
+    "description": "TEST MODE: buy a company extract ({nni,kind,type}); 0.10 current / 0.20 historical. Returns extractId + buyer token. Extract content is dummy test data."
   },
   {
     "id": "au-company-report",
     "method": "GET",
     "path": "/au-company-report?acn={acn}",
     "price": "12.00",
-    "description": "Official ASIC company extract (directors, office, share capital). Paid DSP only; not in free gov open data."
+    "description": "Official Australian company extract (directors, office, share capital). Paid DSP only; not in free gov open data."
   },
   {
     "id": "au-address/validate",
@@ -100,7 +142,7 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-super/abn/{abn}",
     "price": "0.002",
-    "description": "Super fund lookup by ABN: fund name, status, type, complying status, USIs. Source: ATO."
+    "description": "Super fund lookup by ABN: fund name, status, type, complying status, USIs."
   },
   {
     "id": "au-weather",
@@ -121,14 +163,14 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-postage?from={postcode}&to={postcode}&weight={kg}&length={cm}&width={cm}&height={cm}",
     "price": "0.002",
-    "description": "Australia Post domestic parcel rates and services between two postcodes."
+    "description": "Domestic parcel rates and services between two postcodes."
   },
   {
     "id": "au-postage",
     "method": "GET",
     "path": "/au-postage?country={code}&weight={kg}",
     "price": "0.002",
-    "description": "Australia Post international parcel rates and services."
+    "description": "International parcel rates and services."
   },
   {
     "id": "au-bsb",
@@ -205,7 +247,7 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/domains",
     "price": "0.001",
-    "description": "Domain catalogue."
+    "description": "Domain catalogue (x402 register proxy)."
   },
   {
     "id": "domains/check",
@@ -261,21 +303,21 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-rides/quote?start_lat=&start_lng=&end_lat=&end_lng=",
     "price": "0.01",
-    "description": "Ride price estimates between two points (quote only)."
+    "description": "Ride-hail price estimates between two points (quote only)."
   },
   {
     "id": "au-rides/eta",
     "method": "GET",
     "path": "/au-rides/eta?start_lat=&start_lng=",
     "price": "0.01",
-    "description": "Pickup time estimates (quote only)."
+    "description": "Ride-hail pickup time estimates (quote only)."
   },
   {
     "id": "au-rides/products",
     "method": "GET",
     "path": "/au-rides/products?lat=&lng=",
     "price": "0.005",
-    "description": "Ride products available at a location."
+    "description": "Ride-hail products available at a location."
   },
   {
     "id": "au-phone",
@@ -289,7 +331,7 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-check",
     "price": "0.001",
-    "description": "Extra checks catalogue (postcode, reverse geo, names, sanctions, checksums)."
+    "description": "Verification-checks catalogue (postcode, reverse geo, names, sanctions, checksums)."
   },
   {
     "id": "au-check/postcode",
@@ -324,14 +366,14 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-check/company-name?name=",
     "price": "0.01",
-    "description": "ASIC company name availability."
+    "description": "Company name availability."
   },
   {
     "id": "au-check/business-name",
     "method": "GET",
     "path": "/au-check/business-name?name=",
     "price": "0.01",
-    "description": "ASIC business name availability."
+    "description": "Business name availability."
   },
   {
     "id": "au-check/sanctions",
@@ -345,14 +387,14 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/au-check/director-id?id=",
     "price": "0.01",
-    "description": "Director ID checksum (not live ABRS)."
+    "description": "Director ID checksum (not a live registry lookup)."
   },
   {
     "id": "au-check/tfn",
     "method": "GET",
     "path": "/au-check/tfn?tfn=",
     "price": "0.01",
-    "description": "TFN checksum (not live ATO)."
+    "description": "TFN checksum (not a live registry lookup)."
   },
   {
     "id": "au-check/email",
@@ -404,23 +446,23 @@ export const GENERATED_SERVICES: Service[] = [
     "description": "Feed health counts + sample for a region."
   },
   {
-    "id": "au-asic-extract",
+    "id": "au-company-extract",
     "method": "GET",
-    "path": "/au-asic-extract",
+    "path": "/au-company-extract",
     "price": "0",
-    "description": "ASIC extract catalogue (UAT test mode; extract body is dummy data)."
+    "description": "Company extract catalogue (test mode)."
   },
   {
-    "id": "au-asic-extract/status",
+    "id": "au-company-extract/status",
     "method": "GET",
-    "path": "/au-asic-extract/status/{id}?token={token}",
+    "path": "/au-company-extract/status/{id}?token={token}",
     "price": "0",
     "description": "Extract status (buyer token from purchase)."
   },
   {
-    "id": "au-asic-extract/extract",
+    "id": "au-company-extract/extract",
     "method": "GET",
-    "path": "/au-asic-extract/extract/{id}?token={token}",
+    "path": "/au-company-extract/extract/{id}?token={token}",
     "price": "0",
     "description": "Download extract JSON / PDF (buyer token from purchase)."
   },

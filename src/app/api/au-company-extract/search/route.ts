@@ -9,11 +9,11 @@ export async function GET(req: Request) {
   const name = (url.searchParams.get("name") || url.searchParams.get("q") || "").trim();
   if (name.length < 2 || name.length > 120) {
     return NextResponse.json(
-      { error: "name query param required (2-120 chars). Search is by name only.", example: "/au-asic-extract/search?name=milysec" },
+      { error: "name query param required (2-120 chars). Search is by name only.", example: "/au-company-extract/search?name=milysec" },
       { status: 400 },
     );
   }
-  return withX402(req, { price: PRICES.search, description: `ASIC org search (UAT) ${name.slice(0, 24)}` }, async () => {
+  return withX402(req, { price: PRICES.search, description: `Organisation search (test) ${name.slice(0, 24)}` }, async () => {
     try {
       const raw = (await searchOrganisations(name)) as Record<string, unknown> | null;
       const company = Array.isArray(raw?.CompanyResults) ? raw!.CompanyResults : [];

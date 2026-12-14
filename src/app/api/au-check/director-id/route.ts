@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const id = url.searchParams.get("id") || url.searchParams.get("director_id") || "";
   if (!id) {
-    return NextResponse.json({ error: "Missing id", example: "/au-check/director-id?id=036123456789010", notice: "Checksum only — not a live ABRS lookup." }, { status: 400 });
+    return NextResponse.json({ error: "Missing id", example: "/au-check/director-id?id=036123456789010", notice: "Checksum only — not a live registry lookup." }, { status: 400 });
   }
   return withX402(req, { price: "0.01", description: "Director ID checksum" }, async () => {
     try {

@@ -60,16 +60,37 @@ export function choosePayNetwork(hasSolana: boolean, hasEvm: boolean, flag?: str
   return null;
 }
 
-type Req = { network: string; asset: string; amount: string; scheme: string };
+type Req = { network: string; asset: string; amount: string; scheme: string; payTo?: string };
+
+export function evmAddressesEqual(a?: string, b?: string): boolean {
+  return Boolean(a && b && a.toLowerCase() === b.toLowerCase());
+}
+
+/** Thrown when the signing wallet is the same as the 402 payTo (the merchant fee wallet). */
+export class PayerIsPayeeError extends Error {
+  readonly payer: string;
+  readonly payTo: string;
+  constructor(payer: string, payTo: string) {
+    super(
+      `Refusing to pay: the payer ${payer} is the same as payTo ${payTo}. That is Milypay's Base fee wallet, not a customer wallet. Set MILYPAY_EVM_PRIVATE_KEY to a funded payer (for AUDM, the wallet that actually holds AUDM), not the receive address.`,
+    );
+    this.name = "PayerIsPayeeError";
+    this.payer = payer;
+    this.payTo = payTo;
+  }
+}
 
 /**
  * Pick the Base accept for the preferred asset and enforce a per-call cap in whole
  * token units (default 50), so an 18-decimal AUDM amount is capped like a 6-decimal one.
+ * `payer` is the signing address; we refuse when it equals payTo so a fee-wallet key
+ * cannot be used to "pay" itself.
  */
 export function selectBaseRequirement<T extends Req>(
   accepts: T[],
   preferredAsset = process.env.MILYPAY_ASSET || "USDC",
   maxUnits = 50,
+  payer?: string,
 ): T {
   const base = accepts.filter(
     (r) => r.scheme === "exact" && (r.network === BASE_NETWORK || r.network === "base"),
@@ -93,6 +114,9 @@ export function selectBaseRequirement<T extends Req>(
       throw new Error(`Refusing to pay ${pick.amount} ${meta.symbol} atomic units (cap ${maxUnits} ${meta.symbol})`);
     }
   }
+  if (payer && evmAddressesEqual(payer, pick.payTo)) {
+    throw new PayerIsPayeeError(payer, pick.payTo as string);
+  }
   return pick;
 }
 
@@ -108,7 +132,7 @@ export function createBasePayFetch(
 ): typeof fetch {
   const rpcUrl = opts.rpcUrl || process.env.MILYPAY_BASE_RPC_URL || process.env.BASE_RPC_URL || BASE_RPC_DEFAULT;
   const client = new x402Client((_version, reqs) =>
-    selectBaseRequirement(reqs as unknown as Req[], opts.asset, opts.maxUnits) as unknown as (typeof reqs)[number],
+    selectBaseRequirement(reqs as unknown as Req[], opts.asset, opts.maxUnits, wallet.address) as unknown as (typeof reqs)[number],
   ).register(BASE_NETWORK, new ExactEvmScheme(wallet.account, { rpcUrl }));
   // @x402/core only pays default assets (USDC) up to $1 unless told otherwise.
   // Allow-list USDC and AUDM explicitly, each capped at maxUnits whole tokens.
