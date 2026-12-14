@@ -313,6 +313,11 @@ function ledgerConfig(): { url: string | undefined; token: string | undefined } 
   };
 }
 
+export function ledgerEnvConfigured(): boolean {
+  const { url, token } = ledgerConfig();
+  return Boolean(url && token);
+}
+
 function rowFromDb(raw: Record<string, unknown>): GstLedgerRow {
   const text = (key: string): string | null => {
     const value = raw[key];
@@ -406,6 +411,10 @@ export async function recordX402Payment(
 ): Promise<void> {
   try {
     if (!input.txHash.trim()) return;
+    if (!deps?.store && !ledgerEnvConfigured()) {
+      console.error("gst ledger write skipped: ledger database is not configured");
+      return;
+    }
     const kind = assetFxClass(input.sourceSymbol);
     const fx = kind === "usd" ? await (deps?.fx ?? fetchUsdAudQuote)() : null;
     const valuation = valuePayment({

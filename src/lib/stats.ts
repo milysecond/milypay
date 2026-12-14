@@ -300,7 +300,7 @@ export async function collectUsageStats(): Promise<UsageStats> {
       out.status = {
         overall: String(data.status || data.ok || ""),
         x402: Boolean(data.x402),
-        walletFunding: data.walletFunding,
+        walletFunding: data.walletFunding ?? data.moneygram,
         hosts: data.hosts,
       };
       out.sources.status = ok;

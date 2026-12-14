@@ -4,6 +4,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { deprecatedKeySchemas } from "./response-aliases";
 
 export const dynamic = "force-static";
 
@@ -198,6 +199,13 @@ function applyPlateDocs(paths: Record<string, Record<string, unknown>>) {
   responses["503"] = { description: "Upstream rate-limited or cooling off; retry after retry-after seconds. Not settled." };
 }
 
+function applyStatusCompat(paths: Record<string, Record<string, unknown>>) {
+  const op = paths["/status"]?.get as { responses?: Record<string, unknown> } | undefined;
+  const ok = op?.responses?.["200"] as { content?: { "application/json"?: { schema?: unknown } } } | undefined;
+  const json = ok?.content?.["application/json"];
+  if (json) json.schema = { $ref: "#/components/schemas/Status" };
+}
+
 function pathToOpenApi(path: string): {
   pathKey: string;
   parameters: Array<Record<string, unknown>>;
@@ -265,7 +273,7 @@ export function buildOpenApi() {
                 code: { type: "string", example: "payment_required" },
                 price: { type: "string" },
                 priceLabel: { type: "string", example: "0.002 AUD incl. GST" },
-                funding: { type: "object", additionalProperties: true },
+                funding: { $ref: "#/components/schemas/FundingHint" },
               },
             },
           },
@@ -289,6 +297,7 @@ export function buildOpenApi() {
     };
   }
   applyPlateDocs(paths);
+  applyStatusCompat(paths);
 
   return {
     openapi: "3.1.0",
@@ -330,6 +339,7 @@ export function buildOpenApi() {
     ],
     paths,
     components: {
+      schemas: deprecatedKeySchemas(),
       securitySchemes: {
         x402: {
           type: "apiKey",

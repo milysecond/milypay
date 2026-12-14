@@ -187,24 +187,24 @@ export async function createMoneyGramSession(
 /** Structured funding hint embedded in 402 JSON + challenge extensions. */
 export function x402FundingHint(priceUsd?: string) {
   const demo = moneygramEnv() === "sandbox" || !moneygramHasLocalKeys();
-  return {
-    topUp: {
-      enabled: true,
-      demo,
-      env: moneygramEnv(),
-      role: "fund_wallet_before_x402",
-      note: "Wallet funding does not settle x402. Top up USDC in your Solana wallet, then retry with PAYMENT-SIGNATURE.",
-      session: "https://api.milypay.xyz/ramp/moneygram/session",
-      sessionPost: {
-        method: "POST",
-        body: { mode: "on-ramp" },
-      },
-      demoUi: "https://milypay.xyz/fund",
-      suggestedFiat: "USD",
-      minFiatAmount: "5.00",
-      shortfallHintUsd: priceUsd || undefined,
-      assetsAfterRamp: ["USDC"],
-      network: "solana:mainnet",
+  const topUp = {
+    enabled: true,
+    demo,
+    env: moneygramEnv(),
+    role: "fund_wallet_before_x402",
+    note: "Wallet funding does not settle x402. Top up USDC in your Solana wallet, then retry with PAYMENT-SIGNATURE.",
+    session: "https://api.milypay.xyz/ramp/moneygram/session",
+    sessionPost: {
+      method: "POST",
+      body: { mode: "on-ramp" },
     },
+    demoUi: "https://milypay.xyz/fund",
+    suggestedFiat: "USD",
+    minFiatAmount: "5.00",
+    shortfallHintUsd: priceUsd || undefined,
+    assetsAfterRamp: ["USDC"],
+    network: "solana:mainnet",
   };
+  // `moneygram` is a deprecated key alias of `topUp`. Same value. Not a label.
+  return { topUp, moneygram: topUp };
 }

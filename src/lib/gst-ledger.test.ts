@@ -6,6 +6,7 @@ import {
   gstInclusiveDescription,
   monthSummaryCsv,
   monthWindow,
+  ledgerEnvConfigured,
   recordX402Payment,
   settlementPayer,
   settlementTime,
@@ -169,6 +170,67 @@ describe("ledger write", () => {
     assert.equal(seen[0]?.gstComponent, "0.00018182");
     assert.equal(seen[0]?.fxRate, "1");
     assert.equal(seen[0]?.service, "/au-company/acn/695484756");
+  });
+
+  it("logs and returns when the ledger table is missing", async () => {
+    const store: LedgerStore = {
+      async insert() {
+        throw new Error("no such table: x402_gst_ledger");
+      },
+      async listSettledBetween() {
+        return [];
+      },
+    };
+    await recordX402Payment(
+      {
+        txHash: "missing-table",
+        payer: PAYER,
+        settledAt: new Date("2026-11-02T03:04:05.000Z"),
+        network: "solana:mainnet",
+        scheme: "exact",
+        sourceAsset: "mint",
+        sourceSymbol: "AUDM",
+        sourceAmount: "1.00",
+        service: "/till",
+        description: "Till sale",
+        resourceUrl: null,
+      },
+      { store },
+    );
+  });
+
+  it("logs and returns when the ledger env vars are missing", async () => {
+    const keys = [
+      "TURSO_LEDGER_URL",
+      "TURSO_LEDGER_AUTH_TOKEN",
+      "TURSO_DATABASE_URL",
+      "TURSO_AUTH_TOKEN",
+    ] as const;
+    const saved = new Map<string, string | undefined>();
+    for (const key of keys) saved.set(key, process.env[key]);
+    try {
+      for (const key of keys) delete process.env[key];
+      assert.equal(ledgerEnvConfigured(), false);
+      await recordX402Payment({
+        txHash: "missing-env",
+        payer: PAYER,
+        settledAt: new Date("2026-11-02T03:04:05.000Z"),
+        network: "solana:mainnet",
+        scheme: "exact",
+        sourceAsset: "mint",
+        sourceSymbol: "AUDM",
+        sourceAmount: "1.00",
+        service: "/till",
+        description: "Till sale",
+        resourceUrl: null,
+      });
+    } finally {
+      for (const key of keys) {
+        const value = saved.get(key);
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
   });
 });
 
