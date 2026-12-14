@@ -167,7 +167,7 @@ const WHY_AUDD = [
 ];
 
 const ECOSYSTEM = [
-  { stat: "72+", label: "services on Pay.sh" },
+  { stat: "AUD", label: "prices incl. GST" },
   { stat: "2", label: "settlement networks" },
   { stat: "~1s", label: "settlement finality" },
   { stat: "10 min", label: "to accept AUDD" },
@@ -293,7 +293,7 @@ const FAQ_JSONLD = {
 
 const TRUST = [
   { name: "x402", chip: "Protocol" },
-  { name: "pay.sh", chip: "Catalog" },
+  { name: "x402 facilitator", chip: "Settlement" },
   { name: "AUDD", chip: "Stablecoin" },
   { name: "Solana & Base", chip: "Settlement" },
   { name: "Milysec", chip: "Studio" },
@@ -446,14 +446,14 @@ export default function Home() {
               None of them own Australia.
             </h2>
             <p className="mt-5 max-w-xl leading-relaxed text-muted">
-              The pay.sh catalog is full of horizontal providers — crypto data, email, OCR,
+              Global x402 catalogs are full of horizontal providers — crypto data, email, OCR,
               search. None speak Australian. No ABN lookup, no G-NAF addresses, no local weather,
               no AUD rail. Milypay is the local layer for agents operating here.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-px border border-border-brand bg-border-brand">
             {[
-              ["74", "providers on pay.sh"],
+              ["GST", "included in AUD prices"],
               ["0", "serving Australia — until now"],
               ["1", "namespace: milysec/*"],
               ["AUD", "native settlement"],
@@ -476,8 +476,8 @@ export default function Home() {
               Australian data, priced per call — on Solana or Base.
             </h2>
             <p className="mt-4 leading-relaxed text-muted">
-              Endpoints under the <code className="text-fg">milysec/*</code> namespace, listed
-              on Pay.sh. Metered, pay-as-you-go, settled on Solana or Base. Use the HTTP API,
+              Endpoints under the <code className="text-fg">milysec/*</code> namespace.
+              Metered, pay-as-you-go, settled on Solana or Base. Prices are AUD inclusive of GST. Use the HTTP API,
               the CLI (<code className="text-fg">npx milypay company</code>,{" "}
               <code className="text-fg">deregistered</code>,{" "}
               <code className="text-fg">business-names</code>), or MCP ({" "}
@@ -587,7 +587,7 @@ export default function Home() {
           </div>
 
           <p className="mt-6 text-xs leading-relaxed text-muted">
-            Ecosystem figures via Pay.sh. AUDD is issued 1:1
+            AUDD is issued 1:1
             and AUD-backed under an AFSL framework. Milypay provides settlement and data
             services only — nothing here is an investment offer.
           </p>
@@ -651,7 +651,7 @@ export default function Home() {
               List your Australian API. Accept AUDD from agents in under 10 minutes.
             </h2>
             <p className="mt-3 leading-relaxed text-muted">
-              Wrap any existing API, set a price in AUDD, and it is discoverable on Pay.sh —
+              Wrap any existing API, set a price in AUDD, and x402 agents can discover it —
               no merchant account, no card rails, no FX.
             </p>
           </div>

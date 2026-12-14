@@ -44,7 +44,7 @@ Milypay is the x402 service provider for the Australian market. AI agents get pa
 
 ## Site map
 
-- /docs · /quickstart · /demo · /stables · /protocols · /lazorkit · /fund · /dashboard · /about · /contact · /privacy · /mcp
+- /docs · /quickstart · /demo · /stables · /protocols · /lazorkit · /fund · /dashboard · /about · /contact · /privacy · /terms · /pricing · /mcp
 `;
 
 export const MD_ABOUT = `# About Milypay
@@ -78,9 +78,9 @@ Milypay (operated by Milysec) provides pay-per-call APIs. We minimize personal d
 
 - **API requests:** path, query parameters you send, timestamps, response status. Do not send secrets or unnecessary personal information in query strings.
 - **Payments:** on-chain settlement via x402 on Solana or Base (public ledger). We do not store card numbers.
-- **Website analytics:** Google Analytics (GA4) and Simple Analytics (cookieless, no personal data) on milypay.xyz for aggregate traffic.
+- **Website analytics:** aggregate traffic analytics on milypay.xyz. One provider is cookieless and collects no personal data.
 - **Contact form:** name, email, and message if you submit /contact.
-- **MoneyGram:** if you use /fund, MoneyGram processes KYC under their privacy policy; Milypay only initiates a session.
+- **Wallet funding:** if you use /fund, the funding service processes KYC under its privacy policy; Milypay only starts a session.
 
 ## What we do not do
 
@@ -134,7 +134,7 @@ Every open protocol Milypay supports. HTML: https://milypay.xyz/protocols
 
 ## Solana.ai
 
-Solana.ai (https://solana.ai) is the Solana Foundation's site for AI on Solana: Confidential Compute, pay.sh, Payment Channels, the Developer Platform and the Solana AI Toolkit. Milypay uses the pay-per-call x402 pattern it describes, settled on Solana (and also on Base). Milypay is independent and is not listed on or endorsed by solana.ai.
+Solana.ai (https://solana.ai) is the Solana Foundation's site for AI on Solana. Milypay uses the pay-per-call x402 pattern, settled on Solana and Base. Milypay is independent and is not listed on or endorsed by solana.ai.
 `;
 
 export const MD_LAZORKIT = `# LazorKit and Milypay

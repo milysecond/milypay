@@ -57,6 +57,13 @@ import {
 import { solanaAssets, solanaNetwork } from "./settlement-rails";
 import { hasMppCredential, mppCharge, mppEnabled, mppStatus } from "./mpp";
 import { bazaarResourceMeta, bazaarResourceUrl, buildBazaarExtension } from "./bazaar";
+import {
+  gstInclusiveDescription,
+  recordX402Payment,
+  settlementPayer,
+  settlementTime,
+  settlementTxHash,
+} from "./gst-ledger";
 import { x402FundingHint } from "./moneygram";
 import { isRingPayload, ringEnabled, ringMark, ringRequirements, ringSummary, ringVerify } from "./ring";
 import {
@@ -197,7 +204,7 @@ function allRequirements(price: string, feePayer: string): PaymentRequirements[]
 
 function challenge(req: Request, price: string, description: string, feePayer: string, paymentError?: string) {
   const resourceUrl = bazaarResourceUrl(req);
-  const meta = bazaarResourceMeta(description);
+  const meta = bazaarResourceMeta(gstInclusiveDescription(description));
   const bazaar = buildBazaarExtension(req, { method: req.method || "GET" });
   const funding = x402FundingHint(price);
   return {
@@ -222,7 +229,7 @@ function challenge(req: Request, price: string, description: string, feePayer: s
         // ("Extension 'milypayFunding' missing required 'info' property").
         info: {
           description:
-            "How to fund a wallet before settling this 402. MoneyGram on-ramps USDC; it does not settle x402.",
+            "How to fund a wallet before settling this 402. Wallet funding does not settle x402.",
           version: "1",
           ...funding,
         },
@@ -249,7 +256,9 @@ function paymentRequired(
     "Payment Required",
     {
       price: `${price} ${symbols}`,
-      description,
+      priceLabel: `${price} AUD incl. GST`,
+      gstInclusive: true,
+      description: gstInclusiveDescription(description),
       accepts: assets.map((a) => a.symbol),
       networks,
       payTo: process.env.PAY_TO_WALLET || basePayTo() || undefined,
@@ -263,7 +272,7 @@ function paymentRequired(
       ...(ringEnabled() ? { privateRail: ringSummary() } : {}),
       ...(reason ? { paymentError: reason } : {}),
       howToPay: {
-        step1: "If wallet USDC is low, POST /ramp/moneygram/session (or open /fund) to on-ramp via MoneyGram sandbox",
+        step1: "If wallet USDC is low, open /fund to top up, then retry",
         step2: baseEnabled()
           ? "Wait for USDC in your Solana wallet, or pay from a Base (eip155:8453) wallet holding USDC or AUDM"
           : "Wait for USDC in your Solana wallet",
@@ -481,7 +490,7 @@ export async function withX402(
   // --- Helius Rings private rail (beta): private-exact payload ---
   if (isRingPayload(payload)) {
     if (!ringEnabled()) {
-      return paymentRequired(req, opts.price, opts.description, feePayer, "private-exact (helius-rings) is not enabled");
+      return paymentRequired(req, opts.price, opts.description, feePayer, "private payments are not enabled");
     }
     return ringGate(req, opts, payload, feePayer, handler);
   }
@@ -489,7 +498,7 @@ export async function withX402(
   const version = paymentVersion(payload);
   const resource = {
     url: bazaarResourceUrl(req),
-    description: opts.description,
+    description: gstInclusiveDescription(opts.description),
     mimeType: "application/json",
   };
   let reqs = pickRequirements(opts.price, payload, feePayer);
@@ -563,6 +572,17 @@ export async function withX402(
         facilitatorFailureReason(settlement, sr.status),
       );
     }
+    await writeGstLedger({
+      req,
+      price: opts.price,
+      description: opts.description,
+      settlement,
+      payload,
+      network: reqs.network,
+      asset: reqs.asset,
+      symbol: symbolForMint(reqs.asset, feePayer),
+      scheme: "exact",
+    });
     const settlementRec =
       settlement && typeof settlement === "object"
         ? (settlement as Record<string, unknown>)
@@ -665,6 +685,17 @@ async function ringGate(
   res.headers.set("X-Milypay-Tx", txSignature);
   res.headers.set("X-Milypay-Explorer", receipt.explorerUrl);
   res.headers.set("X-Milypay-Rail", "helius-rings; beta");
+  await writeGstLedger({
+    req,
+    price: opts.price,
+    description: opts.description,
+    settlement,
+    payload,
+    network: payload.accepted.network,
+    asset: payload.accepted.asset,
+    symbol: symbolForMint(payload.accepted.asset, feePayer),
+    scheme: "private-exact",
+  });
   try {
     const ct = res.headers.get("content-type") || "";
     if (ct.includes("application/json")) {
@@ -677,6 +708,44 @@ async function ringGate(
     /* leave original body */
   }
   return res;
+}
+
+function symbolForMint(mint: string, feePayer: string): string {
+  const hit = acceptedAssets(feePayer).find((asset) => assetsMatch(asset.mint, mint));
+  return hit?.symbol || "UNKNOWN";
+}
+
+async function writeGstLedger(args: {
+  req: Request;
+  price: string;
+  description: string;
+  settlement: unknown;
+  payload: unknown;
+  network: string;
+  asset: string;
+  symbol: string;
+  scheme: "exact" | "private-exact";
+}): Promise<void> {
+  const txHash = settlementTxHash(args.settlement);
+  if (!txHash) {
+    console.error("gst ledger skipped: settlement has no transaction hash");
+    return;
+  }
+  const pathname = new URL(args.req.url).pathname;
+  const service = pathname.replace(/^\/api(?=\/)/, "") || pathname;
+  await recordX402Payment({
+    txHash,
+    payer: settlementPayer(args.settlement, args.payload),
+    settledAt: settlementTime(args.settlement, new Date()),
+    network: args.network,
+    scheme: args.scheme,
+    sourceAsset: args.asset,
+    sourceSymbol: args.symbol,
+    sourceAmount: args.price,
+    service,
+    description: args.description,
+    resourceUrl: bazaarResourceUrl(args.req),
+  });
 }
 
 function buildReceipt(

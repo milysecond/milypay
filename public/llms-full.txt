@@ -6,13 +6,13 @@ Use for Australian pay-per-call data (ABN, company and business-name data, G-NAF
 
  - Full Reference
 
-> Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), listed on the Pay.sh catalog. No API keys, no signup. A Milysec company.
+> Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). Prices are AUD inclusive of GST. No API keys, no signup. A Milysec company.
 
 This is the long-form reference for language models and agents. For the short version see https://milypay.xyz/llms.txt . For the human and agent guide see https://milypay.xyz/agents.md . Machine-readable discovery manifest: https://milypay.xyz/.well-known/x402 .
 
 - Site: https://milypay.xyz
 - API base URL: https://api.milypay.xyz
-- Catalog: https://pay.sh (namespace milysec/*)
+- Namespace: milysec/*
 - x402 specification: https://x402.org
 - Solana settlement assets (same human price): AUDD (AUDDttiEpCydTm7joUMbYddm72jAWXZnCpPZtDoxqBSw, 6 decimals), AUDM (CiYXBwHPrdNkMtxR8YEWKv78K6bQjFoEWhPQrZqEmubi, 6 decimals), dAUD (F7FiKutfrMMXd8Zw5ysZsfx5v4aBHffWc4EhRZE8NHiF, 9 decimals), USDC (EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v), USDT (Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB)
 - Base mainnet (eip155:8453) settlement assets: USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, 6 decimals, EIP-3009) and AUDM (0xeDEd6ae915B129B67A4ad49901518F2736427063, 18 decimals, Permit2)
@@ -152,13 +152,13 @@ GET /au-postage?country={code}&weight={kg} - price 0.002
   International parcel rates and service options.
   Example: GET https://api.milypay.xyz/au-postage?country=US&weight=0.5
 
-## Private payments (Helius Rings, beta)
+## Private payments (beta)
 
-Every paid endpoint also accepts a confidential Helius Privacy Rings transfer. The 402 challenge lists a `private-exact` entry (rail `helius-rings`) for USDC and for AUDD, with Milypay's shielded address, the amount, and sponsored endpoints (https://api.milypay.xyz/ring/rpc, /ring/indexer, /ring/prover; rate-limited and capped per day). Send a private transfer of at least the amount, sign `milypay-ring:v1:<txSignature>` with the key that signed it, and retry with PAYMENT-SIGNATURE carrying `{txSignature, payer, signature}`. It is confidential, not anonymous: amount and asset are hidden on-chain; sender and recipient are public. A 409 with `retryable: true` means resend the same header shortly; a verified payment can be retried for the same URL for 600 seconds; each transfer pays for one served request. CLI: `milypay ring shield 0.10 --asset USDC`, then any command with `--rail ring`. Guide: https://milypay.xyz/docs/ring
+Every paid endpoint also accepts a confidential transfer. The 402 challenge lists a `private-exact` entry for USDC and for AUDD, with Milypay's shielded address, the amount, and sponsored endpoints (https://api.milypay.xyz/ring/rpc, /ring/indexer, /ring/prover; rate-limited and capped per day). Send a private transfer of at least the amount, sign `milypay-ring:v1:<txSignature>` with the key that signed it, and retry with PAYMENT-SIGNATURE carrying `{txSignature, payer, signature}`. It is confidential, not anonymous: amount and asset are hidden on-chain; sender and recipient are public. A 409 with `retryable: true` means resend the same header shortly; a verified payment can be retried for the same URL for 600 seconds; each transfer pays for one served request. CLI: `milypay ring shield 0.10 --asset USDC`, then any command with `--rail ring`. Guide: https://milypay.xyz/docs/ring
 
 ## Settlement currency
 
-Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD, AUDM, and dAUD for AUD-native settlement, plus USDC and USDT for pay.sh compatibility. On Base mainnet (`eip155:8453`) it accepts USDC (EIP-3009) and AUDM (Permit2, 18 decimals), settled through the same x402 facilitator. Settling in AUD removes the USD foreign-exchange round-trip that USDC-only x402 services require. AUD stablecoin reference: https://milypay.xyz/stables .
+Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD, AUDM, and dAUD for AUD-native settlement, plus USDC and USDT. On Base mainnet (`eip155:8453`) it accepts USDC (EIP-3009) and AUDM (Permit2, 18 decimals), settled through the same x402 facilitator. Settling in AUD removes the USD foreign-exchange round-trip that USDC-only x402 services require. AUD stablecoin reference: https://milypay.xyz/stables .
 
 ## Ways to integrate
 

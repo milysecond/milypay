@@ -1,7 +1,7 @@
 {
   "name": "@milypay/ring",
   "version": "0.1.0-beta.0",
-  "description": "Pay Milypay privately with Helius Privacy Rings (beta: confidential, not anonymous)",
+  "description": "Pay Milypay privately (beta: confidential, not anonymous)",
   "license": "MIT",
   "author": "Milysec",
   "homepage": "https://milypay.xyz/docs#private-payments",

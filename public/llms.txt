@@ -29,7 +29,7 @@ Machine-readable x402 discovery manifest: https://milypay.xyz/.well-known/x402
 
 ## What Milypay offers
 
-Services live under the `milysec/*` namespace on Pay.sh:
+Services live under the `milysec/*` namespace:
 
 - Business identity (`milysec/au-business`): ABN/ACN lookup ($0.002) and name search ($0.004). Live on Solana and Base.
 - Company and business-name data (`milysec/au-company`): lookup by ACN or ABN ($0.002), name search, deregistered companies, business-name search ($0.004), and business names by ABN. Free catalogue at /au-company and sample at /au-company/sample. CLI: `npx milypay company`, `deregistered`, `business-names`. MCP: `lookup_company`, `lookup_company_abn`, `search_company`, `search_deregistered_companies`, `search_business_names`, `business_names_by_abn`. Reuse terms: https://milypay.xyz/terms#data-licences. Live on Solana and Base.
@@ -59,7 +59,7 @@ Base URL: https://api.milypay.xyz
 2. Receive `HTTP 402 Payment Required` with the price, accepted assets, networks (Solana and Base `eip155:8453`), and pay-to addresses.
 3. Approve the micropayment from an x402-aware wallet or client. The data returns in the same round-trip.
 
-x402 v2 details: `PAYMENT-REQUIRED` challenge (scheme `exact`, network `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`), retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` also accepted), with sponsored network fees. Each 402 offers AUDD, AUDM, dAUD, USDC and USDT on Solana, plus USDC (EIP-3009) and AUDM (Permit2, 18 decimals) on Base mainnet `eip155:8453` (payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`); MPP on Tempo is available opt-in with `?rail=mpp`. Private payments (beta): every 402 also lists `private-exact` entries (rail `helius-rings`, USDC or AUDD) for a Helius Privacy Rings transfer that is confidential, not anonymous (amount and asset hidden; sender and recipient public). Guide: https://milypay.xyz/docs/ring Every protocol explained: https://milypay.xyz/protocols
+x402 v2 details: `PAYMENT-REQUIRED` challenge (scheme `exact`, network `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`), retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` also accepted), with sponsored network fees. Each 402 offers AUDD, AUDM, dAUD, USDC and USDT on Solana, plus USDC (EIP-3009) and AUDM (Permit2, 18 decimals) on Base mainnet `eip155:8453` (payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`); MPP on Tempo is available opt-in with `?rail=mpp`. Private payments (beta): every 402 also lists a confidential transfer option (amount and asset hidden; sender and recipient public). Guide: https://milypay.xyz/docs/ring Every protocol explained: https://milypay.xyz/protocols
 
 No accounts, no keys. Any x402-aware client, the Milypay CLI, SDK, or Milypay MCP server (`npx milypay mcp`) can transact.
 
@@ -111,7 +111,7 @@ A: Any agent or assistant that can make an HTTP request: Claude, ChatGPT, Cursor
 ## Integrate or list an API
 
 - Integration paths: CLI, SDK, MCP, or raw HTTP 402.
-- Catalog: https://pay.sh (namespace `milysec/*`)
+- Namespace: `milysec/*`
 - x402 specification: https://x402.org
 - To list an Australian API: https://milypay.xyz/contact
 

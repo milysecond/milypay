@@ -20,7 +20,7 @@ type ChallengeSample = {
   code?: string;
   price?: string;
   funding?: {
-    moneygram?: {
+    topUp?: {
       session?: string;
       demoUi?: string;
       note?: string;
@@ -94,13 +94,13 @@ export default function FundPage() {
         Fund wallet → pay x402
       </h1>
       <p style={{ color: "#334155", marginTop: 0 }}>
-        MoneyGram does <strong>not</strong> settle the API call. It tops up USDC so you can answer{" "}
+        Wallet funding does <strong>not</strong> settle the API call. It tops up USDC so you can answer{" "}
         <code>PAYMENT-REQUIRED</code> and retry with <code>PAYMENT-SIGNATURE</code>.
       </p>
 
       <ol style={{ paddingLeft: "1.2rem", color: "#334155" }}>
         <li>Call a paid endpoint → HTTP 402</li>
-        <li>If underfunded, start a MoneyGram sandbox session below</li>
+        <li>If underfunded, start a sandbox funding session below</li>
         <li>Complete the widget → USDC lands in your Solana wallet</li>
         <li>Sign x402 and retry the original request</li>
       </ol>
@@ -151,7 +151,7 @@ export default function FundPage() {
           borderRadius: 12,
         }}
       >
-        <h2 style={{ fontSize: "1.05rem", marginTop: 0 }}>2) MoneyGram session</h2>
+        <h2 style={{ fontSize: "1.05rem", marginTop: 0 }}>2) Funding session</h2>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
           <label style={{ fontSize: 14 }}>
             Mode{" "}
@@ -207,7 +207,7 @@ export default function FundPage() {
                 fontWeight: 600,
               }}
             >
-              Open MoneyGram widget →
+              Open funding widget →
             </a>
             <pre
               style={{
@@ -234,7 +234,7 @@ export default function FundPage() {
               )}
             </pre>
             <iframe
-              title="MoneyGram Ramps"
+              title="Wallet funding"
               src={session.widgetUrl}
               style={{
                 width: "100%",

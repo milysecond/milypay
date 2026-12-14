@@ -294,7 +294,7 @@ export default function CompanyDemo({ initialAcn }: { initialAcn?: string | null
                 </button>
                 <p className="text-xs text-muted">
                   Official extract via <code className="text-fg">/au-company-report</code>. This
-                  site uses Business API <strong>test</strong> keys (free sandbox PDF). Live
+                  site uses <strong>sandbox</strong> test keys (free sandbox PDF). Live
                   extracts: <code className="text-fg">api.milypay.xyz</code> · $12 · x402.
                 </p>
               </div>

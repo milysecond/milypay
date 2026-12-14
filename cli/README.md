@@ -2,7 +2,7 @@
 
 Terminal client for [Milypay](https://milypay.xyz) — Australian data over [x402](https://x402.org).
 
-`milypay@0.3.1` adds an Examples section to `milypay --help` and per-command help (`milypay help company-extract`, `milypay company-extract --help`). Base payments, plates, and Helius Rings shipped in 0.3.0.
+`milypay@0.3.1` adds an Examples section to `milypay --help` and per-command help (`milypay help company-extract`, `milypay company-extract --help`). Base payments, plates, and private payments shipped in 0.3.0.
 
 ```bash
 # free demo host (rate-limited, no wallet)
@@ -53,7 +53,7 @@ npx milypay <command>
 | `milypay company-extract purchase <nni> [--type current\|historical]` | Buy extract (paid, POST) |
 | `milypay company-extract status\|extract <id> --token <t> [--out f.pdf]` | Status / download |
 | `milypay status` · `milypay stats` | Health / usage |
-| `milypay fund status\|session` | MoneyGram pre-fund (sandbox) |
+| `milypay fund status\|session` | Wallet funding (sandbox) |
 | `milypay domains check\|quote <name>` | DNS check/quote |
 | `milypay rides quote -33.87 151.21 -33.90 151.20` | Ride-hail estimates (no booking) |
 | `milypay call /path` | Raw path |

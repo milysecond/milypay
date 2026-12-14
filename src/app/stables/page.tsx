@@ -55,7 +55,7 @@ const STABLES: {
   {
     ticker: "dAUD",
     name: "dAUD",
-    issuer: "New Money",
+    issuer: "AUD issuer",
     regulatory: "Protocol / issuer disclosure",
     chains: "Solana",
     solana: "Live",
@@ -65,8 +65,8 @@ const STABLES: {
   },
   {
     ticker: "A$DC",
-    name: "ANZ A$DC",
-    issuer: "ANZ Bank",
+    name: "Bank-issued AUD",
+    issuer: "Australian bank",
     regulatory: "Bank-issued",
     chains: "Ethereum",
     solana: "-",
@@ -174,8 +174,8 @@ export default function StablesPage() {
           </div>
 
           <p className="mt-8 text-xs leading-relaxed text-muted">
-            Informational only - not financial advice or an endorsement of any issuer. AUDN
-            (NAB) is omitted as discontinued. Details current as of mid-2026 and subject to
+            Informational only - not financial advice or an endorsement of any issuer. One
+            discontinued bank-issued stablecoin is omitted. Details current as of mid-2026 and subject to
             change; new AUD stablecoins will be added as they launch. Milypay provides
             settlement and data services, not currency issuance.
           </p>
@@ -191,7 +191,7 @@ export default function StablesPage() {
           </h2>
           <p className="mx-auto mt-4 max-w-xl leading-relaxed text-muted">
             Milypay is the AUD-native settlement layer for x402. If you want your stablecoin
-            routable by agents across the Pay.sh catalog, talk to us.
+            routable by x402 agents, talk to us.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link

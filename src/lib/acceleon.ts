@@ -154,7 +154,7 @@ export async function purchaseExtract(kind: OrgKind, nni: string, isCurrent: boo
     IsCurrent: isCurrent,
   });
   if (r.status === 402) {
-    throw new RelayError("Upstream supplier account cannot fund this extract", 503, r.json);
+    throw new RelayError("Company extracts are temporarily unavailable", 503, r.json);
   }
   ensureOk(r, "Purchase");
   const id = parseExtractId(r.text, r.json);
@@ -264,11 +264,18 @@ export function tokenFromRequest(req: Request): string {
   ).trim();
 }
 
+function publicRelayMessage(message: string): string {
+  if (/acceleon|business\s*api|businessapi|birdeye|twilio|helius|payai/i.test(message)) {
+    return "ASIC extract service error";
+  }
+  return message;
+}
+
 export function relayFail(e: unknown) {
   if (e instanceof RelayError) {
     const status = e.status === 404 || e.status === 400 ? e.status : e.status === 503 ? 503 : 502;
     return NextResponse.json(
-      { error: e.message, environment: ACCELEON_ENV, brand: "Milypay" },
+      { error: publicRelayMessage(e.message), environment: ACCELEON_ENV, brand: "Milypay" },
       { status, headers: { "Cache-Control": "no-store" } },
     );
   }

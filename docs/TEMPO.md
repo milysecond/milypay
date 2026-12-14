@@ -2,7 +2,7 @@
 
 ## What Tempo is
 
-[Tempo](https://tempo.xyz) is a payments-first L1 (Stripe + Paradigm).
+[Tempo](https://tempo.xyz) is a payments-first L1.
 
 | | |
 |--|--|
@@ -17,9 +17,9 @@
 | Protocol | Status on Tempo | Milypay path |
 |----------|-----------------|--------------|
 | **MPP** (Machine Payments Protocol) | **Native** — `mppx` middleware | Preferred for Tempo agents |
-| **x402** (Coinbase / PayAI) | Protocol can target any `eip155:*` | Scaffold ready; **blocked on facilitator** |
+| **x402** | Protocol can target any `eip155:*` | Scaffold ready; **blocked on facilitator** |
 
-PayAI `/supported` (checked 2026-08) lists Solana + many EVM chains — **not** `eip155:4217`.
+The facilitator `/supported` list (checked 2026-08) includes Solana and many EVM chains — **not** `eip155:4217`.
 
 ## What we shipped (scaffold)
 
@@ -36,7 +36,7 @@ TEMPO_PATHUSD=0x20c0000000000000000000000000000000000000
 TEMPO_USDC=0x20c000000000000000000000b9537d11c60e8b50
 ```
 
-Until PayAI (or another facilitator) settles Tempo txs, clients that pick a Tempo accept will fail at `/verify`. Keep the flag **off** in production until E2E works.
+Until a facilitator settles Tempo transactions, clients that pick a Tempo accept will fail at `/verify`. Keep the flag **off** in production until E2E works.
 
 Constants: `src/lib/tempo.ts`.
 
@@ -68,7 +68,7 @@ Or `?rail=mpp`. Solana x402 unchanged (PAYMENT-SIGNATURE).
 
 ### A. x402-on-Tempo (when facilitator ready)
 
-1. Facilitator lists `eip155:4217` (ask PayAI or run your own)
+1. A facilitator lists `eip155:4217`
 2. Set `TEMPO_PAY_TO` + `TEMPO_X402=true` on Worker
 3. E2E: 402 → pay pathUSD/USDC.e → 200 on one route
 4. CLI/SDK: EVM signing path (not Solana key only)

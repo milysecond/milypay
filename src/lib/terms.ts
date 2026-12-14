@@ -14,7 +14,7 @@ Milypay is operated by Milysec Pty Ltd (ACN 695 484 756). These terms apply to m
 
 ## Paid calls
 
-- Each paid endpoint states its price in the HTTP 402 response before you pay. Prices are human amounts. The same number applies to USDC, USDT and the AUD stablecoins.
+- Each paid endpoint states its price in the HTTP 402 response before you pay. Prices are Australian dollars inclusive of GST. The same human amount applies to USDC, USDT and the AUD stablecoins.
 - You pay for our service: finding, formatting and delivering the data. You do not buy a licence to the underlying data. Where the data is open-licensed, your right to reuse it comes from that licence (see Data licences below).
 - We do not settle a payment when we return an error. Bad input, such as an invalid ACN or ABN checksum or an empty query, is rejected before we ask for payment.
 - Payments settle on public blockchains and are final. If a paid call fails after settlement, email gm@milysec.com with the transaction signature.

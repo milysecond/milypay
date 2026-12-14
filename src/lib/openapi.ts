@@ -4,6 +4,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { deprecatedKeySchemas } from "./response-aliases";
 
 export const dynamic = "force-static";
 
@@ -16,6 +17,8 @@ type Ep = {
   description: string;
   /** Explicit OpenAPI parameters; override generated ones with the same name. */
   params?: Param[];
+  /** False for free samples whose paid route is not switched on. */
+  x402?: boolean;
 };
 
 // Transit inputs (see src/lib/transit.ts + src/app/api/au-transit/[region]/[feed]/route.ts)
@@ -136,8 +139,8 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/domains/check", price: "0.01", description: "Domain availability." },
   { method: "GET", path: "/domains/quote", price: "0.01", description: "Domain register quote." },
   { method: "POST", path: "/domains/register", price: "variable", description: "Register domain after x402." },
-  { method: "GET", path: "/ramp/moneygram", price: "0", description: "MoneyGram funding status." },
-  { method: "POST", path: "/ramp/moneygram/session", price: "0", description: "MoneyGram sandbox session." },
+  { method: "GET", path: "/ramp/moneygram", price: "0", description: "Wallet funding status." },
+  { method: "POST", path: "/ramp/moneygram/session", price: "0", description: "Sandbox wallet-funding session." },
   { method: "GET", path: "/au-plates", price: "0.001", description: "Number plate checker catalogue." },
   { method: "GET", path: "/au-plates/check", price: "0.01", description: "Number plate availability (one state 0.01, state=ALL 0.05)." },
   { method: "GET", path: "/stats", price: "0", description: "Usage stats (GA4 + npm)." },
@@ -230,6 +233,15 @@ function applyCompanyDataDocs(paths: Record<string, Record<string, unknown>>) {
   }
 }
 
+function applyStatusCompat(paths: Record<string, Record<string, unknown>>) {
+  const op = paths["/status"]?.get as { responses?: Record<string, unknown> } | undefined;
+  const ok = op?.responses?.["200"] as {
+    content?: { "application/json"?: { schema?: unknown } };
+  } | undefined;
+  const json = ok?.content?.["application/json"];
+  if (json) json.schema = { $ref: "#/components/schemas/Status" };
+}
+
 function pathToOpenApi(path: string): {
   pathKey: string;
   parameters: Array<Record<string, unknown>>;
@@ -273,43 +285,56 @@ export function buildOpenApi() {
     const explicit = new Set((ep.params || []).map((p) => p.name));
     const parameters = [...generated.filter((p) => !explicit.has(p.name)), ...(ep.params || [])];
     const method = ep.method.toLowerCase();
+    const charges = ep.x402 !== false;
     if (!paths[pathKey]) paths[pathKey] = {};
-    paths[pathKey][method] = {
-      summary: ep.description,
-      description: `${ep.description} x402 price ≈ $${ep.price} (same human amount on Solana and Base). Unpaid calls return HTTP 402 with PAYMENT-REQUIRED.`,
-      operationId: `${method}_${pathKey.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")}`,
-      tags: ["Milypay"],
-      parameters: parameters.length ? parameters : undefined,
-      responses: {
-        "200": {
-          description: "Success (JSON)",
-          content: {
-            "application/json": {
-              schema: { type: "object", additionalProperties: true },
-            },
+    const responses: Record<string, unknown> = {
+      "200": {
+        description: "Success (JSON)",
+        content: {
+          "application/json": {
+            schema: { type: "object", additionalProperties: true },
           },
         },
-        "402": {
-          description: "Payment Required (x402). Pay then retry with PAYMENT-SIGNATURE. accepts[] also lists private-exact entries (Helius Rings, beta: confidential, not anonymous).",
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  code: { type: "string", example: "payment_required" },
-                  price: { type: "string" },
-                  funding: { type: "object", additionalProperties: true },
-                },
+      },
+    };
+    if (charges) {
+      responses["402"] = {
+        description:
+          "Payment Required. The price is AUD inclusive of GST. Pay, then retry with PAYMENT-SIGNATURE.",
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                code: { type: "string", example: "payment_required" },
+                price: { type: "string" },
+                priceLabel: { type: "string", example: "0.002 AUD incl. GST" },
+                funding: { $ref: "#/components/schemas/FundingHint" },
               },
             },
           },
         },
-      },
-      "x-x402-price": ep.price,
+      };
+    } else {
+      responses["404"] = {
+        description: "Paid host: coming soon. The demo host serves the free sample.",
+      };
+    }
+    paths[pathKey][method] = {
+      summary: ep.description,
+      description: charges
+        ? `${ep.description} Price ${ep.price} AUD inclusive of GST. Unpaid calls on the paid host return HTTP 402.`
+        : `${ep.description} Free sample on the demo host. Paid access is coming soon and does not return HTTP 402.`,
+      operationId: `${method}_${pathKey.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")}`,
+      tags: ["Milypay"],
+      parameters: parameters.length ? parameters : undefined,
+      responses,
+      ...(charges ? { "x-x402-price": ep.price } : { "x-paid": "coming_soon" }),
     };
   }
   applyPlateDocs(paths);
   applyCompanyDataDocs(paths);
+  applyStatusCompat(paths);
 
   return {
     openapi: "3.1.0",
@@ -318,7 +343,7 @@ export function buildOpenApi() {
       version: "1.0.0",
       summary: "Australian data for AI agents over x402",
       description:
-        "Milypay is the x402 service provider for the Australian market. Pay-per-call Australian business, company and business-name data, G-NAF, ABS, transit, energy, and more. Settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys. Docs: https://milypay.xyz/agents.md",
+        "Milypay is the x402 service provider for the Australian market. Pay-per-call Australian business, company and business-name data, G-NAF, ABS, transit, energy, and more. Prices are AUD inclusive of GST. Settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys. Docs: https://milypay.xyz/agents.md",
       contact: {
         name: "Milysec",
         url: "https://milysec.com",
@@ -351,13 +376,14 @@ export function buildOpenApi() {
     ],
     paths,
     components: {
+      schemas: deprecatedKeySchemas(),
       securitySchemes: {
         x402: {
           type: "apiKey",
           in: "header",
           name: "PAYMENT-SIGNATURE",
           description:
-            "x402 v2 payment proof (PAYMENT-SIGNATURE) after HTTP 402. v1 clients may send the same base64 payload in X-PAYMENT. Scheme exact or private-exact (Helius Rings, beta; https://milypay.xyz/docs/ring). See https://x402.org and https://milypay.xyz/.well-known/x402",
+            "x402 v2 payment proof (PAYMENT-SIGNATURE) after HTTP 402. v1 clients may send the same base64 payload in X-PAYMENT. Scheme exact, or private-exact in beta (https://milypay.xyz/docs/ring). See https://x402.org and https://milypay.xyz/.well-known/x402",
         },
       },
     },

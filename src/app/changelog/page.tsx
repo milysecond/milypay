@@ -17,7 +17,7 @@ const ENTRIES: { date: string; title: string; body: string }[] = [
   },
   {
     date: "2026-08",
-    title: "MoneyGram funding",
+    title: "Wallet funding",
     body: "Wallet top-up before x402. Does not settle the 402.",
   },
   {

@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const gateReq = new Request(req.url, { method: "POST", headers: req.headers });
   return withX402(
     gateReq,
-    { price: "0.01", description: "Doma complete email verification" },
+    { price: "0.01", description: "Complete email verification for a tokenized domain" },
     async () => {
       try {
         if (!email || !code) {

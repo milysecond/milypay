@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { searchByName } from "@/lib/abr";
+import { ABR_ATTRIBUTION } from "@/lib/attribution";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export async function GET(req: Request) {
           return NextResponse.json(result, { status: 400 });
         }
         return NextResponse.json(result, {
-          headers: { "Cache-Control": "public, max-age=3600" },
+          headers: { "Cache-Control": "public, max-age=3600", "x-data-source": ABR_ATTRIBUTION },
         });
       } catch (e) {
         const msg = e instanceof Error ? e.message : "search failed";

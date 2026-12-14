@@ -2,7 +2,7 @@
 
 Agent-native payments and Australian data on the [x402](https://x402.org) protocol, settled in AUD stablecoins. A [Milysec](https://milysec.com) company.
 
-Milypay is the x402 service provider built for Australia. AI agents get pay-per-call access to Australian government and commercial data, settled on Solana in AUDD (default), AUDM, dAUD, USDC or USDT (or on Base in USDC or AUDM), and listed on [Pay.sh](https://pay.sh). No API keys, no signup.
+Milypay is the x402 service provider built for Australia. AI agents get pay-per-call access to Australian government and commercial data, settled on Solana in AUDD (default), AUDM, dAUD, USDC or USDT (or on Base in USDC or AUDM). Prices are AUD inclusive of GST. No API keys, no signup.
 
 - Site: https://milypay.xyz
 - API: https://api.milypay.xyz
@@ -112,13 +112,13 @@ curl https://api.milypay.xyz/au-super/abn/65714394898
 ```
 src/app/                  pages (home, /demo, /stables, /contact) + metadata
 src/app/api/au-business/  ABN / ACN / name-search routes (ABR)
-src/app/api/au-address/   validate / search / geocode routes (G-NAF via Turso)
+src/app/api/au-address/   validate / search / geocode routes (G-NAF)
 src/lib/abr.ts            ABR ABN Lookup client
 src/lib/gnaf.ts           Turso/libSQL address client (FTS5)
 src/lib/x402.ts           x402 payment gate (+ per-IP throttle)
 public/agents.md          agent-facing API guide
 public/llms.txt           llmstxt.org discovery file
-keepwarm/                 cron Worker that keeps the Turso DB hydrated
+keepwarm/                 cron Worker that keeps the address database hydrated
 ```
 
 ## Local development
@@ -138,7 +138,7 @@ Non-secret config lives in `wrangler.jsonc` (`vars`). Secrets are set with `wran
 | --- | --- |
 | `ABR_GUID` | ABN Lookup web-services authentication GUID |
 | `SFL_GUID` | Super Fund Lookup GUID (pending) |
-| `TURSO_AUTH_TOKEN` | Turso database token |
+| `TURSO_AUTH_TOKEN` | Address database token |
 | `RESEND_API_KEY` | Contact-form email |
 
 x402 settlement (when enabled): `X402_ENABLED=true`, `PAY_TO_WALLET`, `AUDD_MINT`.

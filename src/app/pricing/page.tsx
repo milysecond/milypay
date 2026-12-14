@@ -7,7 +7,7 @@ import { siteAdvertisedRails } from "@/lib/settlement-rails";
 export const metadata: Metadata = withSocial({
   title: "Pricing | Milypay",
   description:
-    "Milypay pricing: free throttled demo on milypay.xyz/api, pay-per-call x402 on api.milypay.xyz. Same human price on Solana and Base. No API keys, no monthly seat.",
+    "Milypay pricing: every paid price is AUD inclusive of GST. Free throttled demo on milypay.xyz/api, pay-per-call x402 on api.milypay.xyz. Same human price on Solana and Base. No API keys, no monthly seat.",
   alternates: { canonical: "/pricing" },
 });
 
@@ -72,7 +72,7 @@ export default function PricingPage() {
         <h1 className="font-display text-4xl tracking-tight md:text-5xl">Pricing</h1>
         <p className="mt-5 text-base leading-relaxed text-muted">
           No seats. No API keys. Demo host is free and throttled. Production agents pay per call on
-          api.milypay.xyz via x402 (Solana or Base), MPP (?rail=mpp), or private Helius Rings
+          api.milypay.xyz via x402 (Solana or Base), MPP (?rail=mpp), or private payments
           transfers (beta, USDC/AUDD on Solana; see /docs/ring).
         </p>
         <div className="mt-10 overflow-x-auto">
@@ -81,7 +81,7 @@ export default function PricingPage() {
               <tr className="border-b border-border-brand font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                 <th className="py-3 pr-4">Surface</th>
                 <th className="py-3 pr-4">Demo</th>
-                <th className="py-3">Paid</th>
+                <th className="py-3">Paid (AUD incl. GST)</th>
               </tr>
             </thead>
             <tbody>
@@ -125,6 +125,10 @@ export default function PricingPage() {
           Full catalogue:{" "}
           <Link href="/docs" className="underline underline-offset-4">
             /docs
+          </Link>
+          {" · "}
+          <Link href="/terms" className="underline underline-offset-4">
+            Terms
           </Link>
           {" · "}
           <Link href="/openapi.json" className="underline underline-offset-4">

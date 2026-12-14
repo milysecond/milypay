@@ -76,7 +76,19 @@ const SECTIONS: Section[] = [
   "matches": [
     { "abn": "55695484756", "name": "MILYSEC PTY LTD", "nameType": "Entity Name",
       "abnStatus": "Active", "state": "VIC", "postcode": "3000", "score": 99 }
-  ]
+  ],
+  "attribution": "Australian Business Register (ABR) … CC BY 3.0 AU"
+}`,
+      },
+      {
+        path: "GET /au-business/business-names?name={name}",
+        desc: "Registered business names only. Free sample on the demo host. Paid access is coming soon. Optional maxResults (default 10).",
+        example: 'curl "https://milypay.xyz/api/au-business/business-names?name=milysec"',
+        response: `{
+  "query": "milysec",
+  "count": 0,
+  "matches": [],
+  "attribution": "Australian Business Register (ABR) … CC BY 3.0 AU"
 }`,
       },
     ],
@@ -120,7 +132,35 @@ const SECTIONS: Section[] = [
   "matches": [
     { "acn": "695484756", "name": "Milysec Pty Ltd",
       "status": "Registered", "formerName": false }
-  ]
+  ],
+  "attribution": "Australian Securities and Investments Commission (ASIC) … CC BY 3.0 AU"
+}`,
+      },
+      {
+        path: "GET /au-company/acn/{acn}/status",
+        desc: "Whether the company is deregistered, with the ASIC status code and deregistration date. Free sample. Paid access is coming soon.",
+        example: "curl https://milypay.xyz/api/au-company/acn/695484756/status",
+        response: `{
+  "acn": "695484756",
+  "name": "Milysec Pty Ltd",
+  "status": "Registered",
+  "statusCode": "REGD",
+  "deregistered": false,
+  "deregistrationDate": null,
+  "attribution": "Australian Securities and Investments Commission (ASIC) … CC BY 3.0 AU"
+}`,
+      },
+      {
+        path: "GET /au-company/acn/{acn}/history",
+        desc: "Current and former names from the ASIC company dataset, with registration and deregistration dates. Free sample. Paid access is coming soon.",
+        example: "curl https://milypay.xyz/api/au-company/acn/695484756/history",
+        response: `{
+  "acn": "695484756",
+  "name": "Milysec Pty Ltd",
+  "events": [
+    { "name": "Milysec Pty Ltd", "current": true, "status": "Registered", "statusCode": "REGD" }
+  ],
+  "attribution": "Australian Securities and Investments Commission (ASIC) … CC BY 3.0 AU"
 }`,
       },
       {
@@ -161,7 +201,7 @@ const SECTIONS: Section[] = [
     namespace: "milysec/au-company-report",
     source: "Official company extract (DSP)",
     blurb:
-      "Official company extract PDF (directors, officeholders, share capital, registered office). Free gov open data does not include officeholders — this is the paid DSP product. Demo host = Business API sandbox (free, watermarked). api.milypay.xyz = live extract, always $12 via x402.",
+      "Official company extract PDF (directors, officeholders, share capital, registered office). Free government open data does not include officeholders. The website demo is a watermarked sandbox. api.milypay.xyz charges 12 AUD inclusive of GST per live extract.",
     endpoints: [
       {
         path: "GET /au-company-report?acn={acn}&type=current|historical",
@@ -685,9 +725,7 @@ export default function DocsPage() {
                 <code className="text-fg">https://api.milypay.xyz</code>
               </p>
               <p className="mt-2">
-                <span className="text-muted">Catalog</span>{" "}
-                <a href="https://pay.sh" target="_blank" rel="noopener noreferrer" className="text-brand-green hover:underline">pay.sh</a>{" "}
-                <span className="text-muted">· namespace</span> <code className="text-fg">milysec/*</code>
+                <span className="text-muted">Namespace</span> <code className="text-fg">milysec/*</code>
               </p>
               <p className="mt-2 text-muted">
                 Agent guide: <Link href="/agents.md" className="text-brand-green hover:underline">/agents.md</Link>{" "}

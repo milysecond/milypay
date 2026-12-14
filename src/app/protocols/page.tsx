@@ -40,7 +40,7 @@ const SUMMARY: { id: string; name: string; role: string; status: Status; label: 
   { id: "settlement", name: "Solana stablecoins", role: "USDC, USDT, AUDD, AUDM, dAUD on one challenge", status: "live", label: "Live" },
   { id: "base", name: "x402 on Base", role: "USDC and AUDM on Base mainnet (eip155:8453), same challenge", status: "live", label: "Live · second network" },
   { id: "mpp", name: "MPP (Tempo)", role: "Second payment rail, opt-in", status: "live", label: "Live · opt-in" },
-  { id: "ring", name: "Helius Rings", role: "Private payments: confidential, not anonymous (USDC, AUDD)", status: "scaffold", label: "Beta" },
+  { id: "ring", name: "Private payments", role: "Confidential, not anonymous (USDC, AUDD)", status: "scaffold", label: "Beta" },
   { id: "mcp", name: "MCP", role: "Tools for Claude, Cursor and any MCP client", status: "live", label: "Live · stdio" },
   { id: "cli", name: "milypay CLI", role: "One command per dataset", status: "live", label: "Live" },
   { id: "sdk", name: "milypay-sdk", role: "Typed TypeScript client", status: "live", label: "Live" },
@@ -265,10 +265,9 @@ const BAZAAR_CODE = `// Inside every decoded PAYMENT-REQUIRED challenge
 
 const SOLANA_AI_LINKS: { href: string; label: string; desc: string }[] = [
   { href: "https://solana.ai", label: "solana.ai", desc: "The Solana Foundation's home for AI on Solana." },
-  { href: "https://solana.ai/#products", label: "Solana AI products", desc: "Confidential Compute, pay.sh, Payment Channels, the Developer Platform and the AI Toolkit." },
+  { href: "https://solana.ai/#products", label: "Solana AI products", desc: "Confidential Compute, Payment Channels, the Developer Platform and the AI Toolkit." },
   { href: "https://solana.com/x402", label: "x402 on Solana", desc: "Solana's x402 overview, linked from solana.ai." },
   { href: "https://github.com/solana-foundation/x402", label: "solana-foundation/x402", desc: "The Foundation's x402 source." },
-  { href: "https://pay.sh", label: "pay.sh", desc: "Give an agent a Solana wallet and it pays per call in USDC." },
   { href: "https://mcp.solana.com", label: "Solana MCP", desc: "The remote Solana Developer MCP for your IDE." },
   { href: "https://solana.com/agent-registry", label: "Agent Registry", desc: "Register and discover agents on Solana." },
   { href: "https://github.com/solana-foundation/awesome-solana-ai", label: "awesome-solana-ai", desc: "The Foundation's curated list of Solana AI tools." },
@@ -516,7 +515,7 @@ export default function ProtocolsPage() {
         >
           <p>
             <code>npx milypay</code> covers every dataset: ABN and company data, ABS statistics, live
-            transit, NEM electricity prices, phone line checks, ride-hail quotes, domains and MoneyGram
+            transit, NEM electricity prices, phone line checks, ride-hail quotes, domains and
             wallet funding. It prints JSON to stdout.
           </p>
           <p>
@@ -631,7 +630,7 @@ export default function ProtocolsPage() {
             <p>
               That is the metadata x402 discovery indexes such as agentic.market read. A{" "}
               <code>milypayFunding</code> extension tells a wallet with no balance how to top up
-              first (MoneyGram funds the wallet; it never settles the 402).
+              first. Wallet funding never settles the 402.
             </p>
           </Protocol>
         </div>
@@ -651,9 +650,9 @@ export default function ProtocolsPage() {
                   Solana.ai
                 </a>{" "}
                 is the Solana Foundation&rsquo;s site for AI on Solana, &ldquo;Open Infrastructure for
-                Intelligence&rdquo;. It brings together Solana Confidential Compute, pay.sh, Payment
+                Intelligence&rdquo;. It brings together Solana Confidential Compute, Payment
                 Channels, the Solana Developer Platform and the Solana AI Toolkit (the Solana MCP
-                server, Solana Agent Kit, Agent Registry and Agent Skills), alongside the teams
+                server, the Agent Registry and Agent Skills), alongside the teams
                 building AI products on Solana.
               </p>
               <p>

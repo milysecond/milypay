@@ -32,17 +32,17 @@ export async function GET() {
         path: "/ramp/moneygram/session",
         method: "POST",
         body: { mode: "on-ramp | off-ramp" },
-        description: "Create MoneyGram widget session (sandbox/demo)",
+        description: "Create a sandbox wallet-funding session",
       },
     ],
     flow: [
       "Hit any paid Milypay API → HTTP 402",
       "If underfunded: POST /ramp/moneygram/session",
-      "Open widgetUrl (MoneyGram sandbox) → get USDC",
+      "Open widgetUrl (sandbox) → get USDC",
       "Retry API with x402 PAYMENT-SIGNATURE",
     ],
     demoUi: "https://milypay.xyz/fund",
-    note: "MoneyGram does not settle x402. It only funds the wallet.",
+    note: "Wallet funding does not settle x402. It only funds the wallet.",
   });
 }
 
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       ...session,
       next: [
         "Open widgetUrl in browser (or load sdkUrl + sessionToken)",
-        "Complete MoneyGram sandbox flow into your Solana wallet",
+        "Complete the sandbox funding flow into your Solana wallet",
         "Retry the original 402 endpoint with PAYMENT-SIGNATURE",
       ],
     });
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: "MoneyGram funding temporarily unavailable",
+        error: "Wallet funding is temporarily unavailable",
         code: "service_unavailable",
         brand: "Milypay",
         docs: "https://milypay.xyz/agents.md",

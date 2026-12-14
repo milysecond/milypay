@@ -111,7 +111,7 @@ export function ringSummary() {
     retryWindowSeconds: RING_RETRY_WINDOW_SECONDS,
     docs: RING_DOCS_URL,
     note:
-      "Private transfer in the Helius Default Ring: asset and amount are hidden on-chain; sender and recipient are public. Beta.",
+      "Private transfer: asset and amount are hidden on-chain; sender and recipient are public. Beta.",
   };
 }
 

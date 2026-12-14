@@ -292,16 +292,6 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
-                  href="https://pay.sh"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors hover:text-brand-green"
-                >
-                  pay.sh
-                </a>
-              </li>
-              <li>
-                <a
                   href="https://solana.ai"
                   target="_blank"
                   rel="noopener noreferrer"

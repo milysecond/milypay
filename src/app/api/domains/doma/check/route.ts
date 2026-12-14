@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   return withX402(
     req,
-    { price: "0.01", description: "Doma domain availability check" },
+    { price: "0.01", description: "Tokenized domain availability check" },
     async () => {
       try {
         const name = new URL(req.url).searchParams.get("name") || "";

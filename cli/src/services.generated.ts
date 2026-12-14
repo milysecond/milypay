@@ -471,14 +471,14 @@ export const GENERATED_SERVICES: Service[] = [
     "method": "GET",
     "path": "/ramp/moneygram",
     "price": "0",
-    "description": "MoneyGram funding status (pre-x402 wallet top-up)."
+    "description": "Wallet funding status (pre-x402 top-up)."
   },
   {
     "id": "POST ramp/moneygram/session",
     "method": "POST",
     "path": "/ramp/moneygram/session",
     "price": "0",
-    "description": "Create MoneyGram sandbox session (on-ramp / off-ramp)."
+    "description": "Create a sandbox wallet-funding session (on-ramp / off-ramp)."
   },
   {
     "id": "status",

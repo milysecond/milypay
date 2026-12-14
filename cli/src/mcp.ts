@@ -710,7 +710,7 @@ export async function startMcpServer(): Promise<void> {
   server.registerTool(
       "lookup_phone",
       {
-        description: "Phone line intelligence (Twilio): valid, country, line type (mobile/landline/voip), carrier. NOT personal identity or caller name. Accepts E.164 (+61…) or AU 04…",
+        description: "Phone line intelligence: valid, country, line type (mobile/landline/voip), carrier. NOT personal identity or caller name. Accepts E.164 (+61…) or AU 04…",
         inputSchema: {
           number: z.string().describe("E.164 phone e.g. +614****5678 or AU mobile 0412345678"),
         },
@@ -1006,7 +1006,7 @@ export async function startMcpServer(): Promise<void> {
     "moneygram_status",
     {
       description:
-        "MoneyGram funding status for pre-x402 wallet top-up. MoneyGram does NOT settle x402 — it funds USDC so you can pay. Demo UI: https://milypay.xyz/fund",
+        "Wallet funding status for a pre-x402 top-up. Funding does NOT settle x402 — it adds USDC so you can pay. Demo UI: https://milypay.xyz/fund",
       inputSchema: {},
     },
     async () => runJson(`/ramp/moneygram`),
@@ -1016,7 +1016,7 @@ export async function startMcpServer(): Promise<void> {
     "moneygram_session",
     {
       description:
-        "Create a MoneyGram Ramps sandbox session. Returns widgetUrl + sessionToken. Open widget to on-ramp USDC into a Solana wallet, then retry paid x402 calls. mode=on-ramp (fund) or off-ramp (cash out).",
+        "Create a sandbox wallet-funding session. Returns widgetUrl + sessionToken. Open the widget to add USDC to a Solana wallet, then retry paid x402 calls. mode=on-ramp (fund) or off-ramp (cash out).",
       inputSchema: {
         mode: z
           .enum(["on-ramp", "off-ramp"])
@@ -1041,7 +1041,7 @@ export async function startMcpServer(): Promise<void> {
 
   // --- Helius Rings private payments (beta; confidential, not anonymous) ---
   const RING_NOTE =
-    " Helius Rings (beta): amount and asset hidden on-chain; sender and recipient public. Needs Node >= 22.12 and @milypay/ring.";
+    " Private payments (beta): amount and asset hidden on-chain; sender and recipient public. Needs Node >= 22.12 and @milypay/ring.";
   const ringAsset = z.enum(["USDC", "AUDD"]).optional().describe("USDC (default) or AUDD");
   const wrap = async (fn: () => Promise<unknown>) => {
     try {
@@ -1053,7 +1053,7 @@ export async function startMcpServer(): Promise<void> {
 
   server.registerTool(
     "ring_status",
-    { description: "Your Helius Rings identity: Solana address, shielded address, sponsored endpoints." + RING_NOTE, inputSchema: {} },
+    { description: "Your private-payment identity: Solana address, shielded address, sponsored endpoints." + RING_NOTE, inputSchema: {} },
     async () => wrap(() => ringStatus()),
   );
 

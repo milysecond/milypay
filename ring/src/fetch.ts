@@ -60,7 +60,7 @@ export async function ringFetch(
   const first = await fetch(input, init);
   if (first.status !== 402) return first;
   const reqs = ringRequirements(decodeChallenge(first));
-  if (reqs.length === 0) throw new Error("This endpoint did not offer a private-exact (Helius Rings) payment option");
+  if (reqs.length === 0) throw new Error("This endpoint did not offer a private-exact payment option");
 
   let chosen: RingRequirement | undefined;
   const ordered = opts.asset ? [...reqs].sort((a) => (a.extra?.symbol === opts.asset ? -1 : 1)) : reqs;
@@ -78,7 +78,7 @@ export async function ringFetch(
   if (opts.maxAtomic !== undefined && BigInt(chosen.amount) > opts.maxAtomic) {
     throw new Error(`Price ${chosen.amount} exceeds max ${opts.maxAtomic}`);
   }
-  log(`paying ${chosen.amount} atomic ${chosen.extra.symbol} privately (Helius Rings, ${chosen.extra.privacy})`);
+  log(`paying ${chosen.amount} atomic ${chosen.extra.symbol} privately (${chosen.extra.privacy})`);
   const proof = await opts.wallet.payRequirement(chosen);
   log(`private transfer ${proof.txSignature} confirmed at slot ${proof.slot}`);
 

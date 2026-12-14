@@ -1,6 +1,6 @@
 # Milypay for Agents
 
-The complete way for AI agents to pay for Australian data. Milypay exposes Australian APIs over the x402 protocol, settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), and discoverable through Pay.sh, a CLI, an MCP server, SDKs, and raw HTTP 402. No accounts, no API keys.
+The complete way for AI agents to pay for Australian data. Milypay exposes Australian APIs over the x402 protocol, settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), and discoverable through a CLI, an MCP server, SDKs, and raw HTTP 402. No accounts, no API keys.
 
 Agents and crawlers are welcome here. This document describes how to use Milypay programmatically. A Milysec company.
 
@@ -77,7 +77,7 @@ Full reference with code and spec links: https://milypay.xyz/protocols
 | Settlement assets | Live | Each 402 lists AUDD, AUDM, dAUD, USDC and USDT on Solana at the same price; the wallet picks. |
 | x402 on Base | Live | Each 402 also lists USDC (EIP-3009, `extra: {name: "USD Coin", version: "2"}`) and AUDM (18 decimals, Permit2, `extra: {name: "Macropod", version: "1", assetTransferMethod: "permit2"}`) on Base mainnet `eip155:8453` (v1 `base`), payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`, same x402 facilitator, gas sponsored. Receipts link to basescan.org. |
 | MPP (Tempo) | Live, opt-in | `?rail=mpp`, `X-Payment-Rail: mpp` or `Authorization: Payment` → `WWW-Authenticate: Payment` (method tempo, pathUSD on eip155:4217). |
-| Helius Rings (Solana) | Beta | Scheme `private-exact`, rail `helius-rings` in every 402 `accepts[]` (USDC, AUDD). Private transfer to the advertised shielded address, then `PAYMENT-SIGNATURE` with `{txSignature, payer, signature}` (payer signs `milypay-ring:v1:<txSignature>`). Confidential, not anonymous. https://milypay.xyz/docs/ring |
+| Private payments (Solana) | Beta | Scheme `private-exact` in every 402 `accepts[]` (USDC, AUDD). Private transfer to the advertised shielded address, then `PAYMENT-SIGNATURE` with `{txSignature, payer, signature}` (payer signs `milypay-ring:v1:<txSignature>`). Confidential, not anonymous. https://milypay.xyz/docs/ring |
 | MCP | Live | `npx -y milypay mcp` (stdio) |
 | CLI / SDK | Live | `npx milypay` · `milypay-sdk` |
 | HTTP + OpenAPI 3.1 | Live | https://milypay.xyz/openapi.json |
@@ -86,7 +86,7 @@ Full reference with code and spec links: https://milypay.xyz/protocols
 
 ## Services
 
-All services live under the `milysec/*` namespace on Pay.sh.
+All services live under the `milysec/*` namespace. Prices in this table are AUD inclusive of GST.
 
 | Endpoint | What it returns | Price |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ Milypay is AUD-stablecoin-agnostic. On Solana it accepts **AUDD**, **AUDM**, and
 
 ## List your API
 
-Wrap any existing Australian API with the Milypay reference implementation, set a price in AUD, and it becomes discoverable and payable by every agent on Pay.sh. Start at https://milypay.xyz/contact.
+Wrap any existing Australian API with the Milypay reference implementation, set a price in AUD, and it becomes discoverable and payable by x402 agents. Start at https://milypay.xyz/contact.
 
 ## FAQ
 
@@ -175,7 +175,7 @@ Solana by default, or Base mainnet (`eip155:8453`) with USDC or AUDM. Both are l
 - LazorKit (auth/permission layer positioning): https://milypay.xyz/lazorkit
 - Solana.ai (Solana Foundation AI hub; Milypay is not listed there): https://solana.ai
 - Contact and list an API: https://milypay.xyz/contact
-- Catalog: https://pay.sh (namespace `milysec/*`)
+- Namespace: `milysec/*`
 - x402 specification: https://x402.org
 - Parent company: https://milysec.com
 
@@ -186,8 +186,8 @@ Official company extract PDF via DSP (directors, officeholders, share capital).
 
 | Host | Behaviour | Price |
 |------|-----------|-------|
-| `milypay.xyz` | Business API **sandbox** (demo PDF) | free / throttled |
-| `api.milypay.xyz` | **Live** extract | **$12** x402 (always paid) |
+| `milypay.xyz` | Sandbox demo PDF | free / throttled |
+| `api.milypay.xyz` | **Live** extract | **12 AUD incl. GST** (always paid) |
 
 ```bash
 # sandbox demo
@@ -204,6 +204,7 @@ MCP tool: `company_report`.
 
 Test environment. Search and details reflect the company register; extract contents are dummy test data
 (`SAMPLE ORGANISATION NAME`). Every response includes `"environment": "UAT"` and `"testMode": true`.
+Test prices are AUD inclusive of GST.
 
 | Endpoint | Price (test) | Notes |
 | --- | --- | --- |
@@ -359,7 +360,7 @@ Results are indicative; the state still has to approve the plate.
 
 - **Solana (default):** x402 — USDC / USDT / AUDD / AUDM / dAUD
 - **Base mainnet (`eip155:8453`):** x402 — USDC (EIP-3009) / AUDM (Permit2, 18 decimals). Pay with any x402 EVM client (e.g. `@x402/evm`).
-- **Helius Rings private payments (beta):** confidential, not anonymous: amount and asset are hidden on-chain, sender and recipient are public. `milypay ring shield 0.10 --asset USDC`, then any command with `--rail ring`. Sponsored, rate-limited endpoints at `https://api.milypay.xyz/ring/{rpc,indexer,prover}`. 409 with `retryable: true` means resend the same header in ~2s; a verified payment can be retried for the same URL for 600s. Guide: https://milypay.xyz/docs/ring
+- **Private payments (beta):** confidential, not anonymous: amount and asset are hidden on-chain, sender and recipient are public. `milypay ring shield 0.10 --asset USDC`, then any command with `--rail ring`. Sponsored, rate-limited endpoints at `https://api.milypay.xyz/ring/{rpc,indexer,prover}`. 409 with `retryable: true` means resend the same header in ~2s; a verified payment can be retried for the same URL for 600s. Guide: https://milypay.xyz/docs/ring
 - **Tempo MPP (live):** pay with pathUSD on Tempo via Machine Payments Protocol. Use `?rail=mpp` or header `X-Payment-Rail: mpp` / `Authorization: Payment …`. See `docs/TEMPO.md`.
 - **Tempo x402 (scaffold):** `TEMPO_X402=true` only when a facilitator settles `eip155:4217`.
 
@@ -373,52 +374,6 @@ Ride-hail price / ETA / products — **no booking**.
 | `/au-rides/quote?start_lat&start_lng&end_lat&end_lng` | $0.01 | Price estimates |
 | `/au-rides/eta?start_lat&start_lng` | $0.01 | Pickup ETAs |
 | `/au-rides/products?lat&lng` | $0.005 | Products at point |
-
-Requires configured ride-hail OAuth credentials.
-Example (Sydney CBD → airport):  
-`/au-rides/quote?start_lat=-33.8688&start_lng=151.2093&end_lat=-33.9399&end_lng=151.1753`
-
-## Domains (x402 register proxy)
-
-Milypay registers via Dynadot. You pay quote (registrar + markup). **No premium TLDs/names in v1.** Allowed: com net org xyz ai io app dev info co me online site store tech.
-
-| Path | Price |
-|------|-------|
-| `GET /domains` | $0.001 |
-| `GET /domains/check?name=example.com` | $0.01 |
-| `GET /domains/quote?name=example.com&years=1` | $0.01 |
-| `POST /domains/register` `{"name","years?"}` | **variable** (quote `chargeUsd`, always paid) |
-
-Flow: check → quote → pay x402 for `chargeUsd` → POST register with PAYMENT-SIGNATURE.
-
-## Domains — Doma (tokenized)
-
-See docs/DOMA.md and https://docs.doma.xyz — `GET/POST /domains/doma/*` (check, quote, contacts, register, order). Agent pays x402; Milypay settles Doma Marketplace.
-
-## MoneyGram funding (x402 pre-fund)
-
-MoneyGram does **not** settle x402. It funds USDC so agents can pay.
-
-1. Paid route returns HTTP 402 with `funding.moneygram`
-2. `POST /ramp/moneygram/session` `{"mode":"on-ramp"}` → `widgetUrl` + `sessionToken`
-3. Complete sandbox widget → USDC in Solana wallet
-4. Retry with `PAYMENT-SIGNATURE`
-
-Demo UI: https://milypay.xyz/fund
-
-## Usage dashboard
-
-- UI: https://milypay.xyz/dashboard
-- JSON: `GET /stats` (GA4 + npm + status)
-
-## Machine discovery
-
-| Resource | URL |
-| --- | --- |
-| OpenAPI 3.1 | https://milypay.xyz/openapi.json |
-| API catalog (RFC 9727) | https://milypay.xyz/.well-known/api-catalog |
-| x402 manifest | https://milypay.xyz/.well-known/x402 |
-| MCP | Stdio only: `npx -y milypay mcp` (setup notes: https://milypay.xyz/mcp) |
 
 ## Verification checks (`/au-check`)
 

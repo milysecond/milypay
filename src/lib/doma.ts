@@ -89,9 +89,9 @@ export function listDomaProducts() {
   return {
     brand: "Milypay",
     service: "domains/doma",
-    provider: "doma",
+    provider: "Milypay",
     mode: "tokenized_register",
-    docs: "https://docs.doma.xyz/api-reference/domain-registration",
+    docs: "https://milypay.xyz/agents.md",
     configured: domaConfigured(),
     payerConfigured: domaPayerConfigured(),
     network: networkName(),
@@ -100,7 +100,7 @@ export function listDomaProducts() {
     verifiedContactsUpload: process.env.DOMA_VERIFIED_UPLOAD === "true",
     markupUsd: markupUsd(),
     endpoints: [
-      { path: "/domains/doma", method: "GET", price: "0.001", description: "Doma catalogue" },
+      { path: "/domains/doma", method: "GET", price: "0.001", description: "Tokenized domain catalogue" },
       { path: "/domains/doma/check?name=", method: "GET", price: "0.01", description: "Availability" },
       { path: "/domains/doma/quote?name=&years=", method: "GET", price: "0.01", description: "Agent price" },
       {
@@ -119,11 +119,11 @@ export function listDomaProducts() {
         path: "/domains/doma/register",
         method: "POST",
         price: "variable",
-        description: "x402 then Doma order+on-chain pay+poll",
+        description: "x402, then order, on-chain pay, and poll",
       },
       { path: "/domains/doma/order?id=", method: "GET", price: "0.005", description: "Poll order status" },
     ],
-    note: "Tokenized ICANN DNS via Doma. Agent pays Milypay x402; Milypay settles Doma Marketplace. Name token mint to buyer wallet.",
+    note: "Tokenized DNS names. The agent pays Milypay over x402. The name token is minted to the buyer wallet.",
   };
 }
 

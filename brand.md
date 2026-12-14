@@ -4,19 +4,17 @@
 > A **Milysec** company.
 
 Milypay is Milysec's payments arm: an [x402](https://x402.org) service provider for the
-Australian market, listed on [pay.sh](https://pay.sh) and settling through the **PayAI**
-x402 facilitator. It gives AI agents user-approved, pay-per-call access to Australian data
-priced in **AUDD** (the regulated, 1:1 AUD-backed, AFSL-licensed AUD-native stablecoin) —
-the one provider in the pay.sh catalog that owns Australia while everyone else is
-horizontal. Underpins the **AUDDapt grant** pilot: AUDD as the first AUD-native settlement
-currency on the agentic payments stack (3+ AU APIs priced in AUDD, reference impl, agent demo).
+Australian market, settling through the x402 facilitator. It gives AI agents user-approved,
+pay-per-call access to Australian data priced in **AUDD** (the regulated, 1:1 AUD-backed,
+AFSL-licensed AUD-native stablecoin) — the provider that owns Australia while other x402
+services stay horizontal. Underpins the **AUDDapt grant** pilot: AUDD as the first AUD-native
+settlement currency on the agentic payments stack (3+ AU APIs priced in AUDD, reference impl, agent demo).
 
 ## Positioning
 
 - **Who it's for:** AI agents and agent developers needing Australian data (business identity,
   property, address, weather, civic) and AUD-denominated micropayments.
-- **The gap:** Every pay.sh provider today is global/horizontal (`merit-systems/*`,
-  `paysponge/*`, `solana-foundation/*`). None serve Australia-specific data or AUD rails.
+- **The gap:** Other x402 services are global and horizontal. None serve Australia-specific data or AUD rails.
 - **One-liner:** *The settlement authority for agent payments in Australia.*
 - **Catalog namespace:** `milysec/milypay` (or per-vertical: `milysec/au-business`, `milysec/au-data`).
 

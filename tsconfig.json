@@ -45,6 +45,8 @@
     "video-demo/**",
     "cli",
     "cli/**",
+    "packages/sdk",
+    "packages/sdk/**",
     "ring",
     "ring/**",
     "ring-worker",

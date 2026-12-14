@@ -3,6 +3,8 @@
 // Register for a free GUID at https://abr.business.gov.au/Tools/WebServices
 // GUID is read from the ABR_GUID environment variable (Worker secret).
 
+import { ABR_ATTRIBUTION } from "./attribution.ts";
+
 const ABR_BASE = "https://abr.business.gov.au/json";
 
 function guid(): string {
@@ -88,6 +90,7 @@ export interface AbnRecord {
   gstFrom: string | null;
   state: string | null;
   postcode: string | null;
+  attribution: string;
 }
 
 function normaliseAbn(r: AbrAbnRaw): AbnRecord {
@@ -103,6 +106,7 @@ function normaliseAbn(r: AbrAbnRaw): AbnRecord {
     gstFrom: r.Gst || null,
     state: r.AddressState || null,
     postcode: r.AddressPostcode || null,
+    attribution: ABR_ATTRIBUTION,
   };
 }
 
@@ -137,7 +141,7 @@ export interface NameMatch {
 export async function searchByName(
   name: string,
   maxResults = 10,
-): Promise<{ matches: NameMatch[] } | { error: string }> {
+): Promise<{ matches: NameMatch[]; attribution: string } | { error: string }> {
   if (!name || name.trim().length < 2) return { error: "name must be at least 2 characters" };
   const raw = await call<AbrNamesRaw>("MatchingNames.aspx", {
     name: name.trim(),
@@ -153,5 +157,22 @@ export async function searchByName(
     postcode: m.Postcode || null,
     score: typeof m.Score === "number" ? m.Score : null,
   }));
-  return { matches };
+  return { matches, attribution: ABR_ATTRIBUTION };
+}
+
+export function isBusinessNameType(nameType: string | null | undefined): boolean {
+  if (!nameType) return false;
+  const t = nameType.trim().toLowerCase().replace(/[_-]+/g, " ");
+  return t === "bn" || t === "business name" || t.includes("business name");
+}
+
+export async function searchBusinessNames(
+  name: string,
+  maxResults = 10,
+): Promise<{ query: string; count: number; matches: NameMatch[]; attribution: string } | { error: string }> {
+  const want = Math.min(Math.max(Math.floor(maxResults) || 10, 1), 20);
+  const raw = await searchByName(name, Math.min(want * 5, 50));
+  if ("error" in raw) return raw;
+  const matches = raw.matches.filter((match) => isBusinessNameType(match.nameType)).slice(0, want);
+  return { query: name.trim(), count: matches.length, matches, attribution: ABR_ATTRIBUTION };
 }
