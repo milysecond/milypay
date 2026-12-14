@@ -50,6 +50,11 @@ const nextConfig: NextConfig = {
           has: [{ type: "host", value: "api.milypay.xyz" }],
           destination: "/api/status",
         },
+        {
+          source: "/",
+          has: [{ type: "host", value: "coe.milypay.xyz" }],
+          destination: "/coe",
+        },
       ],
       afterFiles: [
       {
@@ -83,6 +88,11 @@ const nextConfig: NextConfig = {
       {
         source: "/googleb787913ba29840de.html",
         destination: "/api/gsc-verify",
+      },
+      {
+        source: "/till",
+        has: [{ type: "host", value: "coe.milypay.xyz" }],
+        destination: "/api/till",
       },
       {
         source: "/:path*",

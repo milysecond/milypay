@@ -36,6 +36,7 @@ const KNOWN_SITE = new Set([
   "/fund",
   "/dashboard",
   "/pay",
+  "/coe",
   "/status",
   "/ops",
   "/mcp",
@@ -146,8 +147,9 @@ export function middleware(req: NextRequest) {
     return withVary(res);
   }
 
+  const isTillHost = host === "coe.milypay.xyz";
   const isApiHost = host === `api.${CANONICAL_HOST}` || host.startsWith("api.");
-  if (isApiHost || pathname.startsWith("/api/")) {
+  if (isApiHost || isTillHost || pathname.startsWith("/api/")) {
     if (proto === "http" && !isPreviewHost(host)) {
       return NextResponse.redirect(new URL(`https://${host}${pathname}${search}`), 301);
     }
@@ -159,6 +161,7 @@ export function middleware(req: NextRequest) {
     // still add CORS + Vary on the way through.
     const res = NextResponse.next();
     for (const [k, v] of Object.entries(CORS)) res.headers.set(k, v);
+    if (isTillHost) res.headers.set("X-Robots-Tag", "noindex, nofollow");
     return withVary(res);
   }
 
