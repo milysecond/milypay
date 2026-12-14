@@ -125,7 +125,7 @@ function b64decodeJson<T>(s: string): T {
  * Solana first (default agent path). Tempo only when TEMPO_X402 + TEMPO_PAY_TO set.
  * `feePayer` is the facilitator's current exact sponsor for SOLANA_NETWORK.
  */
-function acceptedAssets(feePayer: string): AcceptedAsset[] {
+function acceptedAssets(feePayer: string, only?: "AUDM"): AcceptedAsset[] {
   const solPayTo = process.env.PAY_TO_WALLET || "";
   const out: AcceptedAsset[] = [];
 
@@ -180,7 +180,8 @@ function acceptedAssets(feePayer: string): AcceptedAsset[] {
     });
   }
 
-  return out;
+  if (!only) return out;
+  return out.filter((asset) => asset.symbol === only && isSolanaNetwork(asset.network));
 }
 
 function requirementsForAsset(price: string, asset: AcceptedAsset): PaymentRequirements {
@@ -198,11 +199,11 @@ function requirementsForAsset(price: string, asset: AcceptedAsset): PaymentRequi
   return req;
 }
 
-function allRequirements(price: string, feePayer: string): PaymentRequirements[] {
-  return acceptedAssets(feePayer).map((a) => requirementsForAsset(price, a));
+function allRequirements(price: string, feePayer: string, only?: "AUDM"): PaymentRequirements[] {
+  return acceptedAssets(feePayer, only).map((a) => requirementsForAsset(price, a));
 }
 
-function challenge(req: Request, price: string, description: string, feePayer: string, paymentError?: string) {
+function challenge(req: Request, price: string, description: string, feePayer: string, paymentError?: string, only?: "AUDM") {
   const resourceUrl = bazaarResourceUrl(req);
   const meta = bazaarResourceMeta(gstInclusiveDescription(description));
   const bazaar = buildBazaarExtension(req, { method: req.method || "GET" });
@@ -219,7 +220,10 @@ function challenge(req: Request, price: string, description: string, feePayer: s
       iconUrl: meta.iconUrl,
     },
     // private-exact (Helius Rings, beta) entries go last; exact-only clients ignore them.
-    accepts: [...allRequirements(price, feePayer), ...ringRequirements(price)],
+    accepts: [
+      ...allRequirements(price, feePayer, only),
+      ...(only ? [] : ringRequirements(price)),
+    ],
     extensions: {
       ...bazaar,
       // Base AUDM pays via Permit2; this lets @x402/evm clients sign a gasless EIP-2612 permit.
@@ -244,9 +248,10 @@ function paymentRequired(
   description: string,
   feePayer: string,
   paymentError?: string,
+  only?: "AUDM",
 ): NextResponse {
   const reason = paymentError ? paymentError.slice(0, 400) : undefined;
-  const assets = acceptedAssets(feePayer);
+  const assets = acceptedAssets(feePayer, only);
   const symbols = [...new Set(assets.map((a) => a.symbol))].join(" / ");
   const networks = [...new Set(assets.map((a) => a.network))];
   const funding = x402FundingHint(price);
@@ -286,7 +291,7 @@ function paymentRequired(
           }
         : undefined,
     },
-    { "PAYMENT-REQUIRED": b64encode(challenge(req, price, description, feePayer, reason)) },
+    { "PAYMENT-REQUIRED": b64encode(challenge(req, price, description, feePayer, reason, only)) },
   );
 }
 
@@ -320,8 +325,8 @@ function extractPaidNetwork(payload: unknown): string | null {
   return walk(payload);
 }
 
-function pickRequirements(price: string, payload: unknown, feePayer: string): PaymentRequirements {
-  const accepts = allRequirements(price, feePayer);
+function pickRequirements(price: string, payload: unknown, feePayer: string, only?: "AUDM"): PaymentRequirements {
+  const accepts = allRequirements(price, feePayer, only);
   const paidAsset = extractPaidAsset(payload);
   const paidNet = extractPaidNetwork(payload);
   if (paidAsset) {
@@ -374,6 +379,8 @@ export interface GateOptions {
   price: string; // human amount e.g. "0.002"
   description: string; // prefer ASCII — Unicode is now safe via TextEncoder b64
   alwaysPaid?: boolean;
+  /** When set, the 402 lists only this Solana asset. Verify and settle are unchanged. */
+  asset?: "AUDM";
 }
 
 /**
@@ -409,7 +416,9 @@ export async function withX402(
   // x402 PAYMENT-SIGNATURE (v2) or X-PAYMENT (v1) takes precedence for Solana agents.
   const paymentHeader = readPaymentHeader(req.headers);
   const hasX402Sig = Boolean(paymentHeader);
-  if (mppEnabled() && !hasX402Sig) {
+  const only = opts.asset;
+  // A single-asset challenge does not offer the Tempo rail.
+  if (!only && mppEnabled() && !hasX402Sig) {
     // Only enter MPP path when credential present or explicit rail — avoid stealing x402 clients
     const url = new URL(req.url);
     const rail = (url.searchParams.get("rail") || req.headers.get("x-payment-rail") || "").toLowerCase();
@@ -441,8 +450,8 @@ export async function withX402(
 
   // --- x402 (Solana + Base) rail ---
   if (!enabled()) {
-    // MPP-only deployment without x402
-    if (mppEnabled()) {
+    // MPP-only deployment without x402. A single-asset challenge stays on x402.
+    if (!only && mppEnabled()) {
       const mpp = await mppCharge(req, opts.price, { forceChallenge: true });
       if (mpp.kind === "challenge") {
         return new NextResponse(mpp.response.body, {
@@ -466,12 +475,12 @@ export async function withX402(
   if (!process.env.PAY_TO_WALLET && !baseEnabled() && !tempoEnabled()) {
     return apiError(503, "payment_not_configured", "Payment not configured");
   }
-  if (allRequirements(opts.price, feePayer).length === 0) {
+  if (allRequirements(opts.price, feePayer, only).length === 0) {
     return apiError(503, "payment_not_configured", "No settlement assets configured");
   }
 
   if (!paymentHeader) {
-    return paymentRequired(req, opts.price, opts.description, feePayer);
+    return paymentRequired(req, opts.price, opts.description, feePayer, undefined, only);
   }
 
   let payload: unknown;
@@ -484,11 +493,15 @@ export async function withX402(
       opts.description,
       feePayer,
       `${paymentHeader.via} header is not valid base64 JSON`,
+      only,
     );
   }
 
   // --- Helius Rings private rail (beta): private-exact payload ---
   if (isRingPayload(payload)) {
+    if (only) {
+      return paymentRequired(req, opts.price, opts.description, feePayer, "This endpoint accepts AUDM on Solana.", only);
+    }
     if (!ringEnabled()) {
       return paymentRequired(req, opts.price, opts.description, feePayer, "private payments are not enabled");
     }
@@ -501,7 +514,7 @@ export async function withX402(
     description: gstInclusiveDescription(opts.description),
     mimeType: "application/json",
   };
-  let reqs = pickRequirements(opts.price, payload, feePayer);
+  let reqs = pickRequirements(opts.price, payload, feePayer, only);
 
   const facilitatorRequest = (requirements: PaymentRequirements) =>
     prepareFacilitatorRequest({
@@ -527,7 +540,7 @@ export async function withX402(
 
     let result = await attempt(reqs);
     if (!result.ok) {
-      for (const alt of allRequirements(opts.price, feePayer)) {
+      for (const alt of allRequirements(opts.price, feePayer, only)) {
         if (assetsMatch(alt.asset, reqs.asset) && networksMatch(alt.network, reqs.network)) continue;
         const altResult = await attempt(alt);
         if (altResult.ok) {
@@ -544,6 +557,7 @@ export async function withX402(
         opts.description,
         feePayer,
         facilitatorFailureReason(result.body, result.status),
+        only,
       );
     }
   } catch (e) {
@@ -570,6 +584,7 @@ export async function withX402(
         opts.description,
         feePayer,
         facilitatorFailureReason(settlement, sr.status),
+        only,
       );
     }
     await writeGstLedger({
@@ -588,11 +603,14 @@ export async function withX402(
         ? (settlement as Record<string, unknown>)
         : {};
     const receipt = buildReceipt(settlementRec, reqs);
+    const txHash = receipt.signature || settlementTxHash(settlement) || "";
+    const settledAt = settlementTime(settlement, new Date()).toISOString();
+    const paidReceipt = { ...receipt, txHash, settledAt };
     const encoded = b64encode(settlementRec);
     res.headers.set("PAYMENT-RESPONSE", encoded);
     res.headers.set("X-PAYMENT-RESPONSE", encoded);
-    if (receipt.signature) {
-      res.headers.set("X-Milypay-Tx", receipt.signature);
+    if (txHash) {
+      res.headers.set("X-Milypay-Tx", txHash);
       res.headers.set("X-Milypay-Explorer", receipt.explorerUrl || "");
     }
     try {
@@ -601,7 +619,7 @@ export async function withX402(
         const body = await res.clone().json();
         if (body && typeof body === "object" && !Array.isArray(body)) {
           return NextResponse.json(
-            { ...(body as object), $receipt: receipt },
+            { ...(body as object), txHash, settledAt, $receipt: paidReceipt },
             { status: res.status, headers: res.headers },
           );
         }
