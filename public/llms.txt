@@ -2,7 +2,7 @@
 
 > Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). A Milysec company.
 
-Milypay turns any Australian API into something an AI agent can discover, pay for, and call autonomously over the x402 protocol, with no API keys and no signup. Settlement: AUDD, AUDM, dAUD, USDC and USDT on Solana, and USDC and AUDM on Base mainnet (`eip155:8453`). Agents and crawlers are welcome here.
+Milypay turns any Australian API into something an AI agent can discover, pay for, and call autonomously over the x402 protocol, with no API keys and no signup. Settlement: AUDD, AUDM, dAUD, USDC and USDT on Solana, and USDC and AUDM on Base mainnet (`eip155:8453`). Arc testnet USDC (`eip155:5042002`, Circle Facilitator Service) is an opt-in flag (`ARC_X402`) and is not listed on the production API while that flag is unset. Agents and crawlers are welcome here.
 
 
 
