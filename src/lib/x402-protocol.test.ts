@@ -439,6 +439,11 @@ describe("Base (eip155:8453) rail", () => {
     assert.equal(receiptExplorerUrl("base", hash), `https://basescan.org/tx/${hash}`);
     assert.equal(receiptExplorerUrl("eip155:84532", hash), `https://sepolia.basescan.org/tx/${hash}`);
     assert.equal(receiptExplorerUrl("eip155:4217", hash), `https://explore.tempo.xyz/tx/${hash}`);
+    assert.equal(
+      receiptExplorerUrl("eip155:5042002", hash),
+      `https://explorer.testnet.arc.io/tx/${hash}`,
+    );
+    assert.equal(receiptExplorerUrl("eip155:5042", hash), `https://explorer.arc.io/tx/${hash}`);
     assert.equal(receiptExplorerUrl(SOLANA_MAINNET_CAIP, "sig"), "https://sol.new/receipt/sig");
     assert.equal(baseExplorerTx(SOLANA_MAINNET_CAIP, "sig"), null);
   });
@@ -481,5 +486,17 @@ describe("advertised settlement rails", () => {
     assert.equal(SITE_SETTLEMENT_ENV.BASE_PAY_TO, BASE_PAY);
     assert.deepEqual(rails.map((r) => r.label), ["Solana", "Base"]);
     assert.deepEqual(rails[1]!.assets, ["USDC", "AUDM"]);
+  });
+
+  it("keeps Arc off the production site list unless ARC_X402 is set", () => {
+    assert.equal(siteAdvertisedRails({}).some((r) => r.id === "arc"), false);
+    assert.equal(
+      advertisedRails({
+        PAY_TO_WALLET: "mi1ytDfgNFYgm54y4f3xzRQbfbyCz6TBmQcAL3brozA",
+        BASE_PAY_TO: BASE_PAY,
+        ARC_X402: "true",
+      }).some((r) => r.id === "arc"),
+      false,
+    );
   });
 });

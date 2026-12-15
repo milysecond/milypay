@@ -5,11 +5,13 @@
 // Solana is advertised when PAY_TO_WALLET is set.
 // Base (eip155:8453) is advertised when BASE_PAY_TO is a valid 0x address.
 // Tempo is advertised only when TEMPO_X402=true and TEMPO_PAY_TO is set.
+// Arc testnet USDC is advertised only when ARC_X402=true and Circle auth is set.
 //
 // Production pay-to values live in wrangler.jsonc. The marketing site uses
 // those as defaults so a static `next build` still matches production when
 // Worker env is not injected at compile time.
 
+import { arcAssets, arcEnabled, arcNetwork } from "./arc.ts";
 import { baseAssets, baseEnabled, baseNetwork } from "./base.ts";
 import { TEMPO_PATHUSD, TEMPO_USDC_E } from "./tempo.ts";
 
@@ -47,7 +49,7 @@ export function solanaAssets(env: Record<string, string | undefined> = process.e
   return out;
 }
 
-export type SettlementRailId = "solana" | "base" | "tempo";
+export type SettlementRailId = "solana" | "base" | "arc" | "tempo";
 
 export type SettlementRail = {
   id: SettlementRailId;
@@ -85,6 +87,18 @@ export function advertisedRails(env: Record<string, string | undefined> = proces
       network: baseNetwork(env),
       assets: baseAssets(env).map((a) => a.symbol),
     });
+  }
+
+  if (arcEnabled(env)) {
+    const assets = arcAssets(env).map((a) => a.symbol);
+    if (assets.length) {
+      rails.push({
+        id: "arc",
+        label: "Arc testnet",
+        network: arcNetwork(env),
+        assets,
+      });
+    }
   }
 
   if (tempoOn(env)) {

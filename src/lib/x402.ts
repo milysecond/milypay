@@ -1,6 +1,7 @@
 // x402 payment gate for Milypay.
 // Primary: Solana via PayAI facilitator (AUD stables + USDC/USDT).
 // Base mainnet (eip155:8453): USDC (EIP-3009) + AUDM (Permit2) when BASE_PAY_TO is set.
+// Arc testnet (eip155:5042002): USDC via Circle Facilitator Service when ARC_X402=true.
 // Multi-network accepts scaffold: optional Tempo (eip155:4217) when configured.
 //
 // Spec: client gets HTTP 402 with a base64 PAYMENT-REQUIRED challenge, pays, and retries
@@ -23,6 +24,12 @@
 //   BASE_PAY_TO=0x…          EVM receive address on Base
 //   BASE_NETWORK             default eip155:8453
 //   BASE_USDC / BASE_AUDM    optional token overrides ("" disables). See src/lib/base.ts.
+//
+// Arc testnet (optional — off in production unless all of these are set):
+//   ARC_X402=true            include Arc USDC in 402 challenges
+//   ARC_PAY_TO=0x…           receive address on Arc
+//   ARC_SELLER_PRIVATE_KEY   key for ARC_PAY_TO (Circle seller proof), or CIRCLE_API_KEY
+//   Settlement: https://api.circle.com/v1/facilitator/x402  (not PayAI)
 //
 // Tempo (optional — only advertised when BOTH are set):
 //   TEMPO_X402=true          include Tempo accepts in 402 challenges
@@ -47,6 +54,16 @@ import {
   tempoNetwork,
 } from "./tempo";
 import {
+  ARC_TESTNET_CAIP2,
+  arcAssets,
+  arcEnabled,
+  arcFacilitatorUrl,
+  arcNetwork,
+  arcPayTo,
+  arcSettlementAuth,
+  isArcNetwork,
+} from "./arc";
+import {
   baseAssets,
   baseEnabled,
   baseNeedsPermit2Sponsoring,
@@ -54,6 +71,7 @@ import {
   basePayTo,
   eip2612GasSponsoringExtension,
 } from "./base";
+import { circleSettle, circleVerify, withPaymentIdentifier } from "./circle-facilitator";
 import { solanaAssets, solanaNetwork } from "./settlement-rails";
 import { hasMppCredential, mppCharge, mppEnabled, mppStatus } from "./mpp";
 import { bazaarResourceMeta, bazaarResourceUrl, buildBazaarExtension } from "./bazaar";
@@ -155,6 +173,24 @@ function acceptedAssets(feePayer: string): AcceptedAsset[] {
         payTo: basePay,
         extra: a.extra,
       });
+    }
+  }
+
+  // Arc testnet USDC (EIP-3009). Circle Facilitator Service settles it. Same human price.
+  if (arcEnabled()) {
+    const payTo = arcPayTo();
+    if (payTo) {
+      const net = arcNetwork();
+      for (const a of arcAssets()) {
+        out.push({
+          network: net,
+          mint: a.address,
+          symbol: a.symbol,
+          decimals: a.decimals,
+          payTo,
+          extra: a.extra,
+        });
+      }
     }
   }
 
@@ -261,21 +297,26 @@ function paymentRequired(
       description: gstInclusiveDescription(description),
       accepts: assets.map((a) => a.symbol),
       networks,
-      payTo: process.env.PAY_TO_WALLET || basePayTo() || undefined,
+      payTo: process.env.PAY_TO_WALLET || basePayTo() || arcPayTo() || undefined,
       payToByNetwork: Object.fromEntries(assets.map((a) => [a.network, a.payTo])),
       feePayer,
       basePayTo: basePayTo() || undefined,
+      arcPayTo: arcEnabled() ? arcPayTo() || undefined : undefined,
+      arcFacilitator: arcEnabled() ? arcFacilitatorUrl() : undefined,
       tempoPayTo: tempoEnabled() ? tempoPayTo() : undefined,
       network: networks[0] || SOLANA_NETWORK,
-      facilitator: FACILITATOR,
+      facilitator:
+        !process.env.PAY_TO_WALLET && !baseEnabled() && arcEnabled() ? arcFacilitatorUrl() : FACILITATOR,
       funding,
       ...(ringEnabled() ? { privateRail: ringSummary() } : {}),
       ...(reason ? { paymentError: reason } : {}),
       howToPay: {
         step1: "If wallet USDC is low, open /fund to top up, then retry",
-        step2: baseEnabled()
-          ? "Wait for USDC in your Solana wallet, or pay from a Base (eip155:8453) wallet holding USDC or AUDM"
-          : "Wait for USDC in your Solana wallet",
+        step2:
+          (baseEnabled()
+            ? "Wait for USDC in your Solana wallet, or pay from a Base (eip155:8453) wallet holding USDC or AUDM"
+            : "Wait for USDC in your Solana wallet") +
+          (arcEnabled() ? ", or pay with USDC on Arc testnet (eip155:5042002)" : ""),
         step3: "Sign x402 payment for the PAYMENT-REQUIRED challenge and retry with PAYMENT-SIGNATURE (v2) or X-PAYMENT (v1)",
       },
       tempo: tempoEnabled()
@@ -461,9 +502,9 @@ export async function withX402(
     return apiError(503, "payment_not_configured", "Payment not configured");
   }
 
-  const feePayer = await currentSolanaFeePayer();
+  const feePayer = process.env.PAY_TO_WALLET ? await currentSolanaFeePayer() : "";
 
-  if (!process.env.PAY_TO_WALLET && !baseEnabled() && !tempoEnabled()) {
+  if (!process.env.PAY_TO_WALLET && !baseEnabled() && !tempoEnabled() && !arcEnabled()) {
     return apiError(503, "payment_not_configured", "Payment not configured");
   }
   if (allRequirements(opts.price, feePayer).length === 0) {
@@ -502,6 +543,10 @@ export async function withX402(
     mimeType: "application/json",
   };
   let reqs = pickRequirements(opts.price, payload, feePayer);
+
+  if (payOnArc(reqs.network)) {
+    return settleOnArc(req, opts, payload, reqs, feePayer, version, resource, handler);
+  }
 
   const facilitatorRequest = (requirements: PaymentRequirements) =>
     prepareFacilitatorRequest({
@@ -710,6 +755,126 @@ async function ringGate(
   return res;
 }
 
+function payOnArc(network: string): boolean {
+  if (!arcEnabled()) return false;
+  if (isArcNetwork(network)) return true;
+  return network === arcNetwork() && network.startsWith("eip155:5042");
+}
+
+async function settleOnArc(
+  req: Request,
+  opts: GateOptions,
+  payload: unknown,
+  reqs: PaymentRequirements,
+  feePayer: string,
+  version: 1 | 2,
+  resource: { url: string; description: string; mimeType: string },
+  handler: () => Promise<NextResponse>,
+): Promise<NextResponse> {
+  const auth = arcSettlementAuth();
+  if (!auth) {
+    return paymentRequired(req, opts.price, opts.description, feePayer, "Arc USDC settlement is not configured");
+  }
+  const json = JSON.stringify(
+    withPaymentIdentifier(
+      prepareFacilitatorRequest({
+        version,
+        payload,
+        requirements: reqs,
+        resource,
+      }),
+    ),
+  );
+  const ctx = {
+    facilitatorUrl: arcFacilitatorUrl(),
+    network: reqs.network,
+    payTo: auth.payTo,
+    sellerKey: auth.sellerKey,
+    apiKey: auth.apiKey,
+  };
+  try {
+    const verified = await circleVerify(ctx, json);
+    if (!verified.ok) {
+      logFacilitator("verify", verified.status, verified.body);
+      return paymentRequired(
+        req,
+        opts.price,
+        opts.description,
+        feePayer,
+        facilitatorFailureReason(verified.body, verified.status),
+      );
+    }
+    logFacilitator("verify", 200, verified.body);
+  } catch (e) {
+    console.error("x402 arc verify unavailable", e instanceof Error ? e.message : "error");
+    return apiError(502, "verification_unavailable", "Verification unavailable");
+  }
+
+  const res = await handler();
+  if (!res.ok) return res;
+
+  try {
+    const settled = await circleSettle(ctx, json);
+    if (!settled.ok) {
+      logFacilitator("settle", settled.status, settled.body);
+      if (settled.stage === "status") {
+        return apiError(
+          502,
+          "verification_unavailable",
+          "Arc settlement is still pending. Retry the same PAYMENT-SIGNATURE and do not sign a new authorization.",
+          { reason: "settlement_pending" },
+        );
+      }
+      return paymentRequired(
+        req,
+        opts.price,
+        opts.description,
+        feePayer,
+        facilitatorFailureReason(settled.body, settled.status),
+      );
+    }
+    logFacilitator("settle", 200, settled.settlement);
+    await writeGstLedger({
+      req,
+      price: opts.price,
+      description: opts.description,
+      settlement: settled.settlement,
+      payload,
+      network: reqs.network,
+      asset: reqs.asset,
+      symbol: symbolForMint(reqs.asset, feePayer),
+      scheme: "exact",
+    });
+    const receipt = buildReceipt(settled.settlement, reqs);
+    const encoded = b64encode(settled.settlement);
+    res.headers.set("PAYMENT-RESPONSE", encoded);
+    res.headers.set("X-PAYMENT-RESPONSE", encoded);
+    if (receipt.signature) {
+      res.headers.set("X-Milypay-Tx", receipt.signature);
+      res.headers.set("X-Milypay-Explorer", receipt.explorerUrl || "");
+    }
+    try {
+      const ct = res.headers.get("content-type") || "";
+      if (ct.includes("application/json")) {
+        const body = await res.clone().json();
+        if (body && typeof body === "object" && !Array.isArray(body)) {
+          return NextResponse.json(
+            { ...(body as object), $receipt: receipt },
+            { status: res.status, headers: res.headers },
+          );
+        }
+      }
+    } catch {
+      /* leave original body */
+    }
+  } catch (e) {
+    console.error("x402 arc settle failed", e instanceof Error ? e.message : "error");
+    return apiError(502, "verification_unavailable", "Settlement unavailable");
+  }
+
+  return res;
+}
+
 function symbolForMint(mint: string, feePayer: string): string {
   const hit = acceptedAssets(feePayer).find((asset) => assetsMatch(asset.mint, mint));
   return hit?.symbol || "UNKNOWN";
@@ -803,6 +968,13 @@ export function paymentRailsStatus() {
       network: baseNetwork(),
       payTo: basePayTo(),
       assets: baseEnabled() ? baseAssets().map((a) => a.symbol) : [],
+    },
+    arc: {
+      configured: arcEnabled(),
+      network: arcEnabled() ? arcNetwork() : ARC_TESTNET_CAIP2,
+      payTo: arcEnabled() ? arcPayTo() : null,
+      facilitator: arcEnabled() ? arcFacilitatorUrl() : null,
+      assets: arcEnabled() ? arcAssets().map((a) => a.symbol) : [],
     },
     tempo: {
       configured: tempoEnabled(),

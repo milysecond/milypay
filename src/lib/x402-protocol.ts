@@ -4,6 +4,7 @@
 // source of truth; a hardcoded address goes stale and verify rejects the tx
 // because the sponsor in the challenge does not match the facilitator signer.
 
+import { arcExplorerTx } from "./arc.ts";
 import { BASE_MAINNET_CAIP2, BASE_SEPOLIA_CAIP2, baseExplorerTx } from "./base.ts";
 import { tempoExplorerTx } from "./tempo.ts";
 
@@ -119,9 +120,11 @@ export function toAtomic(human: string, decimals: number): string {
 
 /**
  * Explorer link for a settled x402 payment.
- * Base -> basescan.org, other eip155 chains (Tempo) -> Tempo explorer, Solana -> sol.new.
+ * Arc -> explorer.arc.io, Base -> basescan.org, other eip155 chains (Tempo) -> Tempo explorer, Solana -> sol.new.
  */
 export function receiptExplorerUrl(network: string, txId: string): string {
+  const arc = arcExplorerTx(network, txId);
+  if (arc) return arc;
   const base = baseExplorerTx(network, txId);
   if (base) return base;
   if (network.startsWith("eip155:") || network.includes("tempo")) return tempoExplorerTx(txId);
