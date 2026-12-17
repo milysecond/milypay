@@ -4,9 +4,19 @@ export const dynamic = "force-static";
 
 const BODY = `# Milypay MCP
 
-Milypay exposes a **stdio MCP server** (not a hosted HTTP SSE endpoint).
+Milypay exposes a **hosted Streamable HTTP MCP endpoint** at \`https://milypay.xyz/api/mcp\` (read-only tools on the free demo host) and a **stdio MCP server** for local clients, including paid calls.
 
-## Run
+## Hosted
+
+\`\`\`json
+{
+  "mcpServers": {
+    "milypay": { "url": "https://milypay.xyz/api/mcp" }
+  }
+}
+\`\`\`
+
+## Run locally (stdio)
 
 \`\`\`bash
 npx -y milypay mcp
@@ -46,6 +56,7 @@ export function GET(req: Request) {
       {
         brand: "Milypay",
         transport: "stdio",
+        hosted: { transport: "streamable-http", url: "https://milypay.xyz/api/mcp", mode: "read-only, demo host" },
         command: "npx",
         args: ["-y", "milypay", "mcp"],
         package: "milypay",
@@ -59,7 +70,7 @@ export function GET(req: Request) {
         docs: "https://milypay.xyz/agents.md",
         openapi: "https://milypay.xyz/openapi.json",
         x402: "https://milypay.xyz/.well-known/x402",
-        note: "No hosted MCP HTTP URL — use stdio via npx milypay mcp",
+        note: "Hosted MCP: POST JSON-RPC to https://milypay.xyz/api/mcp. Stdio: npx milypay mcp",
       },
       {
         headers: {

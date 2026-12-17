@@ -26,6 +26,14 @@ const nextConfig: NextConfig = {
     };
     return config;
   },
+  async headers() {
+    // Content Signals for static text assets (served before middleware), e.g. /agents.md, /AGENTS.md, /skill.md, /llms.txt.
+    const contentSignal = [{ key: "Content-Signal", value: "search=yes, ai-input=yes, ai-train=yes" }];
+    return [
+      { source: "/:file*.md", headers: contentSignal },
+      { source: "/:file*.txt", headers: contentSignal },
+    ];
+  },
   async redirects() {
     return [
       { source: "/asic-company-api", destination: "/company-data-api", statusCode: 301 },
