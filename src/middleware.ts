@@ -40,6 +40,8 @@ const KNOWN_SITE = new Set([
   "/ops",
   "/mcp",
   "/agents.md",
+  "/AGENTS.md",
+  "/skill.md",
   "/llms.txt",
   "/llms-full.txt",
   "/openapi.json",
@@ -66,6 +68,31 @@ function isPreviewHost(host: string) {
     host.includes("localhost") ||
     host.startsWith("127.0.0.1")
   );
+}
+
+/**
+ * Content Signals (contentsignals.org): public Milypay pages and docs may be
+ * indexed by search, used as input for AI answers, and used for AI training.
+ */
+const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes";
+
+function isDocsLike(pathname: string) {
+  return (
+    !pathname.startsWith("/api/") &&
+    !pathname.startsWith("/ops") &&
+    !pathname.startsWith("/_next/") &&
+    // Static .md/.txt files are served by the assets layer, which adds the
+    // header via public/_headers; adding it here too would duplicate it.
+    !/\.(md|txt)$/i.test(pathname)
+  );
+}
+
+function withContentSignal(res: NextResponse, pathname: string, host: string) {
+  const apiHost = String(host) === `api.${CANONICAL_HOST}` || String(host).startsWith("api.");
+  if (!apiHost && isDocsLike(pathname) && !res.headers.has("Content-Signal")) {
+    res.headers.set("Content-Signal", CONTENT_SIGNAL);
+  }
+  return res;
 }
 
 function withVary(res: NextResponse) {
@@ -133,7 +160,7 @@ export function middleware(req: NextRequest) {
     if (apiish) {
       for (const [k, v] of Object.entries(CORS)) redirect.headers.set(k, v);
     }
-    return withVary(redirect);
+    return withContentSignal(withVary(redirect), pathname, host);
   }
 
   // Preview / workers.dev
@@ -143,34 +170,34 @@ export function middleware(req: NextRequest) {
     if (pathname.startsWith("/api/")) {
       for (const [k, v] of Object.entries(CORS)) res.headers.set(k, v);
     }
-    return withVary(res);
+    return withContentSignal(withVary(res), pathname, host);
   }
 
-  const isApiHost = host === `api.${CANONICAL_HOST}` || host.startsWith("api.");
+  const isApiHost = host === `api.${CANONICAL_HOST}` || String(host).startsWith("api.");
   if (isApiHost || pathname.startsWith("/api/")) {
     if (proto === "http" && !isPreviewHost(host)) {
-      return NextResponse.redirect(new URL(`https://${host}${pathname}${search}`), 301);
+      return withContentSignal(NextResponse.redirect(new URL(`https://${host}${pathname}${search}`), 301), pathname, host);
     }
     if (method === "OPTIONS") {
-      return new NextResponse(null, { status: 204, headers: CORS });
+      return withContentSignal(new NextResponse(null, { status: 204, headers: CORS }), pathname, host);
     }
 
     // JSON 404 for unknown API-looking paths is handled by catch-all route;
     // still add CORS + Vary on the way through.
     const res = NextResponse.next();
     for (const [k, v] of Object.entries(CORS)) res.headers.set(k, v);
-    return withVary(res);
+    return withContentSignal(withVary(res), pathname, host);
   }
 
   if (proto === "http" && !isPreviewHost(host)) {
-    return NextResponse.redirect(new URL(`https://${host}${pathname}${search}`), 301);
+    return withContentSignal(NextResponse.redirect(new URL(`https://${host}${pathname}${search}`), 301), pathname, host);
   }
 
   if (host === `www.${CANONICAL_HOST}`) {
-    return NextResponse.redirect(
+    return withContentSignal(NextResponse.redirect(
       new URL(`https://${CANONICAL_HOST}${pathname}${search}`),
       301,
-    );
+    ), pathname, host);
   }
 
   // --- Agent content negotiation (marketing host) ---
@@ -181,7 +208,7 @@ export function middleware(req: NextRequest) {
     // Known markdown pages
     if (md) {
       const body = markdownForPath(pathname);
-      if (body) return mdResponse(body, 200);
+      if (body) return withContentSignal(mdResponse(body, 200), pathname, host);
     }
 
     // Unknown path: agent-friendly 404 (skip next internals & real static)
@@ -195,9 +222,9 @@ export function middleware(req: NextRequest) {
       isProbablyStatic(pathname);
 
     if (!known && !pathname.startsWith("/api/")) {
-      if (md) return mdResponse(MD_404, 404);
+      if (md) return withContentSignal(mdResponse(MD_404, 404), pathname, host);
       if (json) {
-        return jsonResponse(
+        return withContentSignal(jsonResponse(
           {
             error: "Not Found",
             code: "not_found",
@@ -210,7 +237,7 @@ export function middleware(req: NextRequest) {
             x402: "https://milypay.xyz/.well-known/x402",
           },
           404,
-        );
+        ), pathname, host);
       }
       // HTML 404 still via not-found.tsx when Next resolves; for hard 404 with body
       // we only force when Accept prefers non-HTML
@@ -218,7 +245,7 @@ export function middleware(req: NextRequest) {
   }
 
   const res = NextResponse.next();
-  return withVary(res);
+  return withContentSignal(withVary(res), pathname, host);
 }
 
 export const config = {

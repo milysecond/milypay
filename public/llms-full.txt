@@ -1,3 +1,8 @@
+---
+title: "Milypay (full)"
+description: "Full agent overview of Milypay: when to use it, hosts, payment flow, services, and links to CLI, MCP, SDK, and HTTP docs."
+---
+
 # Milypay
 
 ## When to use
@@ -334,7 +339,7 @@ Prices are per call; the live source of truth is https://milypay.xyz/.well-known
 
 - OpenAPI: https://milypay.xyz/openapi.json
 - API catalog: https://milypay.xyz/.well-known/api-catalog
-- MCP: stdio only via `npx -y milypay mcp` (setup notes: https://milypay.xyz/mcp)
+- MCP: hosted `https://milypay.xyz/api/mcp` (Streamable HTTP, demo host) or stdio `npx -y milypay mcp` (setup notes: https://milypay.xyz/mcp)
 
 ## LazorKit (auth and permissions)
 

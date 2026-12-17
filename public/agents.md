@@ -1,3 +1,8 @@
+---
+title: "Milypay for Agents"
+description: "Full reference for AI agents using Milypay: x402 payment flow, CLI, MCP, SDK, HTTP endpoints, AUD prices, settlement assets, and service details."
+---
+
 # Milypay for Agents
 
 The complete way for AI agents to pay for Australian data. Milypay exposes Australian APIs over the x402 protocol, settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM), and discoverable through a CLI, an MCP server, SDKs, and raw HTTP 402. No accounts, no API keys.
@@ -27,7 +32,7 @@ Call any endpoint from your terminal with the Milypay CLI.
 
 First-party Milypay MCP server. Agents get typed tools for every Australian data endpoint.
 
-Stdio only (there is no hosted HTTP/SSE MCP endpoint). Run it locally with npx:
+Hosted Streamable HTTP endpoint (read-only, free demo host): `https://milypay.xyz/api/mcp`. Or run the stdio server locally with npx:
 
 ```bash
 npx -y milypay mcp
@@ -78,7 +83,7 @@ Full reference with code and spec links: https://milypay.xyz/protocols
 | x402 on Base | Live | Each 402 also lists USDC (EIP-3009, `extra: {name: "USD Coin", version: "2"}`) and AUDM (18 decimals, Permit2, `extra: {name: "Macropod", version: "1", assetTransferMethod: "permit2"}`) on Base mainnet `eip155:8453` (v1 `base`), payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`, same x402 facilitator, gas sponsored. Receipts link to basescan.org. |
 | MPP (Tempo) | Live, opt-in | `?rail=mpp`, `X-Payment-Rail: mpp` or `Authorization: Payment` → `WWW-Authenticate: Payment` (method tempo, pathUSD on eip155:4217). |
 | Private payments (Solana) | Beta | Scheme `private-exact` in every 402 `accepts[]` (USDC, AUDD). Private transfer to the advertised shielded address, then `PAYMENT-SIGNATURE` with `{txSignature, payer, signature}` (payer signs `milypay-ring:v1:<txSignature>`). Confidential, not anonymous. https://milypay.xyz/docs/ring |
-| MCP | Live | `npx -y milypay mcp` (stdio) |
+| MCP | Live | Hosted: `https://milypay.xyz/api/mcp` (Streamable HTTP, demo host). Stdio: `npx -y milypay mcp` |
 | CLI / SDK | Live | `npx milypay` · `milypay-sdk` |
 | HTTP + OpenAPI 3.1 | Live | https://milypay.xyz/openapi.json |
 | Discovery | Live | agents.md, llms.txt, `/.well-known/x402`, `/.well-known/api-catalog` |

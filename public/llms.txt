@@ -1,3 +1,8 @@
+---
+title: "Milypay"
+description: "Milypay is pay-per-call Australian data for AI agents over x402. Index of agent docs, discovery files, hosts, and integration options."
+---
+
 # Milypay
 
 > Milypay is the x402 service provider for the Australian market. AI agents pay per call for Australian data and settle on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). A Milysec company.
@@ -253,4 +258,4 @@ Indicative only. Not affiliated with any registry; every plate is subject to the
 
 - OpenAPI: https://milypay.xyz/openapi.json
 - API catalog: https://milypay.xyz/.well-known/api-catalog
-- MCP: stdio only via `npx -y milypay mcp` (setup notes: https://milypay.xyz/mcp)
+- MCP: hosted `https://milypay.xyz/api/mcp` (Streamable HTTP, demo host) or stdio `npx -y milypay mcp` (setup notes: https://milypay.xyz/mcp)

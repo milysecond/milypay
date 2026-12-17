@@ -3,7 +3,12 @@ import { MD_TERMS } from "./terms";
  * Markdown bodies for Accept: text/markdown negotiation (acceptmarkdown.com / is-agentic).
  */
 
-export const MD_404 = `# 404 Not Found — milypay.xyz
+export const MD_404 = `---
+title: "404 Not Found - milypay.xyz"
+description: "The requested path does not exist on milypay.xyz. Links to agent docs, OpenAPI, and discovery files."
+---
+
+# 404 Not Found — milypay.xyz
 
 This path does not exist on Milypay.
 
@@ -23,7 +28,12 @@ This path does not exist on Milypay.
 Paid data lives on \`https://api.milypay.xyz\` and returns HTTP 402 (not 404) when payment is required.
 `;
 
-export const MD_HOME = `# Milypay
+export const MD_HOME = `---
+title: "Milypay"
+description: "Milypay is pay-per-call Australian data for AI agents over x402 on Solana and Base: ABN, company and business-name data, addresses, BSB, ABS, transit, energy, and more."
+---
+
+# Milypay
 
 Milypay is the x402 service provider for the Australian market. AI agents get pay-per-call access to Australian data (ABN, company and business-name data, G-NAF, ABS, transit, energy, and more) settled on Solana (AUDD, AUDM, dAUD, USDC, USDT) and Base (USDC, AUDM). No API keys, no signup. A Milysec company.
 
@@ -40,14 +50,19 @@ Milypay is the x402 service provider for the Australian market. AI agents get pa
 - x402: https://milypay.xyz/.well-known/x402
 - Demo API: \`curl https://milypay.xyz/api/au-business/abn/55695484756\`
 - CLI: \`npx milypay abn 55695484756\`
-- MCP (stdio only): \`npx -y milypay mcp\`
+- MCP: \`https://milypay.xyz/api/mcp\` (hosted) or \`npx -y milypay mcp\` (stdio)
 
 ## Site map
 
 - /docs · /quickstart · /demo · /stables · /protocols · /lazorkit · /fund · /dashboard · /about · /contact · /privacy · /terms · /pricing · /mcp
 `;
 
-export const MD_ABOUT = `# About Milypay
+export const MD_ABOUT = `---
+title: "About Milypay"
+description: "Who builds Milypay, which Australian data it serves to AI agents over x402, and how to contact Milysec."
+---
+
+# About Milypay
 
 Milypay is built by **Milysec** for AI agents that need Australian public and commercial data without signing up for traditional API keys.
 
@@ -68,7 +83,12 @@ We expose ABR business identity, Australian company and business-name data, G-NA
 Milypay does not replace government sources; it packages them for agent-native payment and discovery.
 `;
 
-export const MD_PRIVACY = `# Privacy — Milypay
+export const MD_PRIVACY = `---
+title: "Privacy - Milypay"
+description: "How Milypay handles request data, on-chain x402 payments, and personal information."
+---
+
+# Privacy — Milypay
 
 **Last updated:** 2026-08-22
 
@@ -102,7 +122,12 @@ Server logs are retained for operations and abuse prevention for a limited perio
 Milysec / Milypay — https://milypay.xyz/contact — gm@milysec.com
 `;
 
-export const MD_CONTACT = `# Contact Milypay
+export const MD_CONTACT = `---
+title: "Contact Milypay"
+description: "How to contact Milypay and Milysec, including requests to list an Australian API."
+---
+
+# Contact Milypay
 
 Talk to the Milypay team about listing an Australian API, integrating AUD stablecoins, agent payments on x402, or partnership.
 
@@ -115,7 +140,12 @@ Talk to the Milypay team about listing an Australian API, integrating AUD stable
 We read every message. For technical integration, include your use case (agent framework, expected volume, endpoints).
 `;
 
-export const MD_PROTOCOLS = `# Milypay protocols
+export const MD_PROTOCOLS = `---
+title: "Milypay protocols"
+description: "Payment and integration protocols Milypay supports: x402 on Solana and Base, MCP, CLI, SDK, and HTTP discovery."
+---
+
+# Milypay protocols
 
 Every open protocol Milypay supports. HTML: https://milypay.xyz/protocols
 
@@ -125,7 +155,7 @@ Every open protocol Milypay supports. HTML: https://milypay.xyz/protocols
 | x402 v2 (Base) | Live | Same 402 also lists USDC and AUDM on Base mainnet \`eip155:8453\`, same human price. |
 | Settlement assets | Live | Same human price offered in AUDD, AUDM, dAUD, USDC and USDT on Solana, and USDC and AUDM on Base; wallet picks. |
 | MPP (Tempo) | Live, opt-in | \`?rail=mpp\` or \`X-Payment-Rail: mpp\` or \`Authorization: Payment\` -> \`WWW-Authenticate: Payment\` method=tempo intent=charge, pathUSD on eip155:4217. x402-on-Tempo not enabled. |
-| MCP | Live (stdio) | \`npx -y milypay mcp\` (MILYPAY_HOST=demo, or api + MILYPAY_PRIVATE_KEY) |
+| MCP | Live | \`npx -y milypay mcp\` (MILYPAY_HOST=demo, or api + MILYPAY_PRIVATE_KEY) |
 | CLI | Live | \`npx milypay abn 55695484756\` · \`npx milypay --api ...\` |
 | SDK | Live | \`npm i milypay-sdk\` |
 | HTTP + OpenAPI 3.1 | Live | https://milypay.xyz/openapi.json · demo https://milypay.xyz/api/* · paid https://api.milypay.xyz |
@@ -137,7 +167,12 @@ Every open protocol Milypay supports. HTML: https://milypay.xyz/protocols
 Solana.ai (https://solana.ai) is the Solana Foundation's site for AI on Solana. Milypay uses the pay-per-call x402 pattern, settled on Solana and Base. Milypay is independent and is not listed on or endorsed by solana.ai.
 `;
 
-export const MD_LAZORKIT = `# LazorKit and Milypay
+export const MD_LAZORKIT = `---
+title: "LazorKit and Milypay"
+description: "How LazorKit wallet authentication and permissions fit alongside Milypay pay-per-call Australian data."
+---
+
+# LazorKit and Milypay
 
 HTML: https://milypay.xyz/lazorkit
 

@@ -1,0 +1,6 @@
+# Content Signals (contentsignals.org) for static text files served by the assets layer.
+/*.md
+  Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+/*.txt
+  Content-Signal: search=yes, ai-input=yes, ai-train=yes
