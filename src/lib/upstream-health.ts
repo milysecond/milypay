@@ -29,14 +29,31 @@ function soft(p: Promise<boolean>, ms = 6_000): Promise<boolean> {
 async function twilioHealthy(): Promise<boolean> {
   const sid = process.env.TWILIO_ACCOUNT_SID?.trim();
   const token = process.env.TWILIO_AUTH_TOKEN?.trim();
-  if (!sid || !token) return false;
-  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}.json`, {
-    headers: { Authorization: "Basic " + btoa([sid, token].join(":")), Accept: "application/json" },
-    signal: AbortSignal.timeout(6_000),
-  });
-  if (!res.ok) return false;
-  const d = (await res.json().catch(() => ({}))) as { status?: string };
-  return d.status === "active";
+  if (!sid || !token) {
+    console.error("twilio health failed: TWILIO_ACCOUNT_SID or TWILIO_AUTH_TOKEN not set");
+    return false;
+  }
+  try {
+    const res = await fetch("https://api.twilio.com/2010-04-01/Accounts/" + encodeURIComponent(sid) + ".json", {
+      headers: { Authorization: "Basic " + btoa([sid, token].join(":")), Accept: "application/json" },
+      signal: AbortSignal.timeout(6_000),
+    });
+    if (!res.ok) {
+      // Never log the auth token or Authorization header.
+      console.error("twilio health failed: HTTP", res.status);
+      return false;
+    }
+    const d = (await res.json().catch(() => ({}))) as { status?: string };
+    if (d.status !== "active") {
+      console.error("twilio health failed: account status", String(d.status ?? "unknown").slice(0, 40));
+      return false;
+    }
+    return true;
+  } catch (e) {
+    const msg = e instanceof Error ? e.name + ": " + e.message : "error";
+    console.error("twilio health failed: network/timeout", msg.slice(0, 120));
+    return false;
+  }
 }
 
 async function aemoHealthy(): Promise<boolean> {
