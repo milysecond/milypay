@@ -17,8 +17,16 @@ const UA = "Milypay/1.0 (+https://milypay.xyz; Uber rides quote proxy)";
 type TokenCache = { accessToken: string; expiresAt: number };
 let tokenCache: TokenCache | null = null;
 
+function uberClientId(): string {
+  return (process.env.UBER_CLIENT_ID || "").trim();
+}
+
+function uberClientSecret(): string {
+  return (process.env.UBER_CLIENT_SECRET || "").trim();
+}
+
 export function uberConfigured(): boolean {
-  return Boolean(process.env.UBER_CLIENT_ID && process.env.UBER_CLIENT_SECRET);
+  return Boolean(uberClientId() && uberClientSecret());
 }
 
 export function listRideProducts() {
@@ -83,8 +91,8 @@ async function getAccessToken(): Promise<string> {
   }
 
   const body = new URLSearchParams({
-    client_id: process.env.UBER_CLIENT_ID!,
-    client_secret: process.env.UBER_CLIENT_SECRET!,
+    client_id: uberClientId(),
+    client_secret: uberClientSecret(),
     grant_type: "client_credentials",
     scope: "ride_request.estimate",
   });
@@ -105,6 +113,13 @@ async function getAccessToken(): Promise<string> {
     error_description?: string;
   };
   if (!res.ok || !data.access_token) {
+    // Log status + Uber error fields only; never log credentials or tokens.
+    console.error(
+      "uber token failed",
+      res.status,
+      String(data.error || "").slice(0, 80),
+      String(data.error_description || "").slice(0, 160),
+    );
     throw Object.assign(
       new Error(data.error_description || data.error || `Uber token HTTP ${res.status}`),
       { code: "uber_auth_failed", status: 502, upstreamStatus: res.status },

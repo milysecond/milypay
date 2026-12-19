@@ -138,7 +138,7 @@ function isProbablyStatic(pathname: string) {
   );
 }
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const host = (req.headers.get("host") || "").toLowerCase().split(":")[0];
   const { pathname, search } = req.nextUrl;
   const proto =
@@ -147,6 +147,32 @@ export function middleware(req: NextRequest) {
     "https";
   const accept = req.headers.get("accept");
   const method = req.method.toUpperCase();
+
+  // /AGENTS.md (exact uppercase) is an alias of the static /agents.md file.
+  // Only one file is kept in public/ because the two names collide on
+  // case-insensitive filesystems (macOS), which made /AGENTS.md 404.
+  if ((method === "GET" || method === "HEAD") && (pathname === "/AGENTS.md" || pathname === "/AGENTS.md/")) {
+    const assetUrl = new URL("/agents.md" + search, req.url);
+    let asset: Response | null = null;
+    try {
+      asset = await fetch(assetUrl, { headers: { Accept: "text/markdown" } });
+    } catch {
+      asset = null;
+    }
+    if (asset && asset.ok) {
+      const headers = new Headers({
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
+        "Access-Control-Allow-Origin": "*",
+        "Content-Signal": CONTENT_SIGNAL,
+      });
+      const body = method === "HEAD" ? null : await asset.arrayBuffer();
+      return withVary(new NextResponse(body, { status: 200, headers }));
+    }
+    const rewritten = NextResponse.rewrite(assetUrl);
+    rewritten.headers.set("Content-Type", "text/markdown; charset=utf-8");
+    return rewritten;
+  }
 
   const renamed = renamedSlug(pathname);
   if (renamed) {
