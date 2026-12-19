@@ -126,6 +126,21 @@ const ENDPOINTS: Ep[] = [
   { method: "GET", path: "/au-check/company-name", price: "0.01", description: "Company name availability." },
   { method: "GET", path: "/au-check/business-name", price: "0.01", description: "Business name availability." },
   { method: "GET", path: "/au-check/sanctions", price: "0.03", description: "Sanctions screening." },
+  {
+    method: "GET",
+    path: "/au-property/due-diligence",
+    price: "0.04",
+    description:
+      "Composite Australian property due-diligence report combining address validation, ABN lookup, Australian company and business-name data, BSB verification, and sanctions screening. Supply at least one query parameter. Australian title searches: coming soon.",
+    params: [
+      { name: "address", in: "query", required: false, schema: { type: "string" }, description: "Australian street address to validate." },
+      { name: "abn", in: "query", required: false, schema: { type: "string" }, description: "11-digit Australian Business Number." },
+      { name: "acn", in: "query", required: false, schema: { type: "string" }, description: "9-digit Australian Company Number." },
+      { name: "company", in: "query", required: false, schema: { type: "string" }, description: "Australian company name to search." },
+      { name: "bsb", in: "query", required: false, schema: { type: "string" }, description: "6-digit Australian BSB (with or without hyphen)." },
+      { name: "entity", in: "query", required: false, schema: { type: "string" }, description: "Person or entity name for sanctions screening (defaults to company if provided)." },
+    ],
+  },
   { method: "GET", path: "/au-check/director-id", price: "0.01", description: "Director ID checksum." },
   { method: "GET", path: "/au-check/tfn", price: "0.01", description: "TFN checksum." },
   { method: "GET", path: "/au-check/email", price: "0.01", description: "Email validation." },

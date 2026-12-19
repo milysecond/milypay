@@ -326,6 +326,13 @@ GET /au-check/activity?q=           ANZSIC activity search     $0.005
 GET /au-check/company-name?name=    Company name availability  $0.01
 GET /au-check/business-name?name=   business name avail.       $0.01
 GET /au-check/sanctions?name=       sanctions (11 lists)       $0.03
+
+### au-property - Australian Property Due Diligence
+
+GET /au-property/due-diligence?address=&abn=&acn=&company=&bsb=&entity= - price 0.04
+  Composite keyless Australian property due-diligence report combining address validation, ABN lookup, Australian company and business-name data, BSB verification, and sanctions screening in one call. Supply at least one query parameter. Australian title searches: coming soon.
+  MCP tool: au_property_due_diligence (https://milypay.xyz/api/mcp)
+  Guide: https://milypay.xyz/proptech
 GET /au-check/director-id?id=       Director ID checksum       $0.01
 GET /au-check/tfn?tfn=              TFN checksum               $0.01
 GET /au-check/email?email=          email validation           $0.01

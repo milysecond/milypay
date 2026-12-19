@@ -22,6 +22,7 @@ const KNOWN_SITE = new Set([
   "/",
   "/about",
   "/company-data-api",
+  "/proptech",
   "/privacy",
   "/terms",
   "/pricing",

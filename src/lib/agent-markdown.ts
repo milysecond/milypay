@@ -215,6 +215,45 @@ Listed as community templates in the Solana Foundation catalog (https://github.c
 lazorkit.com also states support from the Solana Foundation.
 `;
 
+export const MD_PROPTECH = `---
+title: "Australian Property Due-Diligence API for AI Agents"
+description: "Keyless Australian property due-diligence API for AI agents over x402 in AUDD on Solana: address validation, Australian company and business-name data, ABN, BSB, and sanctions screening."
+---
+
+# Australian Property Due-Diligence API for AI Agents
+
+HTML: https://milypay.xyz/proptech
+
+Keyless pay-per-call Australian property due diligence for AI agents, conveyancing tools, and proptech builders. Settle per call via x402 in AUDD on Solana (or AUDM, dAUD, USDC, USDT on Solana; USDC, AUDM on Base) with no accounts, no API keys, and no monthly minimums.
+
+## Endpoint
+
+- **Demo (free, throttled):** \`GET https://milypay.xyz/api/au-property/due-diligence\`
+- **Paid (x402, A$0.04/call):** \`GET https://api.milypay.xyz/au-property/due-diligence\`
+- **Hosted MCP tool:** \`au_property_due_diligence\` at \`https://milypay.xyz/api/mcp\`
+
+Supply at least one query parameter:
+
+- \`address\` — Australian address validation
+- \`abn\` — ABN check and Australian company and business-name data
+- \`acn\` — Australian company and business-name data by ACN
+- \`company\` — Australian company and business-name data by name search
+- \`bsb\` — BSB verification
+- \`entity\` — Sanctions screening (defaults to \`company\` if provided)
+
+## Coming next
+
+- **Australian title searches (coming soon)**
+
+## Quickstart
+
+\`\`\`bash
+curl "https://milypay.xyz/api/au-property/due-diligence?address=1+Bligh+St+Sydney+NSW+2000&abn=49004028077&bsb=012002&entity=BHP+Group+Limited"
+\`\`\`
+
+Runnable zero-dependency Node 20+ demo script: \`examples/proptech-due-diligence-demo.mjs\`.
+`;
+
 export function markdownForPath(pathname: string): string | null {
   const p = pathname.replace(/\/+$/, "") || "/";
   switch (p) {
@@ -233,6 +272,8 @@ export function markdownForPath(pathname: string): string | null {
       return MD_PROTOCOLS;
     case "/lazorkit":
       return MD_LAZORKIT;
+    case "/proptech":
+      return MD_PROPTECH;
     default:
       return null;
   }

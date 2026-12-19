@@ -62,6 +62,29 @@ const TOOLS: Tool[] = [
     path: () => "/.well-known/x402",
   },
   {
+    name: "au_property_due_diligence",
+    title: "Australian property due diligence",
+    description:
+      "Composite Australian property due-diligence check combining address validation, ABN lookup, Australian company and business-name data, BSB verification, and sanctions screening in one call. Australian title searches: coming soon.",
+    inputSchema: obj({
+      address: str("Australian street address to validate"),
+      abn: str("11-digit Australian Business Number"),
+      acn: str("9-digit Australian Company Number"),
+      company: str("Australian company name to search"),
+      bsb: str("6-digit Australian BSB (with or without hyphen)"),
+      entity: str("Person or entity name for sanctions screening (defaults to company if provided)"),
+    }),
+    path: (a) =>
+      `/api/au-property/due-diligence${q({
+        address: a.address,
+        abn: a.abn,
+        acn: a.acn,
+        company: a.company,
+        bsb: a.bsb,
+        entity: a.entity,
+      })}`,
+  },
+  {
     name: "lookup_abn",
     title: "Look up an ABN",
     description: "Business details for an Australian Business Number: name, status, type, ACN, GST, location.",

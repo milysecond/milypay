@@ -394,6 +394,7 @@ Australian verification checks (x402). TFN and Director ID are **checksums only*
 | `GET /au-check/company-name?name=` | $0.01 | Company name availability |
 | `GET /au-check/business-name?name=` | $0.01 | Business name availability |
 | `GET /au-check/sanctions?name=` | $0.03 | 11 sanctions lists |
+| `GET /au-property/due-diligence?address=&abn=&acn=&company=&bsb=&entity=` | $0.04 | Composite Australian property due-diligence report (address, ABN, Australian company and business-name data, BSB, sanctions). Australian title searches: coming soon. |
 | `GET /au-check/director-id?id=` | $0.01 | Director ID checksum (not live ABRS) |
 | `GET /au-check/tfn?tfn=` | $0.01 | TFN checksum (not a live register lookup) |
 | `GET /au-check/email?email=` | $0.01 | Email MX/deliverability |

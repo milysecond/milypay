@@ -50,6 +50,7 @@ Services live under the `milysec/*` namespace:
 - Energy (`milysec/au-energy`): NEM wholesale prices, demand, and notices. Live on Solana and Base.
 - Phone (`milysec/au-phone`): line type and carrier (not identity). Live on Solana and Base.
 - Verification checks (`milysec/au-check`): postcode, reverse geocode, names, sanctions, checksums. Live on Solana and Base.
+- Property due diligence (`milysec/au-property`): composite keyless check (`GET /au-property/due-diligence`, $0.04) combining Australian address validation, ABN, Australian company and business-name data, BSB verification, and sanctions screening in one call (MCP tool: `au_property_due_diligence`; page: https://milypay.xyz/proptech). Australian title searches: coming soon. Live on Solana and Base.
 - Number plates (`milysec/au-plates`): personalised plate availability (VIC, WA). Live on Solana and Base.
 - Rides (`milysec/au-rides`): ride-hail quotes and ETAs only — no booking. Live on Solana and Base.
 - Domains (`milysec/domains`): check, quote, and register. Live on Solana and Base.
@@ -80,6 +81,7 @@ Milypay is AUD-stablecoin-agnostic. On Solana it accepts AUDD (AFSL-regulated), 
 - ABN lookup API: https://milypay.xyz/abn-lookup-api
 - BSB API: https://milypay.xyz/bsb-api
 - Australian company API: https://milypay.xyz/company-data-api
+- Proptech due-diligence API: https://milypay.xyz/proptech
 - G-NAF address API: https://milypay.xyz/gnaf-address-api
 - Pricing: https://milypay.xyz/pricing
 - Changelog: https://milypay.xyz/changelog
