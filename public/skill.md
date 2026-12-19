@@ -82,6 +82,7 @@ curl -i https://api.milypay.xyz/au-business/abn/55695484756   # expect 402 with 
 - Plate checks cover personalised-plate availability only. There is no registration or vehicle lookup.
 - Director ID and TFN checks are checksum validation only, not register lookups.
 - Ride endpoints return quotes only; nothing is booked.
+- Property due diligence: `GET /au-property/due-diligence` (address, ABN, Australian company and business-name data, BSB, sanctions in one call; MCP tool `au_property_due_diligence`; guide at https://milypay.xyz/proptech). Australian title searches: coming soon.
 - Market and exchange data: coming soon.
 - Errors are JSON with `error`, `code`, and `resolution`. Unknown API paths return a JSON 404 that points to the OpenAPI document.
 
@@ -113,6 +114,7 @@ A working setup returns data in step 1, `402` in step 2, and a JSON tool list in
 
 - Agents reference: https://milypay.xyz/agents.md
 - Docs: https://milypay.xyz/docs
+- Proptech due-diligence API: https://milypay.xyz/proptech
 - Quickstart: https://milypay.xyz/quickstart
 - MCP notes: https://milypay.xyz/mcp
 - Protocols: https://milypay.xyz/protocols

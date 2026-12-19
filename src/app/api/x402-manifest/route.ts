@@ -171,6 +171,7 @@ const MANIFEST = {
     { method: "GET", path: "/au-check/company-name?name=", price: "0.01", description: "Company name availability." },
     { method: "GET", path: "/au-check/business-name?name=", price: "0.01", description: "Business name availability." },
     { method: "GET", path: "/au-check/sanctions?name=", price: "0.03", description: "Sanctions screening (11 lists)." },
+    { method: "GET", path: "/au-property/due-diligence?address=&abn=&acn=&company=&bsb=&entity=", price: "0.04", description: "Composite Australian property due-diligence report (address, ABN, Australian company and business-name data, BSB, sanctions). Australian title searches: coming soon." },
     { method: "GET", path: "/au-check/director-id?id=", price: "0.01", description: "Director ID checksum (not a live registry lookup)." },
     { method: "GET", path: "/au-check/tfn?tfn=", price: "0.01", description: "TFN checksum (not a live register lookup)." },
     { method: "GET", path: "/au-check/email?email=", price: "0.01", description: "Email validation (format/MX/deliverability)." },
