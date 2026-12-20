@@ -5,6 +5,7 @@ import {
   wantsJson,
   wantsMarkdown,
 } from "@/lib/agent-markdown";
+import { isKnownSitePath } from "@/lib/site-paths";
 
 const CANONICAL_HOST = "milypay.xyz";
 
@@ -17,41 +18,6 @@ const CORS: Record<string, string> = {
     "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT-RESPONSE, payment-required, payment-response, x-payment-response, X-Milypay-Tx, X-Milypay-Rail, Spr-Tee, Spr-Tee-Enc, Spr-Tee-Ciphertext",
   "Access-Control-Max-Age": "86400",
 };
-
-const KNOWN_SITE = new Set([
-  "/",
-  "/about",
-  "/company-data-api",
-  "/proptech",
-  "/privacy",
-  "/terms",
-  "/pricing",
-  "/contact",
-  "/docs",
-  "/docs/ring",
-  "/demo",
-  "/quickstart",
-  "/stables",
-  "/protocols",
-  "/lazorkit",
-  "/fund",
-  "/dashboard",
-  "/pay",
-  "/status",
-  "/ops",
-  "/mcp",
-  "/agents.md",
-  "/AGENTS.md",
-  "/skill.md",
-  "/llms.txt",
-  "/llms-full.txt",
-  "/openapi.json",
-  "/openapi",
-  "/sitemap.xml",
-  "/robots.txt",
-  "/manifest.webmanifest",
-]);
-
 
 /** Old vendor-named slugs; keep existing links working. */
 function renamedSlug(pathname: string): string | null {
@@ -241,8 +207,8 @@ export async function middleware(req: NextRequest) {
     // Unknown path: agent-friendly 404 (skip next internals & real static)
     const clean = pathname.replace(/\/+$/, "") || "/";
     const known =
-      KNOWN_SITE.has(clean) ||
-      KNOWN_SITE.has(pathname) ||
+      isKnownSitePath(clean) ||
+      isKnownSitePath(pathname) ||
       pathname.startsWith("/.well-known/") ||
       pathname.startsWith("/api/") ||
       pathname.startsWith("/_next/") ||
