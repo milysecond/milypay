@@ -41,6 +41,33 @@ async function absFetch(path: string, accept: string): Promise<Response> {
   return res;
 }
 
+/**
+ * Fetch an SDMX structure (JSON) response and parse it, mapping upstream failures
+ * to AbsError the same way getData() does. Never includes the upstream body in the error.
+ */
+async function absStructureJson(path: string, logLabel: string): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await absFetch(path, "application/vnd.sdmx.structure+json;version=1.0;charset=utf-8");
+  } catch {
+    throw new AbsError("ABS Data API temporarily unavailable", 503);
+  }
+  if (res.status === 404) throw new AbsError("ABS dataflow not found", 404);
+  if (res.status === 400) throw new AbsError("ABS rejected the dataflow request", 400);
+  if (!res.ok) {
+    console.error(logLabel, res.status);
+    throw new AbsError("ABS Data API temporarily unavailable", 503);
+  }
+  const text = await res.text().catch(() => {
+    throw new AbsError("ABS Data API temporarily unavailable", 503);
+  });
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    throw new AbsError("ABS Data API returned an unreadable response", 503);
+  }
+}
+
 function flowName(f: {
   name?: string;
   names?: Record<string, string>;
@@ -57,15 +84,10 @@ export async function listDataflows(opts?: {
   q?: string;
   limit?: number;
 }): Promise<{ count: number; total: number; dataflows: AbsDataflow[]; attribution: string }> {
-  const res = await absFetch(
+  const d = (await absStructureJson(
     "/dataflow/ABS?detail=allstubs",
-    "application/vnd.sdmx.structure+json;version=1.0;charset=utf-8",
-  );
-  if (!res.ok) {
-    const t = await res.text().catch(() => "");
-    throw new Error(`ABS dataflow list failed (${res.status}): ${t.slice(0, 200)}`);
-  }
-  const d = (await res.json()) as {
+    "abs dataflow list failed",
+  )) as {
     data?: {
       dataflows?: {
         id: string;
@@ -116,17 +138,12 @@ export async function listDataflows(opts?: {
 export async function getDataflow(id: string): Promise<Record<string, unknown>> {
   const flowId = id.trim().toUpperCase();
   if (!/^[A-Z0-9_]+$/.test(flowId)) {
-    throw new Error("Invalid dataflow id");
+    throw new AbsError("Invalid dataflow id", 400);
   }
-  const res = await absFetch(
+  const d = (await absStructureJson(
     `/dataflow/ABS/${encodeURIComponent(flowId)}/latest?references=all`,
-    "application/vnd.sdmx.structure+json;version=1.0;charset=utf-8",
-  );
-  if (!res.ok) {
-    const t = await res.text().catch(() => "");
-    throw new Error(`ABS dataflow ${flowId} failed (${res.status}): ${t.slice(0, 200)}`);
-  }
-  const d = (await res.json()) as Record<string, unknown>;
+    "abs dataflow failed",
+  )) as Record<string, unknown>;
   return {
     dataflow: flowId,
     agency: "ABS",
