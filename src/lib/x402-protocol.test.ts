@@ -113,7 +113,7 @@ describe("fallbackFeePayer", () => {
   it("prefers the env override, otherwise the public payer for that chain", () => {
     assert.equal(fallbackFeePayer(SOLANA_MAINNET_CAIP), MAINNET);
     assert.equal(fallbackFeePayer(SOLANA_DEVNET_CAIP), DEVNET);
-    assert.equal(fallbackFeePayer(SOLANA_MAINNET_CAIP, "EnvPayer111"), "EnvPayer111");
+    assert.equal(fallbackFeePayer(SOLANA_MAINNET_CAIP, DEVNET), DEVNET);
     assert.notEqual(fallbackFeePayer(SOLANA_MAINNET_CAIP), DEVNET);
   });
 });
@@ -177,9 +177,9 @@ describe("resolveFeePayer", () => {
       await resolveFeePayer(SOLANA_MAINNET_CAIP, {
         facilitator: "https://facilitator.example",
         fetchImpl,
-        envFallback: "EnvOnly",
+        envFallback: DEVNET,
       }),
-      "EnvOnly",
+      DEVNET,
     );
     resetFeePayerCacheForTests();
     assert.equal(

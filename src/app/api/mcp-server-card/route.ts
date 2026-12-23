@@ -1,27 +1,12 @@
 import { NextResponse } from "next/server";
+import { DISCOVERY_JSON_HEADERS, mcpServerCard } from "@/lib/discovery";
 
 export const dynamic = "force-static";
 
-const CARD = {
-  name: "milypay",
-  description:
-    "Australian data APIs for agents over x402 — ABN, ASIC, G-NAF, ABS, transit, energy, and more. Stdio MCP via npx milypay mcp.",
-  vendor: "Milysec",
-  homepage: "https://milypay.xyz",
-  documentation: "https://milypay.xyz/mcp",
-  package: "milypay",
-  transport: "stdio",
-  command: "npx",
-  args: ["-y", "milypay", "mcp"],
-  openapi: "https://milypay.xyz/openapi.json",
-  x402: "https://milypay.xyz/.well-known/x402",
-};
-
+/**
+ * MCP Server Card. Rewritten from /.well-known/mcp/server-card.json,
+ * /mcp/server-card, and /server.json.
+ */
 export function GET() {
-  return NextResponse.json(CARD, {
-    headers: {
-      "Cache-Control": "public, max-age=3600",
-      "Access-Control-Allow-Origin": "*",
-    },
-  });
+  return NextResponse.json(mcpServerCard(), { headers: DISCOVERY_JSON_HEADERS });
 }

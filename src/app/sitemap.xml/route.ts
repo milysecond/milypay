@@ -22,6 +22,8 @@ const URLS: Array<{ path: string; changefreq: string; priority: string }> = [
   { path: "/llms-full.txt", changefreq: "weekly", priority: "0.8" },
   { path: "/.well-known/x402", changefreq: "weekly", priority: "0.7" },
   { path: "/.well-known/api-catalog", changefreq: "weekly", priority: "0.7" },
+  { path: "/.well-known/agent-card.json", changefreq: "weekly", priority: "0.7" },
+  { path: "/.well-known/mcp/server-card.json", changefreq: "weekly", priority: "0.6" },
   { path: "/openapi.json", changefreq: "weekly", priority: "0.7" },
   { path: "/mcp", changefreq: "weekly", priority: "0.7" },
   { path: "/fund", changefreq: "weekly", priority: "0.6" },
