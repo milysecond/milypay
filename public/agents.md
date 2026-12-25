@@ -81,6 +81,7 @@ Full reference with code and spec links: https://milypay.xyz/protocols
 | x402 v2 | Live, default | `PAYMENT-REQUIRED` → retry with `PAYMENT-SIGNATURE` (v1 `X-PAYMENT` accepted). Scheme `exact`, Solana mainnet, x402 facilitator, network fees sponsored (`extra.feePayer`). |
 | Settlement assets | Live | Each 402 lists AUDD, AUDM, dAUD, USDC and USDT on Solana at the same price; the wallet picks. |
 | x402 on Base | Live | Each 402 also lists USDC (EIP-3009, `extra: {name: "USD Coin", version: "2"}`) and AUDM (18 decimals, Permit2, `extra: {name: "Macropod", version: "1", assetTransferMethod: "permit2"}`) on Base mainnet `eip155:8453` (v1 `base`), payTo `0xCf7a926337018317F782916e82CAC1139d0dc3B5`, same x402 facilitator, gas sponsored. Receipts link to basescan.org. |
+| x402 on Arc testnet | Opt-in, off in production | When `ARC_X402=true` (and a pay-to plus Circle auth), each 402 also lists USDC (EIP-3009, `extra: {name: "USDC", version: "2"}`) on Arc testnet `eip155:5042002`. Settlement is Circle Facilitator Service, not PayAI. The public API does not list this until that flag is set. See https://github.com/milysecond/milypay/blob/main/docs/ARC.md |
 | MPP (Tempo) | Live, opt-in | `?rail=mpp`, `X-Payment-Rail: mpp` or `Authorization: Payment` → `WWW-Authenticate: Payment` (method tempo, pathUSD on eip155:4217). |
 | Private payments (Solana) | Beta | Scheme `private-exact` in every 402 `accepts[]` (USDC, AUDD). Private transfer to the advertised shielded address, then `PAYMENT-SIGNATURE` with `{txSignature, payer, signature}` (payer signs `milypay-ring:v1:<txSignature>`). Confidential, not anonymous. https://milypay.xyz/docs/ring |
 | MCP | Live | Hosted: `https://milypay.xyz/api/mcp` (Streamable HTTP, demo host). Stdio: `npx -y milypay mcp` |
@@ -365,6 +366,7 @@ Results are indicative; the state still has to approve the plate.
 
 - **Solana (default):** x402 — USDC / USDT / AUDD / AUDM / dAUD
 - **Base mainnet (`eip155:8453`):** x402 — USDC (EIP-3009) / AUDM (Permit2, 18 decimals). Pay with any x402 EVM client (e.g. `@x402/evm`).
+- **Arc testnet (`eip155:5042002`):** opt-in only (`ARC_X402=true`). USDC via Circle Facilitator Service. Not listed on the production API while the flag is unset.
 - **Private payments (beta):** confidential, not anonymous: amount and asset are hidden on-chain, sender and recipient are public. `milypay ring shield 0.10 --asset USDC`, then any command with `--rail ring`. Sponsored, rate-limited endpoints at `https://api.milypay.xyz/ring/{rpc,indexer,prover}`. 409 with `retryable: true` means resend the same header in ~2s; a verified payment can be retried for the same URL for 600s. Guide: https://milypay.xyz/docs/ring
 - **Tempo MPP (live):** pay with pathUSD on Tempo via Machine Payments Protocol. Use `?rail=mpp` or header `X-Payment-Rail: mpp` / `Authorization: Payment …`. See `docs/TEMPO.md`.
 - **Tempo x402 (scaffold):** `TEMPO_X402=true` only when a facilitator settles `eip155:4217`.

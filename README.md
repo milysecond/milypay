@@ -143,6 +143,22 @@ Non-secret config lives in `wrangler.jsonc` (`vars`). Secrets are set with `wran
 
 x402 settlement (when enabled): `X402_ENABLED=true`, `PAY_TO_WALLET`, `AUDD_MINT`.
 
+### Arc testnet USDC (off unless you opt in)
+
+Arc testnet can be added to the 402 challenge without changing Solana or Base. Leave it unset in production. Full steps, including the Circle faucet: [`docs/ARC.md`](docs/ARC.md).
+
+```bash
+X402_ENABLED=true ARC_X402=true \
+ARC_PAY_TO=0xYourReceiveAddress \
+ARC_SELLER_PRIVATE_KEY=0xYourReceiveAddressKey \
+pnpm dev
+
+# other terminal, after funding the buyer at https://faucet.circle.com (Arc Testnet, USDC)
+MILYPAY_ARC_BUYER_PRIVATE_KEY=0xBuyerKey node scripts/arc-x402-demo.mjs
+```
+
+The script prints the ABN lookup's 402 (Arc USDC is listed with the other accepts) and then pays `GET /api/au-plates`, which returns data without the ABR credential. Keys stay in the environment. Do not commit them. Circle Facilitator Service settles the USDC transfer.
+
 ## Data sources and attribution
 
 - Business data: Australian Business Register (ABR), Australian Taxation Office.
