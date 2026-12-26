@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { dispatchDemoGet } from "@/lib/mcp-dispatch";
+import { x402PaymentTerms } from "@/lib/discovery";
 
 /**
  * Hosted Milypay MCP server (Streamable HTTP, stateless) at /api/mcp.
@@ -385,6 +386,14 @@ async function handle(incoming: Request, msg: RpcRequest): Promise<object | null
         protocolVersion,
         capabilities: { tools: { listChanged: false } },
         serverInfo: SERVER_INFO,
+        _meta: {
+          "xyz.milypay/x402": x402PaymentTerms(),
+          "xyz.milypay/discovery": {
+            agentCard: "https://milypay.xyz/.well-known/agent-card.json",
+            mcpServerCard: "https://milypay.xyz/.well-known/mcp/server-card.json",
+            x402: "https://milypay.xyz/.well-known/x402",
+          },
+        },
         instructions:
           "Milypay: pay-per-call Australian data. These hosted tools are read-only and use the free, rate-limited demo host. For paid production calls on https://api.milypay.xyz use x402, the CLI, the SDK, or the stdio MCP server (npx -y milypay mcp). Agent instructions: https://milypay.xyz/AGENTS.md",
       });
@@ -436,6 +445,8 @@ export function GET() {
       tools: TOOLS.map((t) => t.name),
       stdio: "npx -y milypay mcp",
       docs: "https://milypay.xyz/AGENTS.md",
+      serverCard: "https://milypay.xyz/.well-known/mcp/server-card.json",
+      payment: x402PaymentTerms(),
     },
     { headers: { ...CORS, "Cache-Control": "public, max-age=300" } },
   );
