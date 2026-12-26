@@ -142,6 +142,8 @@ export default function ProptechPage() {
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
+          {/* API routes are not App Router pages; a plain anchor is the right control. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/api/au-property/due-diligence?address=1+Bligh+St+Sydney+NSW+2000&abn=49004028077&bsb=012002&entity=BHP+Group+Limited"
             className="btn-mono-solid"

@@ -330,7 +330,7 @@ function pathToOpenApi(path: string): {
   const parameters: Array<Record<string, unknown>> = [];
   // strip query for path key
   const [pathOnly, query] = path.split("?");
-  let pathKey = pathOnly;
+  const pathKey = pathOnly;
   const paramRe = /\{([^}]+)\}/g;
   let m: RegExpExecArray | null;
   while ((m = paramRe.exec(pathOnly)) !== null) {
