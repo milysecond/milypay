@@ -84,6 +84,8 @@ import {
   type PaymentRequirements,
 } from "./x402-protocol";
 
+export { PPSR_SEARCH_PRICE } from "./ppsr-price";
+
 const FACILITATOR = process.env.PAYAI_FACILITATOR || "https://facilitator.payai.network";
 const SOLANA_NETWORK = solanaNetwork();
 

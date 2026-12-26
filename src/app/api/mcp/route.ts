@@ -269,6 +269,49 @@ const TOOLS: Tool[] = [
       `/api/au-plates/check${q({ combination: s(a, "combination"), state: a.state, vehicleType: a.vehicleType })}`,
   },
   {
+    name: "au_ppsr_sample",
+    title: "Security-interest search examples",
+    description:
+      "Free example responses (sample: true, fictional data) showing the response shape of Australian personal property security-interest and vehicle encumbrance searches.",
+    inputSchema: obj({}),
+    path: () => "/api/au-ppsr/sample",
+  },
+  {
+    name: "au_ppsr_organisation_search",
+    title: "Organisation security-interest search",
+    description:
+      "Security interests registered against an Australian organisation, by ACN, ABN, ARBN or ARSN. Individual grantor searches are not offered. On the free demo host this returns 503 until the search service is enabled; use au_ppsr_sample for the response shape.",
+    inputSchema: obj({
+      idType: { type: "string", enum: ["acn", "abn", "arbn", "arsn"], description: "Organisation number type" },
+      number: str("Organisation number, e.g. 004028077 (ACN) or 49004028077 (ABN)"),
+    }, ["idType", "number"]),
+    path: (a) => {
+      const t = s(a, "idType").toLowerCase();
+      if (!["acn", "abn", "arbn", "arsn"].includes(t)) throw new Error("idType must be acn, abn, arbn or arsn");
+      return `/api/au-ppsr/organisation${q({ [t]: s(a, "number") })}`;
+    },
+  },
+  {
+    name: "au_ppsr_serial_search",
+    title: "Vehicle / serial-number encumbrance search",
+    description:
+      "Security interests over a vehicle (17-character VIN or chassis number), boat (HIN) or aircraft (serial), with vehicle details where available. On the free demo host this returns 503 until the search service is enabled; use au_ppsr_sample for the response shape.",
+    inputSchema: obj({
+      vin: str("17-character VIN"),
+      serial: str("Chassis number, boat HIN or aircraft serial (when vin is not given)"),
+      type: { type: "string", enum: ["chassis", "hin", "aircraft"], description: "Required with serial" },
+    }),
+    path: (a) => `/api/au-ppsr/serial${q({ vin: a.vin, serial: a.serial, type: a.type })}`,
+  },
+  {
+    name: "au_ppsr_registration_lookup",
+    title: "Security-interest registration lookup",
+    description:
+      "Look up one security-interest registration by its 15-digit registration number. On the free demo host this returns 503 until the search service is enabled; use au_ppsr_sample for the response shape.",
+    inputSchema: obj({ number: str("15-digit registration number") }, ["number"]),
+    path: (a) => `/api/au-ppsr/registration${q({ number: digits(a, "number") })}`,
+  },
+  {
     name: "check_postcode",
     title: "Postcode lookup",
     description: "Suburbs in an Australian postcode.",
