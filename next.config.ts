@@ -65,6 +65,14 @@ const nextConfig: NextConfig = {
         destination: "/api/x402-manifest",
       },
       {
+        source: "/.well-known/agent-card.json",
+        destination: "/api/agent-card",
+      },
+      {
+        source: "/.well-known/agent.json",
+        destination: "/api/agent-card",
+      },
+      {
         source: "/.well-known/api-catalog",
         destination: "/api/api-catalog",
       },

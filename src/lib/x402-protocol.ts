@@ -4,6 +4,7 @@
 // source of truth; a hardcoded address goes stale and verify rejects the tx
 // because the sponsor in the challenge does not match the facilitator signer.
 
+import bs58 from "bs58";
 import { BASE_MAINNET_CAIP2, BASE_SEPOLIA_CAIP2, baseExplorerTx } from "./base.ts";
 import { tempoExplorerTx } from "./tempo.ts";
 
@@ -39,12 +40,25 @@ export type PaymentHeaderVia = "PAYMENT-SIGNATURE" | "X-PAYMENT";
 
 type CanonicalSolana = "mainnet" | "devnet";
 
-let cachedKinds: { at: number; kinds: SupportedKind[] } | null = null;
+type KindsCache = { at: number; kinds: SupportedKind[] };
+
+let cachedKinds: KindsCache | null = null;
+/** Last /supported read that contained a valid Solana exact fee payer. */
+let lastGoodKinds: KindsCache | null = null;
 let inflight: Promise<SupportedKind[] | null> | null = null;
+/**
+ * After a failed or unusable /supported read, don't call the facilitator again
+ * for this long. Serve the last good payer (or the fallback) instead of adding a
+ * timeout to every 402 while the facilitator is unhealthy.
+ */
+export const FEE_PAYER_RETRY_BACKOFF_MS = 10_000;
+let lastFailureAt: number | null = null;
 
 export function resetFeePayerCacheForTests(): void {
   cachedKinds = null;
+  lastGoodKinds = null;
   inflight = null;
+  lastFailureAt = null;
 }
 
 export function canonicalSolana(network: string): CanonicalSolana | null {
@@ -128,9 +142,24 @@ export function receiptExplorerUrl(network: string, txId: string): string {
   return `https://sol.new/receipt/${txId}`;
 }
 
+const BASE58_PUBKEY = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/** True when `value` is a base58-encoded 32-byte Solana public key. */
+export function isSolanaPubkey(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const v = value.trim();
+  if (!BASE58_PUBKEY.test(v)) return false;
+  try {
+    return bs58.decode(v).length === 32;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Fee payer for `network` from a facilitator's /supported kinds.
  * Prefers scheme "exact" and x402 v2 on an exact network id, then v1 aliases.
+ * Candidates that are not valid Solana public keys are skipped.
  */
 export function selectFeePayer(
   kinds: readonly SupportedKind[],
@@ -139,22 +168,25 @@ export function selectFeePayer(
 ): string | null {
   const wanted = new Set(aliasNetworks(network));
   const matches = kinds.filter((k) => {
+    if (!k || typeof k !== "object") return false;
     if ((k.scheme || "exact") !== scheme) return false;
     if (!k.network || !wanted.has(k.network)) return false;
-    return typeof k.extra?.feePayer === "string" && k.extra.feePayer.length > 0;
+    return isSolanaPubkey(k.extra?.feePayer);
   });
   if (!matches.length) return null;
   const exactNet = matches.filter((k) => k.network === network);
   const pool = exactNet.length ? exactNet : matches;
   const v2 = pool.filter((k) => k.x402Version === 2);
   const chosen = (v2.length ? v2 : pool)[0];
-  return chosen?.extra?.feePayer ?? null;
+  const payer = chosen?.extra?.feePayer;
+  return typeof payer === "string" ? payer.trim() : null;
 }
 
 /** Used when /supported is unreachable and there is no fresher cached payer. */
 export function fallbackFeePayer(network: string, envFallback?: string): string {
   const env = envFallback?.trim();
-  if (env) return env;
+  // A malformed override would make every Solana client fail to build the payment.
+  if (env && isSolanaPubkey(env)) return env;
   return canonicalSolana(network) === "devnet"
     ? PAYAI_DEVNET_FEE_PAYER_FALLBACK
     : PAYAI_MAINNET_FEE_PAYER_FALLBACK;
@@ -197,6 +229,7 @@ async function loadSupportedKinds(
   ttlMs: number,
 ): Promise<SupportedKind[] | null> {
   if (cachedKinds && now - cachedKinds.at < ttlMs) return cachedKinds.kinds;
+  if (lastFailureAt !== null && now - lastFailureAt < FEE_PAYER_RETRY_BACKOFF_MS) return null;
   if (!inflight) {
     const fetchImpl = deps.fetchImpl ?? fetch;
     inflight = (async () => {
@@ -211,7 +244,18 @@ async function loadSupportedKinds(
       if (!kinds && Object.keys(auth).length > 0) {
         kinds = await fetchSupported(deps.facilitator, fetchImpl, {});
       }
-      if (kinds) cachedKinds = { at: now, kinds };
+      if (kinds) {
+        cachedKinds = { at: now, kinds };
+        if (selectFeePayer(kinds, SOLANA_MAINNET_CAIP) || selectFeePayer(kinds, SOLANA_DEVNET_CAIP)) {
+          lastGoodKinds = cachedKinds;
+          lastFailureAt = null;
+        } else {
+          // 200 with no usable Solana exact payer: treat as a hiccup, keep last good.
+          lastFailureAt = now;
+        }
+      } else {
+        lastFailureAt = now;
+      }
       return kinds;
     })().finally(() => {
       inflight = null;
@@ -222,7 +266,8 @@ async function loadSupportedKinds(
 
 /**
  * Current exact fee payer for `network`.
- * Order: fresh /supported, last good cache, PAYAI_FEE_PAYER, built-in public payer.
+ * Order: fresh /supported, last good cache, PAYAI_FEE_PAYER (if a valid key),
+ * built-in public payer. Always returns a valid Solana public key.
  */
 export async function resolveFeePayer(network: string, deps: FeePayerDeps): Promise<string> {
   const ttlMs = deps.ttlMs ?? FEE_PAYER_TTL_MS;
@@ -230,11 +275,40 @@ export async function resolveFeePayer(network: string, deps: FeePayerDeps): Prom
   const kinds = await loadSupportedKinds(deps, now, ttlMs);
   const selected = kinds ? selectFeePayer(kinds, network) : null;
   if (selected) return selected;
-  if (cachedKinds) {
-    const stale = selectFeePayer(cachedKinds.kinds, network);
+  if (lastGoodKinds) {
+    const stale = selectFeePayer(lastGoodKinds.kinds, network);
     if (stale) return stale;
   }
   return fallbackFeePayer(network, deps.envFallback);
+}
+
+/**
+ * Fee payer the paying client signed against, from the `accepted` requirements it
+ * echoes in a v2 PAYMENT-SIGNATURE payload. Null when absent or not a valid key.
+ */
+export function clientAcceptedFeePayer(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const accepted = (payload as { accepted?: unknown }).accepted;
+  if (!accepted || typeof accepted !== "object") return null;
+  const extra = (accepted as { extra?: unknown }).extra;
+  if (!extra || typeof extra !== "object") return null;
+  const fp = (extra as { feePayer?: unknown }).feePayer;
+  return isSolanaPubkey(fp) ? fp.trim() : null;
+}
+
+/**
+ * Solana fee payer to send to the facilitator on /verify and /settle.
+ * The paying client built its transaction with the feePayer from the 402
+ * challenge it received and echoes those requirements in `accepted`. If the
+ * facilitator rotates its payer between the challenge and the signed retry, or
+ * this isolate has a different cached payer, using the freshly resolved payer
+ * would not match the signed transaction. So use the client's echoed payer when
+ * it is a valid Solana public key; otherwise use the current payer.
+ * (The facilitator still checks the transaction against this value, so a client
+ * cannot gain anything by echoing a different key.)
+ */
+export function feePayerForVerification(payload: unknown, current: string): string {
+  return clientAcceptedFeePayer(payload) ?? current;
 }
 
 /** v2 PAYMENT-SIGNATURE wins; v1 clients send X-PAYMENT (already CORS-allowed). */

@@ -119,6 +119,8 @@ describe("generated registries", () => {
     assert.equal(matchGenerated("/api/au-bsb/012002"), "/api/au-bsb/[bsb]");
     assert.equal(matchGenerated("/api/au-company/acn/004085616/history"), "/api/au-company/acn/[acn]/history");
     assert.equal(matchGenerated("/api/au-property/due-diligence"), "/api/au-property/due-diligence");
+    assert.equal(matchGenerated("/api/agent-card"), "/api/agent-card");
+    assert.equal(matchGenerated("/api/mcp-server-card"), "/api/mcp-server-card");
     assert.equal(matchGenerated("/api/mcp"), null);
     assert.equal(matchGenerated("/api/ops/gst-ledger"), null);
   });
@@ -145,6 +147,25 @@ describe("public files", () => {
       false,
       "Do not add public/AGENTS.md. /AGENTS.md is served from public/agents.md in middleware.",
     );
+  });
+});
+
+describe("hosted MCP discovery rewrites", () => {
+  it("keeps the well-known discovery aliases from main", () => {
+    const source = readFileSync(join(ROOT, "src/lib/mcp-dispatch.ts"), "utf8");
+    for (const alias of [
+      "/.well-known/agent-card.json",
+      "/.well-known/agent.json",
+      "/.well-known/mcp/server-card.json",
+      "/server.json",
+      "/mcp/server-card",
+    ]) {
+      assert.match(
+        source,
+        new RegExp(alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+        `${alias} must stay rewritten in dispatchDemoGet. Keep the alias from main; do not paste a new rN import.`,
+      );
+    }
   });
 });
 

@@ -47,6 +47,16 @@ export async function dispatchDemoGet(target: string, incoming: Request): Promis
   let pathname = url.pathname;
   if (pathname === "/.well-known/x402") pathname = "/api/x402-manifest";
   if (pathname === "/.well-known/api-catalog") pathname = "/api/api-catalog";
+  if (pathname === "/.well-known/agent-card.json" || pathname === "/.well-known/agent.json") {
+    pathname = "/api/agent-card";
+  }
+  if (
+    pathname === "/.well-known/mcp/server-card.json" ||
+    pathname === "/server.json" ||
+    pathname === "/mcp/server-card"
+  ) {
+    pathname = "/api/mcp-server-card";
+  }
   if (pathname === "/openapi.json" || pathname === "/openapi") pathname = "/api/openapi";
 
   const hit = matchDemoGet(pathname);

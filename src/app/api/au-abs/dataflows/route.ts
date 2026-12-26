@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { listDataflows } from "@/lib/abs";
+import { listDataflows, absErrorResponse } from "@/lib/abs";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -25,10 +25,7 @@ export async function GET(req: Request) {
           headers: { "Cache-Control": "public, max-age=3600" },
         });
       } catch (e) {
-        return NextResponse.json(
-          { error: e instanceof Error ? e.message : "ABS dataflows failed" },
-          { status: 502 },
-        );
+        return absErrorResponse(e);
       }
     },
   );

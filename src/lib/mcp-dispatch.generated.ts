@@ -45,43 +45,44 @@ import * as r37 from "@/app/api/domains/check/route";
 import * as r38 from "@/app/api/domains/doma/route";
 import * as r39 from "@/app/api/domains/quote/route";
 import * as r40 from "@/app/api/ramp/moneygram/route";
-import * as r41 from "@/app/api/api-catalog/route";
-import * as r42 from "@/app/api/au-check/route";
-import * as r43 from "@/app/api/au-company/route";
-import * as r44 from "@/app/api/au-company-extract/route";
-import * as r45 from "@/app/api/au-company-report/route";
-import * as r46 from "@/app/api/au-energy/route";
-import * as r47 from "@/app/api/au-phone/route";
-import * as r48 from "@/app/api/au-plates/route";
-import * as r49 from "@/app/api/au-postage/route";
-import * as r50 from "@/app/api/au-rides/route";
-import * as r51 from "@/app/api/au-weather/route";
-import * as r52 from "@/app/api/domains/route";
-import * as r53 from "@/app/api/mcp-server-card/route";
-import * as r54 from "@/app/api/openapi/route";
-import * as r55 from "@/app/api/openapi.json/route";
-import * as r56 from "@/app/api/stats/route";
-import * as r57 from "@/app/api/status/route";
-import * as r58 from "@/app/api/x402-manifest/route";
-import * as r59 from "@/app/api/au-company/acn/[acn]/history/route";
-import * as r60 from "@/app/api/au-company/acn/[acn]/status/route";
-import * as r61 from "@/app/api/au-abs/data/[dataflow]/route";
-import * as r62 from "@/app/api/au-abs/dataflow/[id]/route";
-import * as r63 from "@/app/api/au-business/abn/[abn]/route";
-import * as r64 from "@/app/api/au-business/acn/[acn]/route";
-import * as r65 from "@/app/api/au-company-extract/business/[nni]/route";
-import * as r66 from "@/app/api/au-company-extract/company/[nni]/route";
-import * as r67 from "@/app/api/au-company-extract/extract/[id]/route";
-import * as r68 from "@/app/api/au-company-extract/status/[id]/route";
-import * as r69 from "@/app/api/au-company/abn/[abn]/route";
-import * as r70 from "@/app/api/au-company/acn/[acn]/route";
-import * as r71 from "@/app/api/au-energy/nem/[region]/route";
-import * as r72 from "@/app/api/au-super/abn/[abn]/route";
-import * as r73 from "@/app/api/au-bsb/[bsb]/route";
-import * as r74 from "@/app/api/au-business-names/[abn]/route";
-import * as r75 from "@/app/api/au-phone/[phone]/route";
-import * as r76 from "@/app/api/au-tracking/[id]/route";
-import * as r77 from "@/app/api/au-transit/[region]/[feed]/route";
+import * as r41 from "@/app/api/agent-card/route";
+import * as r42 from "@/app/api/api-catalog/route";
+import * as r43 from "@/app/api/au-check/route";
+import * as r44 from "@/app/api/au-company/route";
+import * as r45 from "@/app/api/au-company-extract/route";
+import * as r46 from "@/app/api/au-company-report/route";
+import * as r47 from "@/app/api/au-energy/route";
+import * as r48 from "@/app/api/au-phone/route";
+import * as r49 from "@/app/api/au-plates/route";
+import * as r50 from "@/app/api/au-postage/route";
+import * as r51 from "@/app/api/au-rides/route";
+import * as r52 from "@/app/api/au-weather/route";
+import * as r53 from "@/app/api/domains/route";
+import * as r54 from "@/app/api/mcp-server-card/route";
+import * as r55 from "@/app/api/openapi/route";
+import * as r56 from "@/app/api/openapi.json/route";
+import * as r57 from "@/app/api/stats/route";
+import * as r58 from "@/app/api/status/route";
+import * as r59 from "@/app/api/x402-manifest/route";
+import * as r60 from "@/app/api/au-company/acn/[acn]/history/route";
+import * as r61 from "@/app/api/au-company/acn/[acn]/status/route";
+import * as r62 from "@/app/api/au-abs/data/[dataflow]/route";
+import * as r63 from "@/app/api/au-abs/dataflow/[id]/route";
+import * as r64 from "@/app/api/au-business/abn/[abn]/route";
+import * as r65 from "@/app/api/au-business/acn/[acn]/route";
+import * as r66 from "@/app/api/au-company-extract/business/[nni]/route";
+import * as r67 from "@/app/api/au-company-extract/company/[nni]/route";
+import * as r68 from "@/app/api/au-company-extract/extract/[id]/route";
+import * as r69 from "@/app/api/au-company-extract/status/[id]/route";
+import * as r70 from "@/app/api/au-company/abn/[abn]/route";
+import * as r71 from "@/app/api/au-company/acn/[acn]/route";
+import * as r72 from "@/app/api/au-energy/nem/[region]/route";
+import * as r73 from "@/app/api/au-super/abn/[abn]/route";
+import * as r74 from "@/app/api/au-bsb/[bsb]/route";
+import * as r75 from "@/app/api/au-business-names/[abn]/route";
+import * as r76 from "@/app/api/au-phone/[phone]/route";
+import * as r77 from "@/app/api/au-tracking/[id]/route";
+import * as r78 from "@/app/api/au-transit/[region]/[feed]/route";
 
 export type DemoGetHandler = (
   req: Request,
@@ -143,41 +144,42 @@ export const DEMO_GET_ROUTES: DemoGetRoute[] = [
   { re: /^\/api\/domains\/doma\/?$/, names: [], catchAll: false, handler: asHandler(r38.GET), takesParams: false, path: "/api/domains/doma" },
   { re: /^\/api\/domains\/quote\/?$/, names: [], catchAll: false, handler: asHandler(r39.GET), takesParams: false, path: "/api/domains/quote" },
   { re: /^\/api\/ramp\/moneygram\/?$/, names: [], catchAll: false, handler: asHandler(r40.GET), takesParams: false, path: "/api/ramp/moneygram" },
-  { re: /^\/api\/api-catalog\/?$/, names: [], catchAll: false, handler: asHandler(r41.GET), takesParams: false, path: "/api/api-catalog" },
-  { re: /^\/api\/au-check\/?$/, names: [], catchAll: false, handler: asHandler(r42.GET), takesParams: false, path: "/api/au-check" },
-  { re: /^\/api\/au-company\/?$/, names: [], catchAll: false, handler: asHandler(r43.GET), takesParams: false, path: "/api/au-company" },
-  { re: /^\/api\/au-company-extract\/?$/, names: [], catchAll: false, handler: asHandler(r44.GET), takesParams: false, path: "/api/au-company-extract" },
-  { re: /^\/api\/au-company-report\/?$/, names: [], catchAll: false, handler: asHandler(r45.GET), takesParams: false, path: "/api/au-company-report" },
-  { re: /^\/api\/au-energy\/?$/, names: [], catchAll: false, handler: asHandler(r46.GET), takesParams: false, path: "/api/au-energy" },
-  { re: /^\/api\/au-phone\/?$/, names: [], catchAll: false, handler: asHandler(r47.GET), takesParams: false, path: "/api/au-phone" },
-  { re: /^\/api\/au-plates\/?$/, names: [], catchAll: false, handler: asHandler(r48.GET), takesParams: false, path: "/api/au-plates" },
-  { re: /^\/api\/au-postage\/?$/, names: [], catchAll: false, handler: asHandler(r49.GET), takesParams: false, path: "/api/au-postage" },
-  { re: /^\/api\/au-rides\/?$/, names: [], catchAll: false, handler: asHandler(r50.GET), takesParams: false, path: "/api/au-rides" },
-  { re: /^\/api\/au-weather\/?$/, names: [], catchAll: false, handler: asHandler(r51.GET), takesParams: false, path: "/api/au-weather" },
-  { re: /^\/api\/domains\/?$/, names: [], catchAll: false, handler: asHandler(r52.GET), takesParams: false, path: "/api/domains" },
-  { re: /^\/api\/mcp-server-card\/?$/, names: [], catchAll: false, handler: asHandler(r53.GET), takesParams: false, path: "/api/mcp-server-card" },
-  { re: /^\/api\/openapi\/?$/, names: [], catchAll: false, handler: asHandler(r54.GET), takesParams: false, path: "/api/openapi" },
-  { re: /^\/api\/openapi\.json\/?$/, names: [], catchAll: false, handler: asHandler(r55.GET), takesParams: false, path: "/api/openapi.json" },
-  { re: /^\/api\/stats\/?$/, names: [], catchAll: false, handler: asHandler(r56.GET), takesParams: false, path: "/api/stats" },
-  { re: /^\/api\/status\/?$/, names: [], catchAll: false, handler: asHandler(r57.GET), takesParams: false, path: "/api/status" },
-  { re: /^\/api\/x402-manifest\/?$/, names: [], catchAll: false, handler: asHandler(r58.GET), takesParams: false, path: "/api/x402-manifest" },
-  { re: /^\/api\/au-company\/acn\/([^/]+)\/history\/?$/, names: ["acn"], catchAll: false, handler: asHandler(r59.GET), takesParams: true, path: "/api/au-company/acn/[acn]/history" },
-  { re: /^\/api\/au-company\/acn\/([^/]+)\/status\/?$/, names: ["acn"], catchAll: false, handler: asHandler(r60.GET), takesParams: true, path: "/api/au-company/acn/[acn]/status" },
-  { re: /^\/api\/au-abs\/data\/([^/]+)\/?$/, names: ["dataflow"], catchAll: false, handler: asHandler(r61.GET), takesParams: true, path: "/api/au-abs/data/[dataflow]" },
-  { re: /^\/api\/au-abs\/dataflow\/([^/]+)\/?$/, names: ["id"], catchAll: false, handler: asHandler(r62.GET), takesParams: true, path: "/api/au-abs/dataflow/[id]" },
-  { re: /^\/api\/au-business\/abn\/([^/]+)\/?$/, names: ["abn"], catchAll: false, handler: asHandler(r63.GET), takesParams: true, path: "/api/au-business/abn/[abn]" },
-  { re: /^\/api\/au-business\/acn\/([^/]+)\/?$/, names: ["acn"], catchAll: false, handler: asHandler(r64.GET), takesParams: true, path: "/api/au-business/acn/[acn]" },
-  { re: /^\/api\/au-company-extract\/business\/([^/]+)\/?$/, names: ["nni"], catchAll: false, handler: asHandler(r65.GET), takesParams: true, path: "/api/au-company-extract/business/[nni]" },
-  { re: /^\/api\/au-company-extract\/company\/([^/]+)\/?$/, names: ["nni"], catchAll: false, handler: asHandler(r66.GET), takesParams: true, path: "/api/au-company-extract/company/[nni]" },
-  { re: /^\/api\/au-company-extract\/extract\/([^/]+)\/?$/, names: ["id"], catchAll: false, handler: asHandler(r67.GET), takesParams: true, path: "/api/au-company-extract/extract/[id]" },
-  { re: /^\/api\/au-company-extract\/status\/([^/]+)\/?$/, names: ["id"], catchAll: false, handler: asHandler(r68.GET), takesParams: true, path: "/api/au-company-extract/status/[id]" },
-  { re: /^\/api\/au-company\/abn\/([^/]+)\/?$/, names: ["abn"], catchAll: false, handler: asHandler(r69.GET), takesParams: true, path: "/api/au-company/abn/[abn]" },
-  { re: /^\/api\/au-company\/acn\/([^/]+)\/?$/, names: ["acn"], catchAll: false, handler: asHandler(r70.GET), takesParams: true, path: "/api/au-company/acn/[acn]" },
-  { re: /^\/api\/au-energy\/nem\/([^/]+)\/?$/, names: ["region"], catchAll: false, handler: asHandler(r71.GET), takesParams: true, path: "/api/au-energy/nem/[region]" },
-  { re: /^\/api\/au-super\/abn\/([^/]+)\/?$/, names: ["abn"], catchAll: false, handler: asHandler(r72.GET), takesParams: true, path: "/api/au-super/abn/[abn]" },
-  { re: /^\/api\/au-bsb\/([^/]+)\/?$/, names: ["bsb"], catchAll: false, handler: asHandler(r73.GET), takesParams: true, path: "/api/au-bsb/[bsb]" },
-  { re: /^\/api\/au-business-names\/([^/]+)\/?$/, names: ["abn"], catchAll: false, handler: asHandler(r74.GET), takesParams: true, path: "/api/au-business-names/[abn]" },
-  { re: /^\/api\/au-phone\/([^/]+)\/?$/, names: ["phone"], catchAll: false, handler: asHandler(r75.GET), takesParams: true, path: "/api/au-phone/[phone]" },
-  { re: /^\/api\/au-tracking\/([^/]+)\/?$/, names: ["id"], catchAll: false, handler: asHandler(r76.GET), takesParams: true, path: "/api/au-tracking/[id]" },
-  { re: /^\/api\/au-transit\/([^/]+)\/([^/]+)\/?$/, names: ["region","feed"], catchAll: false, handler: asHandler(r77.GET), takesParams: true, path: "/api/au-transit/[region]/[feed]" },
+  { re: /^\/api\/agent-card\/?$/, names: [], catchAll: false, handler: asHandler(r41.GET), takesParams: false, path: "/api/agent-card" },
+  { re: /^\/api\/api-catalog\/?$/, names: [], catchAll: false, handler: asHandler(r42.GET), takesParams: false, path: "/api/api-catalog" },
+  { re: /^\/api\/au-check\/?$/, names: [], catchAll: false, handler: asHandler(r43.GET), takesParams: false, path: "/api/au-check" },
+  { re: /^\/api\/au-company\/?$/, names: [], catchAll: false, handler: asHandler(r44.GET), takesParams: false, path: "/api/au-company" },
+  { re: /^\/api\/au-company-extract\/?$/, names: [], catchAll: false, handler: asHandler(r45.GET), takesParams: false, path: "/api/au-company-extract" },
+  { re: /^\/api\/au-company-report\/?$/, names: [], catchAll: false, handler: asHandler(r46.GET), takesParams: false, path: "/api/au-company-report" },
+  { re: /^\/api\/au-energy\/?$/, names: [], catchAll: false, handler: asHandler(r47.GET), takesParams: false, path: "/api/au-energy" },
+  { re: /^\/api\/au-phone\/?$/, names: [], catchAll: false, handler: asHandler(r48.GET), takesParams: false, path: "/api/au-phone" },
+  { re: /^\/api\/au-plates\/?$/, names: [], catchAll: false, handler: asHandler(r49.GET), takesParams: false, path: "/api/au-plates" },
+  { re: /^\/api\/au-postage\/?$/, names: [], catchAll: false, handler: asHandler(r50.GET), takesParams: false, path: "/api/au-postage" },
+  { re: /^\/api\/au-rides\/?$/, names: [], catchAll: false, handler: asHandler(r51.GET), takesParams: false, path: "/api/au-rides" },
+  { re: /^\/api\/au-weather\/?$/, names: [], catchAll: false, handler: asHandler(r52.GET), takesParams: false, path: "/api/au-weather" },
+  { re: /^\/api\/domains\/?$/, names: [], catchAll: false, handler: asHandler(r53.GET), takesParams: false, path: "/api/domains" },
+  { re: /^\/api\/mcp-server-card\/?$/, names: [], catchAll: false, handler: asHandler(r54.GET), takesParams: false, path: "/api/mcp-server-card" },
+  { re: /^\/api\/openapi\/?$/, names: [], catchAll: false, handler: asHandler(r55.GET), takesParams: false, path: "/api/openapi" },
+  { re: /^\/api\/openapi\.json\/?$/, names: [], catchAll: false, handler: asHandler(r56.GET), takesParams: false, path: "/api/openapi.json" },
+  { re: /^\/api\/stats\/?$/, names: [], catchAll: false, handler: asHandler(r57.GET), takesParams: false, path: "/api/stats" },
+  { re: /^\/api\/status\/?$/, names: [], catchAll: false, handler: asHandler(r58.GET), takesParams: false, path: "/api/status" },
+  { re: /^\/api\/x402-manifest\/?$/, names: [], catchAll: false, handler: asHandler(r59.GET), takesParams: false, path: "/api/x402-manifest" },
+  { re: /^\/api\/au-company\/acn\/([^/]+)\/history\/?$/, names: ["acn"], catchAll: false, handler: asHandler(r60.GET), takesParams: true, path: "/api/au-company/acn/[acn]/history" },
+  { re: /^\/api\/au-company\/acn\/([^/]+)\/status\/?$/, names: ["acn"], catchAll: false, handler: asHandler(r61.GET), takesParams: true, path: "/api/au-company/acn/[acn]/status" },
+  { re: /^\/api\/au-abs\/data\/([^/]+)\/?$/, names: ["dataflow"], catchAll: false, handler: asHandler(r62.GET), takesParams: true, path: "/api/au-abs/data/[dataflow]" },
+  { re: /^\/api\/au-abs\/dataflow\/([^/]+)\/?$/, names: ["id"], catchAll: false, handler: asHandler(r63.GET), takesParams: true, path: "/api/au-abs/dataflow/[id]" },
+  { re: /^\/api\/au-business\/abn\/([^/]+)\/?$/, names: ["abn"], catchAll: false, handler: asHandler(r64.GET), takesParams: true, path: "/api/au-business/abn/[abn]" },
+  { re: /^\/api\/au-business\/acn\/([^/]+)\/?$/, names: ["acn"], catchAll: false, handler: asHandler(r65.GET), takesParams: true, path: "/api/au-business/acn/[acn]" },
+  { re: /^\/api\/au-company-extract\/business\/([^/]+)\/?$/, names: ["nni"], catchAll: false, handler: asHandler(r66.GET), takesParams: true, path: "/api/au-company-extract/business/[nni]" },
+  { re: /^\/api\/au-company-extract\/company\/([^/]+)\/?$/, names: ["nni"], catchAll: false, handler: asHandler(r67.GET), takesParams: true, path: "/api/au-company-extract/company/[nni]" },
+  { re: /^\/api\/au-company-extract\/extract\/([^/]+)\/?$/, names: ["id"], catchAll: false, handler: asHandler(r68.GET), takesParams: true, path: "/api/au-company-extract/extract/[id]" },
+  { re: /^\/api\/au-company-extract\/status\/([^/]+)\/?$/, names: ["id"], catchAll: false, handler: asHandler(r69.GET), takesParams: true, path: "/api/au-company-extract/status/[id]" },
+  { re: /^\/api\/au-company\/abn\/([^/]+)\/?$/, names: ["abn"], catchAll: false, handler: asHandler(r70.GET), takesParams: true, path: "/api/au-company/abn/[abn]" },
+  { re: /^\/api\/au-company\/acn\/([^/]+)\/?$/, names: ["acn"], catchAll: false, handler: asHandler(r71.GET), takesParams: true, path: "/api/au-company/acn/[acn]" },
+  { re: /^\/api\/au-energy\/nem\/([^/]+)\/?$/, names: ["region"], catchAll: false, handler: asHandler(r72.GET), takesParams: true, path: "/api/au-energy/nem/[region]" },
+  { re: /^\/api\/au-super\/abn\/([^/]+)\/?$/, names: ["abn"], catchAll: false, handler: asHandler(r73.GET), takesParams: true, path: "/api/au-super/abn/[abn]" },
+  { re: /^\/api\/au-bsb\/([^/]+)\/?$/, names: ["bsb"], catchAll: false, handler: asHandler(r74.GET), takesParams: true, path: "/api/au-bsb/[bsb]" },
+  { re: /^\/api\/au-business-names\/([^/]+)\/?$/, names: ["abn"], catchAll: false, handler: asHandler(r75.GET), takesParams: true, path: "/api/au-business-names/[abn]" },
+  { re: /^\/api\/au-phone\/([^/]+)\/?$/, names: ["phone"], catchAll: false, handler: asHandler(r76.GET), takesParams: true, path: "/api/au-phone/[phone]" },
+  { re: /^\/api\/au-tracking\/([^/]+)\/?$/, names: ["id"], catchAll: false, handler: asHandler(r77.GET), takesParams: true, path: "/api/au-tracking/[id]" },
+  { re: /^\/api\/au-transit\/([^/]+)\/([^/]+)\/?$/, names: ["region","feed"], catchAll: false, handler: asHandler(r78.GET), takesParams: true, path: "/api/au-transit/[region]/[feed]" },
 ];
