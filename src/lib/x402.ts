@@ -380,6 +380,27 @@ export interface GateOptions {
 }
 
 /**
+ * True when this request will be answered by the payment gate with a 402
+ * challenge because no payment credential was presented.
+ *
+ * Routes that validate input should call this first: an unpaid probe on the
+ * paid host then gets the 402 payment terms (so x402 clients and directories
+ * can discover the price) instead of a 400. When a payment credential IS
+ * present, or on the free demo host, validate input before calling withX402 so
+ * a caller is never charged for an invalid request (some rails capture payment
+ * before the handler runs).
+ */
+export function expectsPaymentChallenge(req: Request, opts?: { alwaysPaid?: boolean }): boolean {
+  const host = (req.headers.get("host") || "").toLowerCase();
+  const paidHost = host.startsWith("api.") || opts?.alwaysPaid === true;
+  if (opts?.alwaysPaid && !enabled() && !mppEnabled()) return false;
+  if ((!enabled() && !mppEnabled()) || !paidHost) return false;
+  if (readPaymentHeader(req.headers)) return false;
+  if (hasMppCredential(req)) return false;
+  return true;
+}
+
+/**
  * Wrap a route handler with the payment gate.
  * - Free demo host: throttle only
  * - Paid host: MPP (Tempo) when client speaks MPP / ?rail=mpp, else x402 (Solana and Base)

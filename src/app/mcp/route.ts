@@ -1,6 +1,15 @@
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-static";
+// Runtime route: request headers (Accept) must be read per request, and the
+// hosted MCP transport methods below are delegated to /api/mcp.
+export const dynamic = "force-dynamic";
+
+/**
+ * Some MCP clients are configured with https://milypay.xyz/mcp (the docs page)
+ * instead of the hosted endpoint https://milypay.xyz/api/mcp. Serve the same
+ * stateless Streamable HTTP transport here so those clients work unchanged.
+ */
+export { POST, DELETE, OPTIONS } from "../api/mcp/route";
 
 const BODY = `# Milypay MCP
 
