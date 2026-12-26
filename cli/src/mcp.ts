@@ -675,6 +675,74 @@ export async function startMcpServer(): Promise<void> {
     },
   );
 
+
+  server.registerTool(
+    "au_ppsr_sample",
+    {
+      title: "Security-interest search examples",
+      description:
+        "Free example responses (sample: true, fictional data) showing the response shape of Australian personal property security-interest and vehicle encumbrance searches.",
+      inputSchema: {},
+    },
+    async () => runJson("/au-ppsr/sample"),
+  );
+
+  server.registerTool(
+    "au_ppsr_organisation_search",
+    {
+      title: "Organisation security-interest search",
+      description:
+        "Security interests registered against an Australian organisation, by ACN, ABN, ARBN or ARSN. Individual grantor searches are not offered. Use au_ppsr_sample for the free response shape.",
+      inputSchema: {
+        idType: z.enum(["acn", "abn", "arbn", "arsn"]).describe("Organisation number type"),
+        number: z.string().describe("Organisation number, e.g. 004028077 (ACN) or 49004028077 (ABN)"),
+      },
+    },
+    async ({ idType, number }) => {
+      const qs = new URLSearchParams({ [idType]: digits(number) });
+      return runJson(`/au-ppsr/organisation?${qs}`);
+    },
+  );
+
+  server.registerTool(
+    "au_ppsr_serial_search",
+    {
+      title: "Vehicle / serial-number encumbrance search",
+      description:
+        "Security interests over a vehicle (17-character VIN or chassis number), boat (HIN) or aircraft (serial), with vehicle details where available. Use au_ppsr_sample for the free response shape.",
+      inputSchema: {
+        vin: z.string().optional().describe("17-character VIN"),
+        serial: z.string().optional().describe("Chassis number, boat HIN or aircraft serial (when vin is not given)"),
+        type: z.enum(["chassis", "hin", "aircraft"]).optional().describe("Required with serial"),
+      },
+    },
+    async ({ vin, serial, type }) => {
+      const qs = new URLSearchParams();
+      if (vin) qs.set("vin", vin.trim());
+      if (serial) qs.set("serial", serial.trim());
+      if (type) qs.set("type", type);
+      if (!qs.has("vin") && !qs.has("serial")) return fail("Provide vin or serial + type");
+      return runJson(`/au-ppsr/serial?${qs}`);
+    },
+  );
+
+  server.registerTool(
+    "au_ppsr_registration_lookup",
+    {
+      title: "Security-interest registration lookup",
+      description:
+        "Look up one security-interest registration by its 15-digit registration number. Use au_ppsr_sample for the free response shape.",
+      inputSchema: {
+        number: z.string().describe("15-digit registration number"),
+      },
+    },
+    async ({ number }) => {
+      const n = digits(number);
+      if (n.length !== 15) return fail("Registration number must be 15 digits");
+      return runJson(`/au-ppsr/registration?number=${encodeURIComponent(n)}`);
+    },
+  );
+
   server.registerTool(
     "energy_nem",
     {

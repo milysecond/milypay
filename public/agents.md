@@ -54,7 +54,7 @@ Claude / Cursor config:
 
 - Free demo host by default (`MILYPAY_HOST=demo`)
 - Paid API: set `MILYPAY_PRIVATE_KEY` and `MILYPAY_HOST=api`
-- Tools: lookup_abn, lookup_company, address_*, weather, bsb, postage, abs_*, transit_*, energy_nem*, plates_check, company_report, …
+- Tools (34): lookup_abn, lookup_company, address_*, weather, bsb, postage, abs_*, transit_*, energy_nem*, plates_check, au_ppsr_sample, au_ppsr_organisation_search, au_ppsr_serial_search, au_ppsr_registration_lookup, company_report, …
 
 ### SDK
 
@@ -86,7 +86,7 @@ Full reference with code and spec links: https://milypay.xyz/protocols
 | MCP | Live | Hosted: `https://milypay.xyz/api/mcp` (Streamable HTTP, demo host). Stdio: `npx -y milypay mcp` |
 | CLI / SDK | Live | `npx milypay` · `milypay-sdk` |
 | HTTP + OpenAPI 3.1 | Live | https://milypay.xyz/openapi.json |
-| Discovery | Live | agents.md, llms.txt, `/.well-known/x402`, `/.well-known/api-catalog` |
+| Discovery | Live | `/.well-known/agent-card.json` (A2A), `/.well-known/mcp/server-card.json` (MCP + x402 v2 terms), `/.well-known/x402`, `/.well-known/api-catalog`, agents.md, llms.txt |
 | x402 Bazaar extension | Live | `extensions.bazaar` + resource metadata on every 402 |
 
 ## Services
@@ -401,3 +401,13 @@ Australian verification checks (x402). TFN and Director ID are **checksums only*
 
 CLI: `npx milypay check postcode 2000`
 MCP: `check_catalogue`, `check_postcode`, `check_reverse`, `check_suburb`, `check_activity`, `check_company_name`, `check_business_name`, `check_sanctions`, `check_director_id`, `check_tfn`, `check_email`
+
+### Australian security-interest & vehicle encumbrance searches (`/au-ppsr/*`)
+
+- `GET /au-ppsr` — Free catalogue
+- `GET /au-ppsr/sample` — Free fictional example responses (`sample: true`)
+- `GET|POST /au-ppsr/organisation?acn={acn}` (also `abn`, `arbn`, `arsn`) — $7.50 AUD
+- `GET|POST /au-ppsr/serial?vin={vin}` (or `serial` + `type=chassis|hin|aircraft`) — $7.50 AUD
+- `GET|POST /au-ppsr/registration?number={15-digit-number}` — $7.50 AUD
+- `GET /au-ppsr/searches/{id}?token={token}` and `/au-ppsr/searches/{id}/certificates/{cert}?token={token}` — Free status polling and PDF certificate download with buyer token
+- CLI: `npx milypay ppsr sample`, `npx milypay ppsr organisation 004028077`, `npx milypay ppsr serial <vin>`

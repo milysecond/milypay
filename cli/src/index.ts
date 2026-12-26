@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { API_BASE, DEMO_BASE, DOCS, SERVICES } from "./services.js";
-import { getJson, postJson, type ClientOptions, type HostMode } from "./client.js";
+import { getJson, milypayFetch, postJson, type ClientOptions, type HostMode } from "./client.js";
 import { writeFileSync } from "node:fs";
 import { loadWallet, walletHelp } from "./wallet.js";
 import { choosePayNetwork, loadEvmWallet } from "./evm.js";
@@ -8,6 +8,7 @@ import { startMcpServer } from "./mcp.js";
 import { VERSION } from "./version.js";
 import { ringBalance, ringShield, ringStatus, ringUnshield } from "./ring.js";
 import { platesPath, splitPlateArgs } from "./plates.js";
+import { resolvePpsrCommand } from "./ppsr.js";
 import { formatCliError } from "./errors.js";
 import { businessNamesPath, companyPath, deregisteredPath } from "./company-data.js";
 import { resolveHelp, usage } from "./help.js";
@@ -286,6 +287,29 @@ async function cmdRing(rest: string[], args: Args) {
   const amount = rest[1] && !rest[1].startsWith("--") ? rest[1] : undefined;
   switch (sub) {
     case "address":
+
+    case "ppsr":
+    case "au-ppsr": {
+      const cmdSpec = resolvePpsrCommand(rest, process.env.MILYPAY_PPSR_TOKEN);
+      if (cmdSpec.kind === "json") {
+        print(await getJson(cmdSpec.path, clientOpts(args)), true);
+      } else {
+        const { res } = await milypayFetch(cmdSpec.path, clientOpts(args));
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(`HTTP ${res.status}: ${text}`);
+        }
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (cmdSpec.out) {
+          writeFileSync(cmdSpec.out, buf);
+          print({ savedPdf: cmdSpec.out, bytes: buf.length }, true);
+        } else {
+          print({ contentType: res.headers.get("content-type") || "application/pdf", bytes: buf.length, pdfBase64: buf.toString("base64") }, true);
+        }
+      }
+      break;
+    }
+
     case "status":
       print(await ringStatus(), true);
       return;

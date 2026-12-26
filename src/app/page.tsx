@@ -111,6 +111,12 @@ const SERVICES: {
     price: "from $0.001 / call",
   },
   {
+    tag: "au-ppsr",
+    title: "Security interests & encumbrances",
+    desc: "Australian personal property security-interest and vehicle encumbrance searches by organisation (ACN/ABN/ARBN/ARSN), VIN/serial, or 15-digit registration number, with PDF search certificates. Free catalogue and sample.",
+    price: "$7.50 / search",
+  },
+  {
     tag: "au-tracking",
     title: "Parcel tracking",
     desc: "Track an Australian parcel by tracking number — status and full event history.",

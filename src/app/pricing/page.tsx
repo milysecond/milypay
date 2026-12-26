@@ -26,6 +26,7 @@ const ROWS: { name: string; demo: string; paid: string; href: string }[] = [
   { name: "Energy (NEM)", demo: "Free (throttled)", paid: "0.001–0.002 / call", href: "/docs#energy" },
   { name: "Phone line intel", demo: "Free (throttled)", paid: "0.05 / call", href: "/docs#phone" },
   { name: "Verification checks", demo: "Free (throttled)", paid: "0.001–0.03 / call", href: "/docs#check" },
+  { name: "Security interests & vehicle encumbrances (PPSR)", demo: "Free sample / sandbox", paid: "7.50 / search", href: "/docs#ppsr" },
   { name: "Number plates", demo: "Free (throttled)", paid: "0.001 catalogue, 0.01 / 0.05 check", href: "/docs#plates" },
   { name: "Rides (quote only)", demo: "Free (throttled)", paid: "0.005–0.01 / call", href: "/docs#rides" },
   { name: "Domains", demo: "Free (throttled)", paid: "from 0.01 / check", href: "/docs#domains" },

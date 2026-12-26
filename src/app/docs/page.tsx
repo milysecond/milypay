@@ -630,6 +630,52 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "ppsr",
+    title: "Security interests & vehicle encumbrances (PPSR)",
+    namespace: "milysec/au-ppsr",
+    source: "Australian personal property security-interest searches",
+    blurb:
+      "Search Australian personal property security interests and vehicle encumbrances by organisation grantor (ACN, ABN, ARBN, ARSN), serial number (17-character VIN, chassis, boat HIN, aircraft), or 15-digit registration number, with PDF search certificates. Individual grantor searches are not offered. Free catalogue and fictional sample.",
+    endpoints: [
+      {
+        path: "GET /au-ppsr",
+        desc: "Free catalogue of search types, validation rules, and prices.",
+        example: "curl https://milypay.xyz/api/au-ppsr",
+        response: `{ "service": "au-ppsr", "priceAud": "7.50", "endpoints": ["organisation", "serial", "registration"] }`,
+      },
+      {
+        path: "GET /au-ppsr/sample",
+        desc: "Free fictional example responses (sample: true) showing the exact JSON shapes.",
+        example: "curl https://milypay.xyz/api/au-ppsr/sample",
+        response: `{ "sample": true, "organisation": { "registrations": [] }, "serial": { "encumbered": false } }`,
+      },
+      {
+        path: "GET|POST /au-ppsr/organisation?acn={acn}",
+        desc: "Organisation grantor search by ACN, ABN, ARBN or ARSN ($7.50). Invalid numbers return 400 before payment.",
+        example: 'curl "https://api.milypay.xyz/au-ppsr/organisation?acn=004028077"',
+        response: `{ "searchId": "…", "status": "completed", "registrations": [], "certificates": [] }`,
+      },
+      {
+        path: "GET|POST /au-ppsr/serial?vin={vin}",
+        desc: "Serial-number search by 17-character VIN, or ?serial=&type=chassis|hin|aircraft ($7.50).",
+        example: 'curl "https://api.milypay.xyz/au-ppsr/serial?vin=6FPAAAJG307K12345"',
+        response: `{ "searchId": "…", "status": "completed", "encumbered": false, "registrations": [] }`,
+      },
+      {
+        path: "GET|POST /au-ppsr/registration?number={15-digit-number}",
+        desc: "Look up a single security-interest registration by 15-digit number ($7.50).",
+        example: 'curl "https://api.milypay.xyz/au-ppsr/registration?number=202401010001234"',
+        response: `{ "searchId": "…", "status": "completed", "registration": { "number": "202401010001234" } }`,
+      },
+      {
+        path: "GET /au-ppsr/searches/{id}?token={token}",
+        desc: "Poll a 202 pending search or download PDF certificates at /au-ppsr/searches/{id}/certificates/{cert}?token={token} (free with buyer token).",
+        example: 'curl "https://api.milypay.xyz/au-ppsr/searches/srch_123?token=…"',
+        response: `{ "searchId": "srch_123", "status": "completed", "certificates": [{ "url": "/au-ppsr/searches/srch_123/certificates/…" }] }`,
+      },
+    ],
+  },
+  {
     id: "rides",
     title: "Rides (quote only)",
     namespace: "milysec/au-rides",
