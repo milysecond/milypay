@@ -15,6 +15,8 @@ Examples:
   milypay bsb 062-000
   milypay weather "1 Collins St, Melbourne VIC 3000"
   milypay plates ONESOL --state WA
+  milypay --demo ppsr sample
+  milypay ppsr organisation 004028077
   milypay postage --from 3000 --to 2000 --weight 1 --length 20 --width 15 --height 10
   milypay cpi
   milypay transit vic alerts
@@ -66,6 +68,8 @@ Commands:
   bsb search <query>               Search BSBs
   plates <combo> [--state VIC|WA|ALL] [--vehicle car|motorcycle|trailer]
                                    Number plate availability ($0.01, ALL $0.05)
+  ppsr [sample|organisation|serial|registration|status|certificate] …
+                                   Australian security-interest & vehicle encumbrance searches
   postage --from <pc> --to <pc> --weight <kg> [--length --width --height]
   postage --country <cc> --weight <kg>
   abs dataflows [q] | abs dataflow <id> | abs data <flow> --key <k> [--start p] [--max-series n]
@@ -135,6 +139,7 @@ Docs: ${DOCS}
 
 const ALIASES: Record<string, string> = {
   plate: "plates",
+  "au-ppsr": "ppsr",
   asic: "company-extract",
   "asic-extract": "company-extract",
   bn: "business-names",
@@ -151,6 +156,27 @@ function block(title: string, body: string): string {
 }
 
 const COMMAND_HELP: Record<string, string> = {
+  ppsr: block(
+    "milypay ppsr — Australian personal property security-interest & vehicle encumbrance searches",
+    `Usage:
+  milypay ppsr                                  # free catalogue
+  milypay ppsr sample                           # free fictional example responses
+  milypay ppsr organisation <acn|abn>           # organisation grantor search ($7.50)
+  milypay ppsr organisation --arbn <9d>         # or --arsn <9d>
+  milypay ppsr serial <vin>                     # 17-character VIN search ($7.50)
+  milypay ppsr serial <id> --type chassis|hin|aircraft
+  milypay ppsr registration <15-digit-number>   # registration lookup ($7.50)
+  milypay ppsr status <searchId> --token <t>    # poll 202 search (free with token)
+  milypay ppsr certificate <searchId> <cert> --token <t> [--out cert.pdf]
+
+Individual grantor searches are not offered.
+
+Examples:
+  milypay --demo ppsr sample
+  milypay ppsr organisation 004028077
+  milypay ppsr serial 6FPAAAJG307K12345
+  milypay ppsr registration 202401010001234`,
+  ),
   abn: block(
     "milypay abn — business by ABN",
     `Usage:

@@ -261,3 +261,10 @@ Indicative only. Not affiliated with any registry; every plate is subject to the
 - OpenAPI: https://milypay.xyz/openapi.json
 - API catalog: https://milypay.xyz/.well-known/api-catalog
 - MCP: hosted `https://milypay.xyz/api/mcp` (Streamable HTTP, demo host) or stdio `npx -y milypay mcp` (setup notes: https://milypay.xyz/mcp)
+
+## Discovery & Security-Interest Searches
+
+- A2A Agent Card: https://milypay.xyz/.well-known/agent-card.json
+- MCP Server Card: https://milypay.xyz/.well-known/mcp/server-card.json
+- Hosted MCP (Streamable HTTP, free demo): https://milypay.xyz/api/mcp
+- Security-interest & vehicle encumbrance searches: https://milypay.xyz/api/au-ppsr (free catalogue), /au-ppsr/sample (free fictional examples), /au-ppsr/organisation, /au-ppsr/serial, /au-ppsr/registration ($7.50 AUD)

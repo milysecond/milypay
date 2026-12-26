@@ -1,13 +1,28 @@
 {
   "name": "milypay",
-  "description": "Australian data APIs for agents over x402 — ABN, ASIC, G-NAF, ABS, transit, energy, and more. Stdio MCP via npx milypay mcp.",
+  "title": "Milypay",
+  "description": "Australian data APIs for agents over x402 v2: ABN and business lookup, Australian company and business-name data, addresses, BSB, statistics, transit, energy, security-interest searches, and more. Hosted Streamable HTTP server (read-only, free demo host) plus a stdio package.",
   "vendor": "Milysec",
+  "version": "0.3.2",
   "homepage": "https://milypay.xyz",
   "documentation": "https://milypay.xyz/mcp",
   "package": "milypay",
   "transport": "stdio",
   "command": "npx",
-  "args": ["-y", "milypay", "mcp"],
+  "args": [
+    "-y",
+    "milypay",
+    "mcp"
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://milypay.xyz/api/mcp",
+      "description": "Hosted MCP server. Read-only tools served from the free, rate-limited demo host."
+    }
+  ],
   "openapi": "https://milypay.xyz/openapi.json",
-  "x402": "https://milypay.xyz/.well-known/x402"
+  "x402": "https://milypay.xyz/.well-known/x402",
+  "agentCard": "https://milypay.xyz/.well-known/agent-card.json",
+  "mcpServerCard": "https://milypay.xyz/.well-known/mcp/server-card.json"
 }

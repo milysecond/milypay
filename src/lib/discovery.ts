@@ -16,7 +16,7 @@ export const DEMO_HOST = "https://milypay.xyz/api";
 export const SOLANA_MAINNET_CAIP2 = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp";
 export const SOLANA_PAY_TO = "mi1ytDfgNFYgm54y4f3xzRQbfbyCz6TBmQcAL3brozA";
 export const BASE_PAY_TO = "0xCf7a926337018317F782916e82CAC1139d0dc3B5";
-export const MCP_SERVER_VERSION = "0.3.1";
+export const MCP_SERVER_VERSION = "0.3.2";
 
 /** Live hosted MCP tools (POST /api/mcp tools/list), read-only on the demo host. */
 export const HOSTED_MCP_TOOLS = [

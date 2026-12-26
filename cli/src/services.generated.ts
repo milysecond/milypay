@@ -481,6 +481,55 @@ export const GENERATED_SERVICES: Service[] = [
     "description": "Create a sandbox wallet-funding session (on-ramp / off-ramp)."
   },
   {
+    "id": "au-ppsr",
+    "method": "GET",
+    "path": "/au-ppsr",
+    "price": "0",
+    "description": "Free catalogue for Australian personal property security-interest and vehicle encumbrance searches."
+  },
+  {
+    "id": "au-ppsr/sample",
+    "method": "GET",
+    "path": "/au-ppsr/sample",
+    "price": "0",
+    "description": "Free example responses (sample: true) showing the security-interest search response shapes. Fictional data."
+  },
+  {
+    "id": "au-ppsr/organisation",
+    "method": "GET",
+    "path": "/au-ppsr/organisation?acn={acn}",
+    "price": "7.50",
+    "description": "Organisation grantor search: security interests registered against an organisation by ACN, ABN, ARBN or ARSN. Individual grantor searches are not offered."
+  },
+  {
+    "id": "au-ppsr/serial",
+    "method": "GET",
+    "path": "/au-ppsr/serial?vin={vin}",
+    "price": "7.50",
+    "description": "Serial-number search: security interests over a vehicle by 17-character VIN, or ?serial=&type=chassis|hin|aircraft."
+  },
+  {
+    "id": "au-ppsr/registration",
+    "method": "GET",
+    "path": "/au-ppsr/registration?number={registrationNumber}",
+    "price": "7.50",
+    "description": "Security-interest registration lookup by 15-digit registration number."
+  },
+  {
+    "id": "au-ppsr/searches",
+    "method": "GET",
+    "path": "/au-ppsr/searches/{searchId}?token={token}",
+    "price": "0",
+    "description": "Poll a security-interest search that returned 202 (still processing). Free with the buyer token."
+  },
+  {
+    "id": "au-ppsr/searches/certificates",
+    "method": "GET",
+    "path": "/au-ppsr/searches/{searchId}/certificates/{certificateNumber}?token={token}",
+    "price": "0",
+    "description": "Download a security-interest search certificate (PDF). Free with the buyer token."
+  },
+  {
     "id": "status",
     "method": "GET",
     "path": "/status",

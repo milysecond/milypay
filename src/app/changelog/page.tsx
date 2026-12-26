@@ -11,6 +11,16 @@ export const metadata: Metadata = withSocial({
 
 const ENTRIES: { date: string; title: string; body: string }[] = [
   {
+    date: "2026-12",
+    title: "Australian security-interest & vehicle encumbrance searches (PPSR)",
+    body: "Added /au-ppsr/* endpoints for organisation grantor (ACN/ABN/ARBN/ARSN), serial-number (VIN/chassis/HIN/aircraft), and 15-digit registration searches with PDF search certificates, free sample responses, CLI commands (milypay ppsr), SDK namespace, and 4 MCP tools.",
+  },
+  {
+    date: "2026-12",
+    title: "x402 v2 compliance + A2A & MCP discovery",
+    body: "Hardened Solana x402 v2 feePayer handling for reliable agent retries and published verified A2A Agent Card (/.well-known/agent-card.json) and MCP Server Card (/.well-known/mcp/server-card.json) metadata with x402 v2 payment terms.",
+  },
+  {
     date: "2026-08",
     title: "SEO landings + honest demo",
     body: "Per-API pages for ABN, BSB, company data, and G-NAF. Homepage demo curl uses milypay.xyz/api (200) and the ABN sample that the API actually returns.",

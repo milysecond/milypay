@@ -60,6 +60,9 @@ describe("milypay help", () => {
     assert.equal(resolveHelp({ help: false, _: ["help", "company-extract"] }, VERSION), commandHelp("company-extract", VERSION));
     assert.equal(resolveHelp({ help: true, _: ["company-extract"] }, VERSION), commandHelp("company-extract", VERSION));
     assert.equal(resolveHelp({ help: true, _: ["plate"] }, VERSION), commandHelp("plates", VERSION));
+    assert.equal(resolveHelp({ help: true, _: ["au-ppsr"] }, VERSION), commandHelp("ppsr", VERSION));
+    assert.match(commandHelp("ppsr", VERSION), /ppsr sample/);
+    assert.doesNotMatch(commandHelp("ppsr", VERSION), /afsa|austroads|nevdis|business api|ppsr cloud|infoagent/i);
     // hidden aliases still resolve to the new help text
     assert.equal(resolveHelp({ help: false, _: ["help", "asic"] }, VERSION), commandHelp("company-extract", VERSION));
     assert.equal(resolveHelp({ help: true, _: ["asic"] }, VERSION), commandHelp("company-extract", VERSION));

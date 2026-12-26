@@ -509,6 +509,32 @@ export class Milypay {
       this.get(`/au-check/email?email=${encodeURIComponent(email)}`),
   };
 
+
+  /** Australian personal property security-interest and vehicle encumbrance searches. */
+  ppsr = {
+    catalogue: () => this.get(`/au-ppsr`),
+    sample: () => this.get(`/au-ppsr/sample`),
+    organisation: (input: { acn?: string; abn?: string; arbn?: string; arsn?: string }) => {
+      const qs = new URLSearchParams();
+      if (input.acn) qs.set("acn", input.acn.replace(/\D/g, ""));
+      if (input.abn) qs.set("abn", input.abn.replace(/\D/g, ""));
+      if (input.arbn) qs.set("arbn", input.arbn.replace(/\D/g, ""));
+      if (input.arsn) qs.set("arsn", input.arsn.replace(/\D/g, ""));
+      return this.get(`/au-ppsr/organisation?${qs}`);
+    },
+    serial: (input: { vin?: string; serial?: string; type?: "chassis" | "hin" | "aircraft" }) => {
+      const qs = new URLSearchParams();
+      if (input.vin) qs.set("vin", input.vin.trim());
+      if (input.serial) qs.set("serial", input.serial.trim());
+      if (input.type) qs.set("type", input.type);
+      return this.get(`/au-ppsr/serial?${qs}`);
+    },
+    registration: (number: string) =>
+      this.get(`/au-ppsr/registration?number=${encodeURIComponent(number.replace(/\D/g, ""))}`),
+    search: (searchId: string, token: string) =>
+      this.get(`/au-ppsr/searches/${encodeURIComponent(searchId)}?token=${encodeURIComponent(token)}`),
+  };
+
   /** MoneyGram pre-fund (does not settle x402). */
   ramp = {
     moneygram: () => this.get(`/ramp/moneygram`),

@@ -41,11 +41,11 @@ const SUMMARY: { id: string; name: string; role: string; status: Status; label: 
   { id: "base", name: "x402 on Base", role: "USDC and AUDM on Base mainnet (eip155:8453), same challenge", status: "live", label: "Live · second network" },
   { id: "mpp", name: "MPP (Tempo)", role: "Second payment rail, opt-in", status: "live", label: "Live · opt-in" },
   { id: "ring", name: "Private payments", role: "Confidential, not anonymous (USDC, AUDD)", status: "scaffold", label: "Beta" },
-  { id: "mcp", name: "MCP", role: "Tools for Claude, Cursor and any MCP client", status: "live", label: "Live · stdio" },
+  { id: "mcp", name: "MCP", role: "Hosted Streamable HTTP + stdio tools for any MCP client", status: "live", label: "Live · HTTP + stdio" },
   { id: "cli", name: "milypay CLI", role: "One command per dataset", status: "live", label: "Live" },
   { id: "sdk", name: "milypay-sdk", role: "Typed TypeScript client", status: "live", label: "Live" },
   { id: "http", name: "HTTP 402 + OpenAPI 3.1", role: "Any language, any HTTP client", status: "live", label: "Live" },
-  { id: "discovery", name: "agents.md · llms.txt · well-known", role: "How agents find us", status: "live", label: "Live" },
+  { id: "discovery", name: "A2A · MCP Server Card · well-known", role: "Agent Card, MCP Server Card, x402 manifest, agents.md", status: "live", label: "Live" },
   { id: "bazaar", name: "x402 Bazaar extension", role: "Discovery metadata inside every 402", status: "live", label: "Live" },
 ];
 
@@ -478,7 +478,7 @@ export default function ProtocolsPage() {
           id="mcp"
           kicker="Model Context Protocol"
           title="MCP server: npx milypay mcp"
-          status={{ s: "live", label: "Live · stdio" }}
+          status={{ s: "live", label: "Live · HTTP + stdio" }}
           why="An assistant like Claude or Cursor gets 30+ typed Milypay tools (ABN, company data, addresses, ABS, transit, energy, phone and more) without anyone writing glue code. Add a wallet key and the same tools pay for themselves."
           code={MCP_CODE}
           codeLabel="MCP client config"
@@ -490,9 +490,11 @@ export default function ProtocolsPage() {
           ]}
         >
           <p>
-            The <code>milypay</code> npm package ships a stdio MCP server. Run{" "}
-            <code>npx -y milypay mcp</code> from any MCP client. There is no hosted HTTP MCP
-            endpoint; the server runs next to the agent so the wallet key never leaves the machine.
+            Connect directly to the hosted Streamable HTTP endpoint at{" "}
+            <code>https://milypay.xyz/api/mcp</code> (34 read-only tools on the free demo host), or
+            run the local stdio server via <code>npx -y milypay mcp</code> so your wallet key never
+            leaves the machine. Full server metadata and x402 v2 payment terms are published at{" "}
+            <code>/.well-known/mcp/server-card.json</code>.
           </p>
           <p>
             Set <code>MILYPAY_HOST=demo</code> for the free demo, or <code>MILYPAY_HOST=api</code>{" "}
@@ -593,6 +595,8 @@ export default function ProtocolsPage() {
             links={[
               { href: "https://agents.md", label: "agents.md" },
               { href: "https://llmstxt.org", label: "llms.txt" },
+              { href: "/.well-known/agent-card.json", label: "A2A Agent Card" },
+              { href: "/.well-known/mcp/server-card.json", label: "MCP Server Card" },
               { href: "https://www.rfc-editor.org/rfc/rfc9727", label: "RFC 9727 api-catalog" },
             ]}
           >
@@ -602,9 +606,11 @@ export default function ProtocolsPage() {
               responses.
             </p>
             <p>
-              For machines there is an x402 manifest at <code>/.well-known/x402</code>, an RFC
-              9727 API catalog at <code>/.well-known/api-catalog</code>, an MCP server card and
-              the OpenAPI document.
+              For machines there is an A2A Agent Card at <code>/.well-known/agent-card.json</code>{" "}
+              (and <code>/.well-known/agent.json</code>), an MCP Server Card at{" "}
+              <code>/.well-known/mcp/server-card.json</code> with embedded x402 v2 payment terms, an
+              x402 manifest at <code>/.well-known/x402</code>, an RFC 9727 API catalog at{" "}
+              <code>/.well-known/api-catalog</code>, and the OpenAPI 3.1 document.
             </p>
           </Protocol>
 

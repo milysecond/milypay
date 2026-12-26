@@ -218,3 +218,18 @@ npx milypay --api --network base --asset AUDM abn 55695484756 # AUDM (Permit2 + 
 Env equivalents: `MILYPAY_NETWORK=base`, `MILYPAY_ASSET=USDC|AUDM`, `MILYPAY_BASE_RPC_URL` (default
 `https://mainnet.base.org`, used to read the AUDM permit nonce). With only an EVM key the CLI and MCP
 server pay on Base automatically; with both keys Solana stays the default. Per-call cap: 50 whole tokens.
+
+## Security-interest & vehicle encumbrance searches
+
+```bash
+npx milypay --demo ppsr sample
+npx milypay ppsr organisation 004028077
+npx milypay ppsr serial 6FPAAAJG307K12345
+npx milypay ppsr registration 202401010001234
+```
+
+## Discovery
+
+- A2A Agent Card: `https://milypay.xyz/.well-known/agent-card.json`
+- MCP Server Card: `https://milypay.xyz/.well-known/mcp/server-card.json`
+- Hosted MCP (Streamable HTTP, free demo): `https://milypay.xyz/api/mcp`
