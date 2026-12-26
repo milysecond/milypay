@@ -3,6 +3,7 @@ import { statusPaymentFields } from "@/lib/response-aliases";
 import { bapiEnvFromRequest, businessApiReadiness } from "@/lib/businessapi";
 import { paymentRailsStatus } from "@/lib/x402";
 import { upstreamHealth, type UpstreamStatus } from "@/lib/upstream-health";
+import { ppsrConfigured } from "@/lib/ppsr";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,7 @@ const SERVICES = [
   "au-rides",
   "au-check",
   "au-company-extract",
+  "au-ppsr",
   "domains",
   "markets",
 ] as const;
@@ -126,6 +128,7 @@ export async function GET(req: Request) {
             probe("/au-address/geocode?q=1%20bligh%20st%20sydney", "au-address"),
             probe("/au-bsb/012-002", "au-bsb"),
             probe("/au-weather?q=sydney", "au-weather"),
+            probe("/au-ppsr/sample", "au-ppsr"),
           ])
         : Promise.resolve([] as Probe[]),
       upstreamHealth().catch(() => [] as UpstreamStatus[]),
@@ -152,6 +155,10 @@ export async function GET(req: Request) {
         degraded: degradedServices,
         upstreams: upstreams.map((u) => ({ id: u.id, service: u.service, ok: u.ok, checkedAt: u.checkedAt })),
         pending: ["au-tracking"],
+        securityInterestSearch: {
+          liveConfigured: ppsrConfigured("live"),
+          sandboxConfigured: ppsrConfigured("sandbox"),
+        },
         x402: process.env.X402_ENABLED === "true",
         ...statusPaymentFields({
           configured: bapi.configured,

@@ -121,6 +121,11 @@ describe("generated registries", () => {
     assert.equal(matchGenerated("/api/au-property/due-diligence"), "/api/au-property/due-diligence");
     assert.equal(matchGenerated("/api/agent-card"), "/api/agent-card");
     assert.equal(matchGenerated("/api/mcp-server-card"), "/api/mcp-server-card");
+    assert.equal(matchGenerated("/api/au-ppsr/sample"), "/api/au-ppsr/sample");
+    assert.equal(
+      matchGenerated("/api/au-ppsr/searches/abc/certificates/xyz"),
+      "/api/au-ppsr/searches/[id]/certificates/[certificate]",
+    );
     assert.equal(matchGenerated("/api/mcp"), null);
     assert.equal(matchGenerated("/api/ops/gst-ledger"), null);
   });

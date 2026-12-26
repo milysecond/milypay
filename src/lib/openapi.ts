@@ -158,6 +158,47 @@ const ENDPOINTS: Ep[] = [
   { method: "POST", path: "/ramp/moneygram/session", price: "0", description: "Sandbox wallet-funding session." },
   { method: "GET", path: "/au-plates", price: "0.001", description: "Number plate checker catalogue." },
   { method: "GET", path: "/au-plates/check", price: "0.01", description: "Number plate availability (one state 0.01, state=ALL 0.05)." },
+  { method: "GET", path: "/au-ppsr", price: "0", description: "Australian security-interest search catalogue." },
+  { method: "GET", path: "/au-ppsr/sample", price: "0", description: "Example security-interest search responses (sample: true, fictional data)." },
+  {
+    method: "GET",
+    path: "/au-ppsr/organisation",
+    price: "7.50",
+    description:
+      "Organisation grantor search: security interests registered against an organisation on the Australian personal property securities register. Supply exactly one of acn, abn, arbn, arsn. POST with a JSON body is also accepted. Individual grantor searches are not offered.",
+    params: [
+      { name: "acn", in: "query", required: false, schema: { type: "string" }, description: "9-digit Australian Company Number (checksum validated)." },
+      { name: "abn", in: "query", required: false, schema: { type: "string" }, description: "11-digit Australian Business Number (checksum validated)." },
+      { name: "arbn", in: "query", required: false, schema: { type: "string" }, description: "9-digit Australian Registered Body Number (checksum validated)." },
+      { name: "arsn", in: "query", required: false, schema: { type: "string" }, description: "9-digit Australian Registered Scheme Number (checksum validated)." },
+    ],
+  },
+  {
+    method: "GET",
+    path: "/au-ppsr/serial",
+    price: "7.50",
+    description:
+      "Serial-number search: security interests over a vehicle, boat or aircraft, with vehicle details (including stolen and written-off status) where available. Supply vin, or serial with type. POST with a JSON body is also accepted.",
+    params: [
+      { name: "vin", in: "query", required: false, schema: { type: "string", minLength: 17, maxLength: 17 }, description: "17-character VIN (I, O and Q are not used)." },
+      { name: "serial", in: "query", required: false, schema: { type: "string", maxLength: 25 }, description: "Chassis number, boat HIN (12-14 characters) or aircraft serial." },
+      { name: "type", in: "query", required: false, schema: { type: "string", enum: ["chassis", "hin", "aircraft"] }, description: "Required with serial." },
+    ],
+  },
+  {
+    method: "GET",
+    path: "/au-ppsr/registration",
+    price: "7.50",
+    description: "Look up one security-interest registration by its 15-digit registration number. POST with a JSON body is also accepted.",
+    params: [{ name: "number", in: "query", required: true, schema: { type: "string", pattern: "^[0-9]{15}$" }, description: "15-digit registration number." }],
+  },
+  { method: "GET", path: "/au-ppsr/searches/{searchId}", price: "0", description: "Poll a security-interest search that returned 202. Free with the buyer token (?token=)." },
+  {
+    method: "GET",
+    path: "/au-ppsr/searches/{searchId}/certificates/{certificateNumber}",
+    price: "0",
+    description: "Download a security-interest search certificate (PDF). Free with the buyer token (?token=).",
+  },
   { method: "GET", path: "/stats", price: "0", description: "Usage stats (GA4 + npm)." },
   { method: "GET", path: "/status", price: "0", description: "Service health." },
 ];
@@ -245,6 +286,31 @@ function applyCompanyDataDocs(paths: Record<string, Record<string, unknown>>) {
     responses["400"] = { description: "Invalid ACN/ABN (format or checksum), empty query or bad status filter. Returned before any payment challenge." };
     responses["404"] = { description: "Not in the current snapshot. Not settled." };
     responses["503"] = { description: "Data store unavailable. Not settled." };
+  }
+}
+
+const PPSR_SEARCH_PATHS = ["/au-ppsr/organisation", "/au-ppsr/serial", "/au-ppsr/registration"];
+
+function applyPpsrDocs(paths: Record<string, Record<string, unknown>>) {
+  for (const p of PPSR_SEARCH_PATHS) {
+    const op = paths[p]?.get as Record<string, unknown> | undefined;
+    if (!op) continue;
+    const responses = op.responses as Record<string, unknown>;
+    responses["200"] = {
+      description:
+        "Completed search: { searchId, status: \"completed\", search, resultCount, entity, registrations[], vehicleData, certificates[{ certificateNumber, downloadUrl }], token }. Certificate links are free with the buyer token.",
+      content: { "application/json": { schema: { type: "object", additionalProperties: true } } },
+    };
+    responses["202"] = { description: "Search accepted but still processing. Poll statusUrl with the buyer token." };
+    responses["400"] = { description: "Invalid identifier (format or checksum), or an individual grantor search. Returned before any payment challenge." };
+    responses["502"] = { description: "Search failed upstream. Payment is not settled." };
+    responses["503"] = { description: "Search service not configured or unavailable (code UPSTREAM_NOT_CONFIGURED). Returned before any payment challenge; not settled." };
+  }
+  for (const p of ["/au-ppsr", "/au-ppsr/sample"]) {
+    const op = paths[p]?.get as Record<string, unknown> | undefined;
+    if (!op) continue;
+    delete (op.responses as Record<string, unknown>)["402"];
+    op.description = String(op.summary) + " Free; no payment.";
   }
 }
 
@@ -349,6 +415,7 @@ export function buildOpenApi() {
   }
   applyPlateDocs(paths);
   applyCompanyDataDocs(paths);
+  applyPpsrDocs(paths);
   applyStatusCompat(paths);
 
   return {

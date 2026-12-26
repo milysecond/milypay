@@ -46,6 +46,10 @@ export const HOSTED_MCP_TOOLS = [
   "energy_nem",
   "lookup_phone",
   "plates_check",
+  "au_ppsr_sample",
+  "au_ppsr_organisation_search",
+  "au_ppsr_serial_search",
+  "au_ppsr_registration_lookup",
   "check_postcode",
   "check_sanctions",
   "service_status",
@@ -243,6 +247,30 @@ const SKILLS: Skill[] = [
     endpoints: ["/au-check/postcode", "/au-check/sanctions?name={name}", "/au-plates/check"],
     mcpTools: ["check_postcode", "check_sanctions", "plates_check"],
     priceAud: "0.005-0.05",
+  },
+  {
+    id: "au-ppsr",
+    name: "Australian personal property security-interest and vehicle encumbrance searches",
+    description:
+      "Search Australian personal property security interests and vehicle encumbrances by organisation grantor (ACN, ABN, ARBN, ARSN), serial number (VIN, chassis, boat HIN, aircraft), or 15-digit registration number, plus free sample responses and search certificate retrieval.",
+    tags: ["australia", "ppsr", "security-interest", "encumbrance", "vin"],
+    examples: [`GET ${PAID_HOST}/au-ppsr/sample`, `GET ${PAID_HOST}/au-ppsr/organisation?acn=695484756`],
+    endpoints: [
+      "/au-ppsr",
+      "/au-ppsr/sample",
+      "/au-ppsr/organisation",
+      "/au-ppsr/serial",
+      "/au-ppsr/registration",
+      "/au-ppsr/searches/{id}",
+      "/au-ppsr/searches/{id}/certificates/{certificate}",
+    ],
+    mcpTools: [
+      "au_ppsr_sample",
+      "au_ppsr_organisation_search",
+      "au_ppsr_serial_search",
+      "au_ppsr_registration_lookup",
+    ],
+    priceAud: "7.50",
   },
 ];
 
