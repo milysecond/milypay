@@ -52,6 +52,11 @@ const CATALOG = {
       ],
       describedby: [
         {
+          href: "https://milypay.xyz/.well-known/agent-card.json",
+          type: "application/json",
+          title: "A2A Agent Card (x402 v2 payment terms)",
+        },
+        {
           href: "https://milypay.xyz/.well-known/x402",
           type: "application/json",
           title: "x402 payment catalogue",
@@ -75,6 +80,16 @@ const CATALOG = {
         },
       ],
       "x-mcp": [
+        {
+          href: "https://milypay.xyz/.well-known/mcp/server-card.json",
+          type: "application/json",
+          title: "MCP Server Card (hosted Streamable HTTP + stdio, x402 v2 payment terms)",
+        },
+        {
+          href: "https://milypay.xyz/api/mcp",
+          type: "application/json",
+          title: "Hosted MCP endpoint (Streamable HTTP, demo host)",
+        },
         {
           href: "https://milypay.xyz/mcp",
           type: "text/markdown",

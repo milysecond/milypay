@@ -78,6 +78,7 @@ import {
   resolveFeePayer,
   toAtomic,
   fallbackFeePayer,
+  feePayerForVerification,
   sanitizeForLog,
   settlementSucceeded,
   verifySucceeded,
@@ -511,7 +512,9 @@ export async function withX402(
       payload,
       requirements,
       resource,
-      feePayer: isSolanaNetwork(requirements.network) ? feePayer : undefined,
+      feePayer: isSolanaNetwork(requirements.network)
+        ? feePayerForVerification(payload, feePayer)
+        : undefined,
     });
 
   try {

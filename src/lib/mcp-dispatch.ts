@@ -10,6 +10,7 @@
  */
 import { NextResponse } from "next/server";
 import * as r0 from "@/app/api/api-catalog/route";
+import * as rAgentCard from "@/app/api/agent-card/route";
 import * as r1 from "@/app/api/au-abs/cpi/route";
 import * as r2 from "@/app/api/au-abs/dataflows/route";
 import * as r3 from "@/app/api/au-address/geocode/route";
@@ -97,6 +98,7 @@ type Entry = { re: RegExp; names: string[]; catchAll: boolean; handler: Handler;
 
 const ROUTES: Entry[] = [
   { re: /^\/api\/api\-catalog\/?$/, names: [], catchAll: false, handler: r0.GET as unknown as Handler, takesParams: false }, // /api/api-catalog
+  { re: /^\/api\/agent\-card\/?$/, names: [], catchAll: false, handler: rAgentCard.GET as unknown as Handler, takesParams: false }, // /api/agent-card
   { re: /^\/api\/au\-abs\/cpi\/?$/, names: [], catchAll: false, handler: r1.GET as unknown as Handler, takesParams: false }, // /api/au-abs/cpi
   { re: /^\/api\/au\-abs\/dataflows\/?$/, names: [], catchAll: false, handler: r2.GET as unknown as Handler, takesParams: false }, // /api/au-abs/dataflows
   { re: /^\/api\/au\-address\/geocode\/?$/, names: [], catchAll: false, handler: r3.GET as unknown as Handler, takesParams: false }, // /api/au-address/geocode
@@ -205,6 +207,16 @@ export async function dispatchDemoGet(target: string, incoming: Request): Promis
   let pathname = url.pathname;
   if (pathname === "/.well-known/x402") pathname = "/api/x402-manifest";
   if (pathname === "/.well-known/api-catalog") pathname = "/api/api-catalog";
+  if (pathname === "/.well-known/agent-card.json" || pathname === "/.well-known/agent.json") {
+    pathname = "/api/agent-card";
+  }
+  if (
+    pathname === "/.well-known/mcp/server-card.json" ||
+    pathname === "/server.json" ||
+    pathname === "/mcp/server-card"
+  ) {
+    pathname = "/api/mcp-server-card";
+  }
   if (pathname === "/openapi.json" || pathname === "/openapi") pathname = "/api/openapi";
 
   for (const route of ROUTES) {
