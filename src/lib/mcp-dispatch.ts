@@ -86,6 +86,12 @@ import * as r72 from "@/app/api/au-super/abn/[abn]/route";
 import * as r73 from "@/app/api/au-tracking/[id]/route";
 import * as r74 from "@/app/api/au-transit/[region]/[feed]/route";
 import * as r75 from "@/app/api/au-property/due-diligence/route";
+import * as r76 from "@/app/api/au-ppsr/route";
+import * as r77 from "@/app/api/au-ppsr/sample/route";
+import * as r78 from "@/app/api/au-ppsr/organisation/route";
+import * as r79 from "@/app/api/au-ppsr/serial/route";
+import * as r80 from "@/app/api/au-ppsr/registration/route";
+import * as r81 from "@/app/api/au-ppsr/searches/[id]/route";
 
 type Handler = (req: Request, ctx?: { params: Promise<Record<string, string>> }) => Response | Promise<Response>;
 type Entry = { re: RegExp; names: string[]; catchAll: boolean; handler: Handler; takesParams: boolean };
@@ -129,6 +135,12 @@ const ROUTES: Entry[] = [
   { re: /^\/api\/au\-plates\/check\/?$/, names: [], catchAll: false, handler: r34.GET as unknown as Handler, takesParams: false }, // /api/au-plates/check
   { re: /^\/api\/au\-postage\/?$/, names: [], catchAll: false, handler: r35.GET as unknown as Handler, takesParams: false }, // /api/au-postage
   { re: /^\/api\/au\-property\/due\-diligence\/?$/, names: [], catchAll: false, handler: r75.GET as unknown as Handler, takesParams: false }, // /api/au-property/due-diligence
+  { re: /^\/api\/au\-ppsr\/?$/, names: [], catchAll: false, handler: r76.GET as unknown as Handler, takesParams: false }, // /api/au-ppsr
+  { re: /^\/api\/au\-ppsr\/sample\/?$/, names: [], catchAll: false, handler: r77.GET as unknown as Handler, takesParams: false }, // /api/au-ppsr/sample
+  { re: /^\/api\/au\-ppsr\/organisation\/?$/, names: [], catchAll: false, handler: r78.GET as unknown as Handler, takesParams: false }, // /api/au-ppsr/organisation
+  { re: /^\/api\/au\-ppsr\/serial\/?$/, names: [], catchAll: false, handler: r79.GET as unknown as Handler, takesParams: false }, // /api/au-ppsr/serial
+  { re: /^\/api\/au\-ppsr\/registration\/?$/, names: [], catchAll: false, handler: r80.GET as unknown as Handler, takesParams: false }, // /api/au-ppsr/registration
+  { re: /^\/api\/au\-ppsr\/searches\/([^\/]+)\/?$/, names: ["id"], catchAll: false, handler: r81.GET as unknown as Handler, takesParams: true }, // /api/au-ppsr/searches/[id]
   { re: /^\/api\/au\-rides\/?$/, names: [], catchAll: false, handler: r36.GET as unknown as Handler, takesParams: false }, // /api/au-rides
   { re: /^\/api\/au\-rides\/eta\/?$/, names: [], catchAll: false, handler: r37.GET as unknown as Handler, takesParams: false }, // /api/au-rides/eta
   { re: /^\/api\/au\-rides\/products\/?$/, names: [], catchAll: false, handler: r38.GET as unknown as Handler, takesParams: false }, // /api/au-rides/products
