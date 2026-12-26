@@ -9,7 +9,7 @@ import {
   signExtractToken,
   type OrgKind,
 } from "@/lib/acceleon";
-import { withX402 } from "@/lib/x402";
+import { expectsPaymentChallenge, withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
 
@@ -23,20 +23,25 @@ type Body = { nni?: string; acn?: string; kind?: string; type?: string; notes?: 
  * response is non-2xx and the payment is NOT settled.
  */
 export async function POST(req: Request) {
+  // Unpaid probe: answer with 402 payment terms before validating the body.
+  // With a payment credential present, validate first so a bad request is never charged.
+  const unpaidProbe = expectsPaymentChallenge(req, { alwaysPaid: true });
   let body: Body = {};
+  let bodyError: NextResponse | null = null;
   try {
     body = (await req.json()) as Body;
   } catch {
-    return NextResponse.json({ error: "JSON body required: {\"nni\":\"695484756\",\"kind\":\"company\",\"type\":\"current\"}" }, { status: 400 });
+    bodyError = NextResponse.json({ error: "JSON body required: {\"nni\":\"695484756\",\"kind\":\"company\",\"type\":\"current\"}" }, { status: 400 });
   }
-  const nni = normalizeNni(String(body.nni || body.acn || ""));
-  const kind: OrgKind = body.kind === "business" ? "business" : "company";
-  const type = (body.type || "current").toLowerCase();
-  if (!isSafeNni(nni)) return NextResponse.json({ error: "nni required (ACN for companies)" }, { status: 400 });
-  if (type !== "current" && type !== "historical") {
-    return NextResponse.json({ error: "type must be current or historical" }, { status: 400 });
+  const nni = normalizeNni(String(body?.nni || body?.acn || ""));
+  const kind: OrgKind = body?.kind === "business" ? "business" : "company";
+  const type = (body?.type || "current").toLowerCase();
+  if (!bodyError && !isSafeNni(nni)) bodyError = NextResponse.json({ error: "nni required (ACN for companies)" }, { status: 400 });
+  if (!bodyError && type !== "current" && type !== "historical") {
+    bodyError = NextResponse.json({ error: "type must be current or historical" }, { status: 400 });
   }
-  const isCurrent = type === "current";
+  if (bodyError && !unpaidProbe) return bodyError;
+  const isCurrent = type !== "historical";
   const price = isCurrent ? PRICES.purchaseCurrent : PRICES.purchaseHistorical;
 
   return withX402(
@@ -47,6 +52,7 @@ export async function POST(req: Request) {
       alwaysPaid: true,
     },
     async () => {
+      if (bodyError) return bodyError;
       try {
         const notes = `milypay x402 ${new Date().toISOString()}`;
         const extractId = await purchaseExtract(kind, nni, isCurrent, notes);
