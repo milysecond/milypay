@@ -373,24 +373,26 @@ function logFacilitator(op: "verify" | "settle", status: number, body: unknown):
   else console.error(`x402 ${op} response`, status, line);
 }
 
+export type GateValidate = () => NextResponse | null | Promise<NextResponse | null>;
+
 export interface GateOptions {
   price: string; // human amount e.g. "0.002"
   description: string; // prefer ASCII — Unicode is now safe via TextEncoder b64
   alwaysPaid?: boolean;
+  /**
+   * Reject bad input without charging. Pass this instead of returning 400
+   * before withX402: an unpaid probe on the paid host still gets the 402
+   * payment terms first, and a paid retry or the free demo host is rejected
+   * before verify/settle.
+   */
+  validate?: GateValidate;
 }
 
 /**
  * True when this request will be answered by the payment gate with a 402
  * challenge because no payment credential was presented.
- *
- * Routes that validate input should call this first: an unpaid probe on the
- * paid host then gets the 402 payment terms (so x402 clients and directories
- * can discover the price) instead of a 400. When a payment credential IS
- * present, or on the free demo host, validate input before calling withX402 so
- * a caller is never charged for an invalid request (some rails capture payment
- * before the handler runs).
  */
-export function expectsPaymentChallenge(req: Request, opts?: { alwaysPaid?: boolean }): boolean {
+function expectsPaymentChallenge(req: Request, opts?: { alwaysPaid?: boolean }): boolean {
   const host = (req.headers.get("host") || "").toLowerCase();
   const paidHost = host.startsWith("api.") || opts?.alwaysPaid === true;
   if (opts?.alwaysPaid && !enabled() && !mppEnabled()) return false;
@@ -398,6 +400,11 @@ export function expectsPaymentChallenge(req: Request, opts?: { alwaysPaid?: bool
   if (readPaymentHeader(req.headers)) return false;
   if (hasMppCredential(req)) return false;
   return true;
+}
+
+async function rejectInvalidInput(opts: GateOptions): Promise<NextResponse | null> {
+  if (!opts.validate) return null;
+  return (await opts.validate()) ?? null;
 }
 
 /**
@@ -412,6 +419,12 @@ export async function withX402(
 ): Promise<NextResponse> {
   const host = (req.headers.get("host") || "").toLowerCase();
   const paidHost = host.startsWith("api.") || opts.alwaysPaid === true;
+  // Unpaid probes skip validation so directories still see the 402. Every other
+  // caller is rejected here, before the free handler or verify/settle.
+  if (!expectsPaymentChallenge(req, { alwaysPaid: opts.alwaysPaid })) {
+    const invalid = await rejectInvalidInput(opts);
+    if (invalid) return invalid;
+  }
   if (opts.alwaysPaid && !enabled() && !mppEnabled()) {
     return apiError(503, "service_unavailable", "This service is temporarily unavailable.");
   }

@@ -153,6 +153,8 @@ describe("A2A / MCP discovery metadata", () => {
     const listed = [...discovery.slice(start, discovery.indexOf("]", start)).matchAll(/"([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(listed, names);
     assert.match(route, /xyz\.milypay\/x402/);
+    assert.match(route, /MCP_SERVER_VERSION/);
+    assert.doesNotMatch(route, /version: "0\.\d+\.\d+"/);
   });
 
   it("does not advertise upto, deposits, or prepaid balances", () => {

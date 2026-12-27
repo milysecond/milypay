@@ -73,18 +73,20 @@ async function runJson(path: string) {
 
 
 /** Public tool plus hidden aliases. Aliases stay callable; `enabled: false` hides them from tools/list when the SDK supports it. */
-function registerToolWithAliases(
+function registerToolWithAliases<Schema extends z.ZodRawShape>(
   server: McpServer,
   name: string,
   aliases: string[],
-  config: Parameters<McpServer["registerTool"]>[1],
-  handler: Parameters<McpServer["registerTool"]>[2],
+  config: { title?: string; description: string; inputSchema: Schema },
+  handler: (args: { [K in keyof Schema]: z.infer<Schema[K]> }) => unknown,
 ) {
-  server.registerTool(name, config, handler);
+  const cfg = config as Parameters<McpServer["registerTool"]>[1];
+  const fn = handler as Parameters<McpServer["registerTool"]>[2];
+  server.registerTool(name, cfg, fn);
   const tools = (server as unknown as { _registeredTools?: Record<string, { enabled?: boolean }> })
     ._registeredTools;
   for (const alias of aliases) {
-    server.registerTool(alias, config, handler);
+    server.registerTool(alias, cfg, fn);
     if (tools?.[alias]) tools[alias].enabled = false;
   }
 }

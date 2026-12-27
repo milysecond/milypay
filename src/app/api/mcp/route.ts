@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { dispatchDemoGet } from "@/lib/mcp-dispatch";
-import { x402PaymentTerms } from "@/lib/discovery";
+import { MCP_SERVER_VERSION, x402PaymentTerms } from "@/lib/discovery";
 
 /**
  * Hosted Milypay MCP server (Streamable HTTP, stateless) at /api/mcp.
@@ -12,7 +12,7 @@ import { x402PaymentTerms } from "@/lib/discovery";
 
 export const dynamic = "force-dynamic";
 
-const SERVER_INFO = { name: "milypay", version: "0.3.1" };
+const SERVER_INFO = { name: "milypay", version: MCP_SERVER_VERSION };
 const SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const LATEST_VERSION = SUPPORTED_VERSIONS[0];
 const MAX_TEXT = 100_000;

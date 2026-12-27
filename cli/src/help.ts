@@ -137,7 +137,7 @@ Docs: ${DOCS}
 `.trim();
 }
 
-const ALIASES: Record<string, string> = {
+export const HELP_ALIASES: Record<string, string> = {
   plate: "plates",
   "au-ppsr": "ppsr",
   asic: "company-extract",
@@ -475,9 +475,12 @@ Examples:
   ),
 };
 
+/** Documented top-level commands. `main()` in index.ts must dispatch every name here except mcp/help. */
+export const HELP_COMMANDS = Object.freeze(Object.keys(COMMAND_HELP));
+
 /** Help text for a command, or a fallback to global usage. */
 export function commandHelp(raw: string, version: string): string {
-  const key = ALIASES[raw.toLowerCase()] ?? raw.toLowerCase();
+  const key = HELP_ALIASES[raw.toLowerCase()] ?? raw.toLowerCase();
   if (key === "help") return usage(version);
   const body = COMMAND_HELP[key];
   if (!body) return `Unknown command: ${raw}\n\n${usage(version)}`;

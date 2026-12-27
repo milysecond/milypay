@@ -8,9 +8,10 @@
  *   nsw — Transport for NSW — Authorization: apikey (TFNSW_API_KEY)
  */
 
+import { createRequire } from "node:module";
 import { decodeBase64GtfsBody } from "./transit-utils";
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+const require = createRequire(import.meta.url);
 const GtfsRealtimeBindings = require("gtfs-realtime-bindings") as {
   transit_realtime: {
     FeedMessage: {
