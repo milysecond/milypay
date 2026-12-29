@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getData, absErrorResponse } from "@/lib/abs";
+import { getData, absErrorResponse, absCacheHeaders } from "@/lib/abs";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +53,7 @@ export async function GET(
           maxSeries,
         });
         return NextResponse.json(result, {
-          headers: { "Cache-Control": "public, max-age=1800" },
+          headers: absCacheHeaders(result, 1800),
         });
       } catch (e) {
         return absErrorResponse(e);

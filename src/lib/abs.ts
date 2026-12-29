@@ -42,30 +42,169 @@ async function absFetch(path: string, accept: string): Promise<Response> {
 }
 
 /**
+ * Last-good cache. Successful upstream bodies are kept in the Workers Cache API
+ * (per data centre, no extra binding) and in a small per-isolate memory map, so
+ * that when the ABS Data API is unavailable we can serve the last successful
+ * response, clearly marked as stale, instead of a 503. Nothing is cached until a
+ * request has succeeded, and cache failures never fail a request.
+ */
+const LAST_GOOD_TTL_S = 30 * 24 * 3600;
+const LAST_GOOD_MAX_CHARS = 4_000_000;
+const MEMORY_MAX_ENTRIES = 32;
+const memoryLastGood = new Map<string, { text: string; storedAt: string }>();
+
+type LastGood = { text: string; storedAt: string };
+
+function lastGoodRequest(kind: string, path: string): Request {
+  return new Request(
+    "https://milypay.xyz/__abs-last-good/" + kind + "?p=" + encodeURIComponent(path),
+  );
+}
+
+function edgeCache(): Cache | undefined {
+  try {
+    return (globalThis as { caches?: { default?: Cache } }).caches?.default;
+  } catch {
+    return undefined;
+  }
+}
+
+async function saveLastGood(kind: string, path: string, text: string): Promise<void> {
+  if (!text || text.length > LAST_GOOD_MAX_CHARS) return;
+  const storedAt = new Date().toISOString();
+  const memKey = kind + " " + path;
+  memoryLastGood.delete(memKey);
+  memoryLastGood.set(memKey, { text, storedAt });
+  while (memoryLastGood.size > MEMORY_MAX_ENTRIES) {
+    const oldest = memoryLastGood.keys().next().value;
+    if (oldest === undefined) break;
+    memoryLastGood.delete(oldest);
+  }
+  try {
+    const cache = edgeCache();
+    if (!cache) return;
+    await cache.put(
+      lastGoodRequest(kind, path),
+      new Response(JSON.stringify({ text, storedAt }), {
+        headers: {
+          "content-type": "application/json",
+          "cache-control": "public, max-age=" + LAST_GOOD_TTL_S,
+        },
+      }),
+    );
+  } catch {
+    // Cache is best-effort.
+  }
+}
+
+async function loadLastGood(kind: string, path: string): Promise<LastGood | null> {
+  const mem = memoryLastGood.get(kind + " " + path);
+  if (mem) return mem;
+  try {
+    const cache = edgeCache();
+    if (!cache) return null;
+    const hit = await cache.match(lastGoodRequest(kind, path));
+    if (!hit) return null;
+    const parsed = (await hit.json()) as Partial<LastGood>;
+    if (typeof parsed?.text !== "string" || typeof parsed?.storedAt !== "string") return null;
+    return { text: parsed.text, storedAt: parsed.storedAt };
+  } catch {
+    return null;
+  }
+}
+
+export type AbsStaleInfo = {
+  /** True when the ABS Data API was unavailable and a cached earlier response is returned. */
+  stale: true;
+  /** When the cached response was originally fetched from the ABS (ISO 8601, UTC). */
+  cachedAt: string;
+  notice: string;
+};
+
+function staleInfo(storedAt: string): AbsStaleInfo {
+  return {
+    stale: true,
+    cachedAt: storedAt,
+    notice:
+      "ABS data temporarily unavailable: the ABS Data API did not respond, so this is the last successful response, cached at " +
+      storedAt +
+      ".",
+  };
+}
+
+/** ABS announced its website and Data API are offline until 9am 4 January 2027 AEDT. */
+const ABS_EXPECTED_BACK_MS = Date.parse("2027-01-04T09:00:00+11:00");
+const ABS_EXPECTED_BACK_HTTP = new Date(ABS_EXPECTED_BACK_MS).toUTCString();
+
+/** Seconds (or HTTP date) for Retry-After while the ABS outage is announced. */
+export function absRetryAfter(now = Date.now()): string {
+  if (now < ABS_EXPECTED_BACK_MS) return ABS_EXPECTED_BACK_HTTP;
+  return "3600";
+}
+
+/**
  * Fetch an SDMX structure (JSON) response and parse it, mapping upstream failures
  * to AbsError the same way getData() does. Never includes the upstream body in the error.
  */
 async function absStructureJson(path: string, logLabel: string): Promise<unknown> {
-  let res: Response;
+  const accept = "application/vnd.sdmx.structure+json;version=1.0;charset=utf-8";
+  let failure: AbsError | null = null;
+  let text: string | null = null;
   try {
-    res = await absFetch(path, "application/vnd.sdmx.structure+json;version=1.0;charset=utf-8");
-  } catch {
-    throw new AbsError("ABS Data API temporarily unavailable", 503);
+    const res = await absFetch(path, accept);
+    if (res.status === 404) throw new AbsError("ABS dataflow not found", 404);
+    if (res.status === 400) throw new AbsError("ABS rejected the dataflow request", 400);
+    if (!res.ok) {
+      console.error(logLabel, res.status);
+      failure = new AbsError("ABS Data API temporarily unavailable", 503);
+    } else {
+      text = await res.text().catch(() => {
+        failure = new AbsError("ABS Data API temporarily unavailable", 503);
+        return null;
+      });
+    }
+  } catch (e) {
+    if (e instanceof AbsError && e.status !== 503) throw e;
+    failure = new AbsError("ABS Data API temporarily unavailable", 503);
   }
-  if (res.status === 404) throw new AbsError("ABS dataflow not found", 404);
-  if (res.status === 400) throw new AbsError("ABS rejected the dataflow request", 400);
-  if (!res.ok) {
-    console.error(logLabel, res.status);
-    throw new AbsError("ABS Data API temporarily unavailable", 503);
+
+  let parsed: unknown;
+  if (text !== null && !failure) {
+    try {
+      parsed = text ? JSON.parse(text) : {};
+    } catch {
+      failure = new AbsError("ABS Data API returned an unreadable response", 503);
+    }
   }
-  const text = await res.text().catch(() => {
-    throw new AbsError("ABS Data API temporarily unavailable", 503);
-  });
-  try {
-    return text ? JSON.parse(text) : {};
-  } catch {
-    throw new AbsError("ABS Data API returned an unreadable response", 503);
+  if (!failure && text !== null) {
+    await saveLastGood("structure", path, text);
+    return parsed;
   }
+
+  const cached = await loadLastGood("structure", path);
+  if (cached) {
+    try {
+      const d = cached.text ? JSON.parse(cached.text) : {};
+      if (d && typeof d === "object") {
+        Object.defineProperty(d, STALE, { value: staleInfo(cached.storedAt), enumerable: false });
+      }
+      return d;
+    } catch {
+      // fall through to the error
+    }
+  }
+  throw failure ?? new AbsError("ABS Data API temporarily unavailable", 503);
+}
+
+const STALE = Symbol("abs-stale");
+
+/** Copy stale markers from a cached upstream body onto the normalised result. */
+function withStale<T extends object>(result: T, source: unknown): T {
+  const info =
+    source && typeof source === "object"
+      ? (source as Record<symbol, AbsStaleInfo | undefined>)[STALE]
+      : undefined;
+  return info ? { ...result, ...info } : result;
 }
 
 function flowName(f: {
@@ -125,13 +264,16 @@ export async function listDataflows(opts?: {
   const limit = Math.min(Math.max(opts?.limit ?? 50, 1), 200);
   flows = flows.slice(0, limit);
 
-  return {
-    count: flows.length,
-    total,
-    dataflows: flows,
-    attribution:
-      "Source: Australian Bureau of Statistics (ABS) Data API — data.api.abs.gov.au. Licensed under Creative Commons Attribution 4.0 International.",
-  };
+  return withStale(
+    {
+      count: flows.length,
+      total,
+      dataflows: flows,
+      attribution:
+        "Source: Australian Bureau of Statistics (ABS) Data API — data.api.abs.gov.au. Licensed under Creative Commons Attribution 4.0 International.",
+    },
+    d,
+  );
 }
 
 /** Dataflow structure/metadata. */
@@ -144,13 +286,16 @@ export async function getDataflow(id: string): Promise<Record<string, unknown>> 
     `/dataflow/ABS/${encodeURIComponent(flowId)}/latest?references=all`,
     "abs dataflow failed",
   )) as Record<string, unknown>;
-  return {
-    dataflow: flowId,
-    agency: "ABS",
-    raw: d,
-    attribution:
-      "Source: Australian Bureau of Statistics (ABS) Data API — data.api.abs.gov.au. Licensed under Creative Commons Attribution 4.0 International.",
-  };
+  return withStale(
+    {
+      dataflow: flowId,
+      agency: "ABS",
+      raw: d,
+      attribution:
+        "Source: Australian Bureau of Statistics (ABS) Data API — data.api.abs.gov.au. Licensed under Creative Commons Attribution 4.0 International.",
+    },
+    d,
+  );
 }
 
 type AbsDimValue = {
@@ -188,7 +333,24 @@ export function absErrorResponse(e: unknown) {
   const message = e instanceof AbsError ? e.message : "ABS Data API temporarily unavailable";
   const code =
     status === 400 ? "bad_request" : status === 404 ? "not_found" : "service_unavailable";
-  return apiError(status, code, message);
+  if (status !== 503) return apiError(status, code, message);
+  const retryAfter = absRetryAfter();
+  const extra: Record<string, unknown> = { retryAfter };
+  if (Date.now() < ABS_EXPECTED_BACK_MS) {
+    extra.detail =
+      "The ABS has taken its website and Data API offline as a precautionary measure and expects them back from 9am 4 January 2027 AEDT.";
+    extra.expectedRecovery = "2027-01-04T09:00:00+11:00";
+  }
+  return apiError(status, code, message, extra, {
+    "Retry-After": retryAfter,
+    "Cache-Control": "no-store",
+  });
+}
+
+/** Cache headers for a successful ABS response; stale fallbacks are never cached by clients. */
+export function absCacheHeaders(result: unknown, maxAge: number): Record<string, string> {
+  const stale = !!result && typeof result === "object" && (result as { stale?: boolean }).stale === true;
+  return { "Cache-Control": stale ? "no-store" : "public, max-age=" + maxAge };
 }
 
 /** Upstream SDMX period ids sort chronologically as strings within one frequency (2024-Q1, 2024-01, 2024). */
@@ -221,7 +383,7 @@ export async function getData(q: AbsDataQuery & { maxSeries?: number }): Promise
   truncated: boolean;
   attribution: string;
   query: AbsDataQuery;
-}> {
+} & Partial<AbsStaleInfo>> {
   const agency = (q.agency || "ABS").trim().toUpperCase();
   const flow = q.dataflow.trim().toUpperCase();
   if (!/^[A-Z0-9_]+$/.test(flow)) throw new AbsError("Invalid dataflow id", 400);
@@ -237,19 +399,33 @@ export async function getData(q: AbsDataQuery & { maxSeries?: number }): Promise
   if (q.endPeriod) params.set("endPeriod", q.endPeriod);
 
   const path = `/data/${agency},${flow}${version}/${encodeURIComponent(key)}?${params}`;
-  let res: Response;
+  let failure: AbsError | null = null;
+  let text: string | null = null;
   try {
-    res = await absFetch(path, "application/json");
-  } catch {
-    throw new AbsError("ABS Data API temporarily unavailable", 503);
+    const res = await absFetch(path, "application/json");
+    if (res.status === 404) throw new AbsError("No ABS data matches that query", 404);
+    if (res.status === 400) throw new AbsError("ABS rejected the query (check key / periods)", 400);
+    if (!res.ok) {
+      console.error("abs data failed", res.status);
+      failure = new AbsError("ABS Data API temporarily unavailable", 503);
+    } else {
+      text = await res.text().catch(() => {
+        failure = new AbsError("ABS Data API temporarily unavailable", 503);
+        return null;
+      });
+    }
+  } catch (e) {
+    if (e instanceof AbsError && e.status !== 503) throw e;
+    failure = new AbsError("ABS Data API temporarily unavailable", 503);
   }
-  if (res.status === 404) throw new AbsError("No ABS data matches that query", 404);
-  if (res.status === 400) throw new AbsError("ABS rejected the query (check key / periods)", 400);
-  if (!res.ok) {
-    console.error("abs data failed", res.status);
-    throw new AbsError("ABS Data API temporarily unavailable", 503);
+  let stale: AbsStaleInfo | null = null;
+  if (failure || text === null) {
+    const cached = await loadLastGood("data", path);
+    if (!cached) throw failure ?? new AbsError("ABS Data API temporarily unavailable", 503);
+    text = cached.text;
+    stale = staleInfo(cached.storedAt);
   }
-  const text = await res.text();
+  const freshText = stale ? null : text;
   let d: {
     data?: {
       dataSets?: {
@@ -263,8 +439,23 @@ export async function getData(q: AbsDataQuery & { maxSeries?: number }): Promise
   try {
     d = text ? JSON.parse(text) : {};
   } catch {
-    throw new AbsError("ABS Data API returned an unreadable response", 503);
+    if (!stale) {
+      const cached = await loadLastGood("data", path);
+      if (cached) {
+        try {
+          d = cached.text ? JSON.parse(cached.text) : {};
+          stale = staleInfo(cached.storedAt);
+        } catch {
+          throw new AbsError("ABS Data API returned an unreadable response", 503);
+        }
+      } else {
+        throw new AbsError("ABS Data API returned an unreadable response", 503);
+      }
+    } else {
+      throw new AbsError("ABS Data API returned an unreadable response", 503);
+    }
   }
+  if (freshText !== null && !stale) await saveLastGood("data", path, freshText);
 
   const structure = d.data?.structure || d.data?.structures?.[0];
   const name = structure?.name || structure?.names?.en;
@@ -323,6 +514,7 @@ export async function getData(q: AbsDataQuery & { maxSeries?: number }): Promise
     attribution:
       "Source: Australian Bureau of Statistics (ABS) Data API — data.api.abs.gov.au. Licensed under Creative Commons Attribution 4.0 International.",
     query: { dataflow: flow, key, startPeriod: q.startPeriod, endPeriod: q.endPeriod },
+    ...(stale ?? {}),
   };
 }
 
@@ -373,6 +565,7 @@ export async function getCpi(opts?: {
     dimensions: primary?.dimensions || {},
     attribution: data.attribution,
     catalogue: "6401.0",
+    ...(data.stale ? { stale: data.stale, cachedAt: data.cachedAt, notice: data.notice } : {}),
   };
 }
 

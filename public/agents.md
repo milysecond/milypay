@@ -238,6 +238,8 @@ Production pricing will exceed the supplier's A$12 (current) / A$23 (current + h
 
 Australian Bureau of Statistics via SDMX Data API (no upstream key).
 
+ABS data temporarily unavailable: the ABS has taken its website and Data API offline and expects them back from 9am 4 January 2027 AEDT. Until then these endpoints return the last successful response marked "stale": true when one is cached, otherwise HTTP 503 with a Retry-After header.
+
 ```
 GET /au-abs/dataflows?q=CPI
 GET /au-abs/dataflow/CPI
