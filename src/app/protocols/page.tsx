@@ -368,7 +368,7 @@ export default function ProtocolsPage() {
               <code>PAYMENT-RESPONSE</code> and <code>X-Milypay-Tx</code>.
             </p>
             <p>
-              Network fees are sponsored. The challenge&rsquo;s <code>extra.feePayer</code> is the facilitator's
+              Network fees are sponsored. The challenge&rsquo;s <code>extra.feePayer</code> is the facilitator&rsquo;s
               current fee payer, read live from the facilitator&rsquo;s <code>/supported</code>{" "}
               endpoint, so the agent never needs SOL for gas, only the stablecoin it pays with.
             </p>

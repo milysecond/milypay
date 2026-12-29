@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 
 type Pack = { users: number; sessions: number; views: number; events: number };
 type PageRow = { path: string; views: number; users: number };
@@ -195,12 +196,13 @@ export default function DashboardPage() {
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <a href="/" style={linkBtn}>
+          <Link href="/" style={linkBtn}>
             Home
-          </a>
-          <a href="/fund" style={linkBtn}>
+          </Link>
+          <Link href="/fund" style={linkBtn}>
             Fund
-          </a>
+          </Link>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/api/stats" style={linkBtn}>
             JSON
           </a>
