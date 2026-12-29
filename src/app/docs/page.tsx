@@ -411,7 +411,7 @@ const SECTIONS: Section[] = [
     namespace: "milysec/au-abs",
     source: "Australian Bureau of Statistics (Data API / SDMX)",
     blurb:
-      "Official ABS statistics via the SDMX Data API — 1,200+ dataflows including CPI, wages, population, census, and retail. No upstream API key. Attribution: ABS CC BY 4.0.",
+      "Official ABS statistics via the SDMX Data API — 1,200+ dataflows including CPI, wages, population, census, and retail. No upstream API key. Attribution: ABS CC BY 4.0. ABS data temporarily unavailable: the ABS has taken its website and Data API offline and expects them back from 9am 4 January 2027 AEDT. Until then these endpoints return the last successful response marked \"stale\": true when one is cached, otherwise HTTP 503 with a Retry-After header.",
     endpoints: [
       {
         path: "GET /au-abs/dataflows?q={query}",

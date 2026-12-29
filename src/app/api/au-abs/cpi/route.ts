@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCpi, absErrorResponse } from "@/lib/abs";
+import { getCpi, absErrorResponse, absCacheHeaders } from "@/lib/abs";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export async function GET(req: Request) {
       try {
         const result = await getCpi({ startPeriod, endPeriod, key });
         return NextResponse.json(result, {
-          headers: { "Cache-Control": "public, max-age=1800" },
+          headers: absCacheHeaders(result, 1800),
         });
       } catch (e) {
         return absErrorResponse(e);

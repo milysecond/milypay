@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { listDataflows, absErrorResponse } from "@/lib/abs";
+import { listDataflows, absErrorResponse, absCacheHeaders } from "@/lib/abs";
 import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export async function GET(req: Request) {
       try {
         const result = await listDataflows({ q, limit });
         return NextResponse.json(result, {
-          headers: { "Cache-Control": "public, max-age=3600" },
+          headers: absCacheHeaders(result, 3600),
         });
       } catch (e) {
         return absErrorResponse(e);
