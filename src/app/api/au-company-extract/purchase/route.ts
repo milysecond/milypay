@@ -9,7 +9,7 @@ import {
   signExtractToken,
   type OrgKind,
 } from "@/lib/acceleon";
-import { expectsPaymentChallenge, withX402 } from "@/lib/x402";
+import { withX402 } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
 
@@ -23,9 +23,6 @@ type Body = { nni?: string; acn?: string; kind?: string; type?: string; notes?: 
  * response is non-2xx and the payment is NOT settled.
  */
 export async function POST(req: Request) {
-  // Unpaid probe: answer with 402 payment terms before validating the body.
-  // With a payment credential present, validate first so a bad request is never charged.
-  const unpaidProbe = expectsPaymentChallenge(req, { alwaysPaid: true });
   let body: Body = {};
   let bodyError: NextResponse | null = null;
   try {
@@ -40,7 +37,6 @@ export async function POST(req: Request) {
   if (!bodyError && type !== "current" && type !== "historical") {
     bodyError = NextResponse.json({ error: "type must be current or historical" }, { status: 400 });
   }
-  if (bodyError && !unpaidProbe) return bodyError;
   const isCurrent = type !== "historical";
   const price = isCurrent ? PRICES.purchaseCurrent : PRICES.purchaseHistorical;
 
@@ -50,9 +46,9 @@ export async function POST(req: Request) {
       price,
       description: `Company extract ${kind} ${type} (test) ${nni}`,
       alwaysPaid: true,
+      validate: () => bodyError,
     },
     async () => {
-      if (bodyError) return bodyError;
       try {
         const notes = `milypay x402 ${new Date().toISOString()}`;
         const extractId = await purchaseExtract(kind, nni, isCurrent, notes);

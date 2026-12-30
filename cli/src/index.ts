@@ -278,6 +278,26 @@ async function cmdCompanyExtract(rest: string[], args: Args) {
   throw new Error("Usage: milypay company-extract [search|company|business|purchase|status|extract] …");
 }
 
+async function cmdPpsr(rest: string[], args: Args) {
+  const cmdSpec = resolvePpsrCommand(rest, process.env.MILYPAY_PPSR_TOKEN);
+  if (cmdSpec.kind === "json") {
+    print(await getJson(cmdSpec.path, clientOpts(args)), true);
+    return;
+  }
+  const { res } = await milypayFetch(cmdSpec.path, clientOpts(args));
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`HTTP ${res.status}: ${text}`);
+  }
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (cmdSpec.out) {
+    writeFileSync(cmdSpec.out, buf);
+    print({ savedPdf: cmdSpec.out, bytes: buf.length }, true);
+  } else {
+    print({ contentType: res.headers.get("content-type") || "application/pdf", bytes: buf.length, pdfBase64: buf.toString("base64") }, true);
+  }
+}
+
 async function cmdRing(rest: string[], args: Args) {
   const sub = String(rest[0] || "address").toLowerCase();
   const asset = String(flagValue(rest, "--asset") || args.ringAsset || "USDC").toUpperCase();
@@ -287,29 +307,7 @@ async function cmdRing(rest: string[], args: Args) {
   const amount = rest[1] && !rest[1].startsWith("--") ? rest[1] : undefined;
   switch (sub) {
     case "address":
-
-    case "ppsr":
-    case "au-ppsr": {
-      const cmdSpec = resolvePpsrCommand(rest, process.env.MILYPAY_PPSR_TOKEN);
-      if (cmdSpec.kind === "json") {
-        print(await getJson(cmdSpec.path, clientOpts(args)), true);
-      } else {
-        const { res } = await milypayFetch(cmdSpec.path, clientOpts(args));
-        if (!res.ok) {
-          const text = await res.text();
-          throw new Error(`HTTP ${res.status}: ${text}`);
-        }
-        const buf = Buffer.from(await res.arrayBuffer());
-        if (cmdSpec.out) {
-          writeFileSync(cmdSpec.out, buf);
-          print({ savedPdf: cmdSpec.out, bytes: buf.length }, true);
-        } else {
-          print({ contentType: res.headers.get("content-type") || "application/pdf", bytes: buf.length, pdfBase64: buf.toString("base64") }, true);
-        }
-      }
-      break;
-    }
-
+      // falls through
     case "status":
       print(await ringStatus(), true);
       return;
@@ -741,6 +739,11 @@ async function main() {
       print(await getJson(`${path}?${param}=${encodeURIComponent(String(arg))}`, clientOpts(args)), args.json);
       break;
     }
+
+    case "ppsr":
+    case "au-ppsr":
+      await cmdPpsr(rest, args);
+      break;
 
     case "plates":
     case "plate": {
