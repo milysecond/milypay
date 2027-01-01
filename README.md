@@ -2,7 +2,7 @@
 
 Agent-native payments and Australian data on the [x402](https://x402.org) protocol, settled in AUD stablecoins. A [Milysec](https://milysec.com) company.
 
-Milypay is the x402 service provider built for Australia. AI agents get pay-per-call access to Australian government and commercial data, settled on Solana in AUDD (default), AUDM, dAUD, USDC or USDT (or on Base in USDC or AUDM). Prices are AUD inclusive of GST. No API keys, no signup.
+Milypay is the x402 service provider built for Australia. AI agents get pay-per-call access to Australian government and commercial data, settled on Solana in AUDD, AUDM, dAUD, USDC or USDT (or on Base in USDC or AUDM). Prices are AUD inclusive of GST. No API keys, no signup.
 
 - Site: https://milypay.xyz
 - API: https://api.milypay.xyz
@@ -97,7 +97,9 @@ curl https://api.milypay.xyz/au-company/sample
 curl https://api.milypay.xyz/au-super/abn/65714394898
 ```
 
-**Payments are live on the API host.** A request to `https://api.milypay.xyz/...` without payment returns `HTTP 402` with a `PAYMENT-REQUIRED` challenge (AUDD by default; AUDM, dAUD, USDC and USDT also accepted on Solana, and USDC and AUDM on Base mainnet `eip155:8453`); the agent pays and retries. The same endpoints on the website host (`https://milypay.xyz/api/...`) and the live demo remain free and per-IP rate limited.
+**Payments are live on the API host.** A request to `https://api.milypay.xyz/...` without payment returns `HTTP 402` with a `PAYMENT-REQUIRED` challenge listing payment options on Solana and Base mainnet (`eip155:8453`). Choose one option, pay and retry. The same endpoints on the website host (`https://milypay.xyz/api/...`) and the live demo remain free and per-IP rate limited.
+
+For a public AUDD payment on Solana, match `scheme: "exact"`, the Solana network and the AUDD mint in the same `accepts` entry. Verify the amount and recipient against the expected price and payee before signing. The server lists USDC first when enabled, and a `private-exact` entry for the same mint can have a different recipient.
 
 ## Stack
 
